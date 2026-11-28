@@ -32,6 +32,13 @@ export const routes: Routes = [
     title: 'Gestion des agents - Calma WorkSpace',
   },
   {
+    path: 'gerant/salles',
+    loadComponent: () => import('./pages/gerant-salles/gerant-salles').then((m) => m.GerantSalles),
+    canActivate: [roleGuard],
+    data: { roles: ['GERANT'] },
+    title: 'Ajouter une salle - Calma WorkSpace',
+  },
+  {
     path: 'acces-refuse',
     loadComponent: () => import('./pages/access-denied/access-denied').then((m) => m.AccessDenied),
     title: 'Accès refusé - Calma WorkSpace',
