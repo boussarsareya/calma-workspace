@@ -1,0 +1,176 @@
+<div class="container page">
+  <header class="page__header">
+    <h1>Ajouter une salle</h1>
+    <p>Renseignez la capacité, le type et les équipements pour proposer la salle à la réservation.</p>
+  </header>
+
+  <div class="salles">
+    <section class="salles__panel" aria-labelledby="create-title">
+      <h2 id="create-title" class="salles__title">Nouvelle salle</h2>
+
+      <form class="salles__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        @if (errorMessage(); as message) {
+          <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+        }
+
+        <mat-form-field>
+          <mat-label>Nom de la salle</mat-label>
+          <input matInput id="nom" type="text" formControlName="nom" autocomplete="off" />
+          <mat-error data-testid="nom-error">
+            @if (serverError('nom'); as msg) { {{ msg }} }
+            @else if (hasError('nom', 'required')) { Le nom de la salle est obligatoire. }
+            @else { Le nom ne doit pas dépasser 100 caractères. }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Capacité (personnes)</mat-label>
+          <input matInput id="capacite" type="number" min="1" step="1" inputmode="numeric"
+                 formControlName="capacite" />
+          <mat-error data-testid="capacite-error">
+            @if (serverError('capacite'); as msg) { {{ msg }} }
+            @else if (hasError('capacite', 'required')) { La capacité est obligatoire. }
+            @else if (hasError('capacite', 'min')) { La capacité doit être supérieure ou égale à 1. }
+            @else { La capacité doit être un nombre entier. }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Type de salle</mat-label>
+          <select matNativeControl id="type" formControlName="type">
+            <option value="" disabled>Sélectionnez un type</option>
+            @for (type of types; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+          <mat-error data-testid="type-error">
+            @if (serverError('type'); as msg) { {{ msg }} }
+            @else { Le type de salle est obligatoire. }
+          </mat-error>
+        </mat-form-field>
+
+        <fieldset class="equipements">
+          <legend>Équipements</legend>
+
+          @if (equipementsError(); as message) {
+            <app-alert type="error" testId="equipements-error">{{ message }}</app-alert>
+            <button mat-stroked-button type="button" (click)="loadEquipements()">Réessayer</button>
+          } @else if (equipements() === null) {
+            <p class="equipements__hint">Chargement des équipements…</p>
+          } @else {
+            <div class="equipements__grid">
+              @for (equipement of equipements()!; track equipement.id) {
+                <mat-checkbox [checked]="isSelected(equipement.id)"
+                              (change)="toggleEquipement(equipement.id, $event.checked)"
+                              [attr.data-testid]="'equipement-' + equipement.id">
+                  {{ equipement.nom }}
+                </mat-checkbox>
+              }
+            </div>
+          }
+
+          <div class="equipements__new">
+            <mat-form-field>
+              <mat-label>Autre équipement</mat-label>
+              <input matInput id="nouvelEquipement" type="text" [formControl]="nouvelEquipement"
+                     autocomplete="off" (keydown.enter)="addNouvelEquipement($event)" />
+              <mat-hint>Absent de la liste ? Saisissez-le puis ajoutez-le.</mat-hint>
+            </mat-form-field>
+            <button mat-stroked-button type="button" data-testid="add-equipement"
+                    (click)="addNouvelEquipement()">Ajouter</button>
+          </div>
+
+          @if (nouveaux().length > 0) {
+            <ul class="chip-list" aria-label="Nouveaux équipements à créer" data-testid="nouveaux">
+              @for (nom of nouveaux(); track nom) {
+                <li class="chip">
+                  {{ nom }}
+                  <button type="button" class="chip__remove" [attr.aria-label]="'Retirer ' + nom"
+                          (click)="removeNouveau(nom)">
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </fieldset>
+
+        <button mat-flat-button type="submit" class="salles__submit" [disabled]="submitting()"
+                [attr.aria-busy]="submitting()">
+          @if (submitting()) {
+            <mat-progress-spinner class="salles__spinner" mode="indeterminate" [diameter]="18" aria-hidden="true" />
+            Enregistrement…
+          } @else {
+            Ajouter la salle
+          }
+        </button>
+      </form>
+    </section>
+
+    <section class="salles__panel salles__panel--list" aria-labelledby="list-title">
+      <h2 id="list-title" class="salles__title">Salles</h2>
+
+      @if (sallesError(); as message) {
+        <app-alert type="error" testId="load-error">{{ message }}</app-alert>
+        <button mat-stroked-button type="button" class="salles__retry" (click)="loadSalles()">Réessayer</button>
+      } @else if (salles() === null) {
+        <app-loading-state label="Chargement des salles…" />
+      } @else if (salles()!.length === 0) {
+        <app-empty-state icon="meeting_room" title="Aucune salle"
+                         message="Ajoutez la première salle avec le formulaire." />
+      } @else {
+        <div class="table-scroll">
+          <table mat-table [dataSource]="salles()!" class="data-table data-table--stack" data-testid="salles-table">
+            <caption class="visually-hidden">Liste des salles</caption>
+
+            <ng-container matColumnDef="nom">
+              <th mat-header-cell *matHeaderCellDef>Salle</th>
+              <td mat-cell *matCellDef="let salle" data-label="Salle">
+                <span class="salle__name">{{ salle.nom }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="capacite">
+              <th mat-header-cell *matHeaderCellDef>Capacité</th>
+              <td mat-cell *matCellDef="let salle" data-label="Capacité">{{ salle.capacite }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef>Type</th>
+              <td mat-cell *matCellDef="let salle" data-label="Type">{{ salle.typeLibelle }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="equipements">
+              <th mat-header-cell *matHeaderCellDef>Équipements</th>
+              <td mat-cell *matCellDef="let salle" data-label="Équipements">
+                @if (salle.equipements.length > 0) {
+                  <ul class="chip-list" [attr.aria-label]="'Équipements de ' + salle.nom">
+                    @for (equipement of salle.equipements; track equipement.id) {
+                      <li class="chip">{{ equipement.nom }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <span class="salle__none">Aucun</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="statut">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let salle" data-label="Statut">
+                <span class="state" [class.state--active]="salle.actif" [class.state--inactive]="!salle.actif"
+                      [attr.data-testid]="'state-' + salle.id">
+                  <mat-icon aria-hidden="true">{{ salle.actif ? 'check_circle' : 'block' }}</mat-icon>
+                  {{ salle.actif ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</div>

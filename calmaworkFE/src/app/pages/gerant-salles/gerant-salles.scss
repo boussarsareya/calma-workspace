@@ -1,0 +1,161 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+// Mobile : formulaire puis liste en colonne ; dès 960 px : formulaire à gauche, liste à droite
+.salles {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.salles__panel {
+  padding: var(--space-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+
+  &--list {
+    padding: var(--space-3) var(--space-2);
+  }
+}
+
+.salles__title {
+  font-size: var(--fs-xl);
+}
+
+.salles__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.salles__submit {
+  margin-top: var(--space-1);
+  min-height: 48px;
+}
+
+.salles__spinner {
+  display: inline-block;
+  margin-right: var(--space-1);
+}
+
+.salles__retry {
+  margin-top: var(--space-2);
+}
+
+// Équipements : cases à cocher en grille, puis ajout d'un équipement absent du catalogue
+.equipements {
+  margin: 0 0 var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+
+  legend {
+    padding-inline: var(--space-0-5);
+    font-weight: var(--fw-semibold);
+  }
+}
+
+.equipements__hint {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.equipements__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
+.equipements__new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+
+  @include bp.up(bp.$sm) {
+    flex-direction: row;
+    align-items: flex-start;
+
+    mat-form-field {
+      flex: 1;
+    }
+
+    button {
+      margin-top: var(--space-0-5);
+      min-height: 56px;
+    }
+  }
+}
+
+.equipements .chip-list {
+  margin-top: var(--space-1);
+}
+
+// Bouton de retrait d'une puce (zone tactile suffisante grâce au padding)
+.chip__remove {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 calc(var(--space-0-5) * -1) 0 var(--space-0-5);
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: var(--c-surface-3);
+  }
+}
+
+.salle__name {
+  font-weight: var(--fw-semibold);
+}
+
+.salle__none {
+  color: var(--c-text-muted);
+}
+
+// Statut actif / inactif : icône + texte + couleur
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5) var(--space-1);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &--active {
+    background: var(--c-success-bg);
+    color: var(--c-success);
+  }
+
+  &--inactive {
+    background: var(--c-neutral-bg);
+    color: var(--c-neutral);
+  }
+}

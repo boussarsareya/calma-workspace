@@ -60,6 +60,7 @@ describe('Navbar', () => {
     await create(true, role);
 
     expect(el.textContent?.includes('Gestion des agents')).toBe(visible);
+    expect(el.querySelector('a[href="/gerant/salles"]') !== null).toBe(visible);
     expect(el.textContent).toContain('Accueil');
   });
 
