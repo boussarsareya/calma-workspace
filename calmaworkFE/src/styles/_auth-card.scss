@@ -1,0 +1,86 @@
+@use 'breakpoints' as bp;
+
+// Mise en page commune des pages de connexion et d'inscription (importée par chaque composant).
+
+:host {
+  display: block;
+}
+
+.auth {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3) var(--space-2) var(--space-6);
+
+  @include bp.up(bp.$md) {
+    padding-top: var(--space-6);
+  }
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 30rem;
+  padding: var(--space-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-md);
+
+  @include bp.up(bp.$sm) {
+    padding: var(--space-4);
+  }
+}
+
+.auth__head {
+  margin-bottom: var(--space-3);
+
+  h1 {
+    margin-bottom: var(--space-0-5);
+  }
+
+  p {
+    margin: 0;
+    color: var(--c-text-muted);
+  }
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.auth__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  @include bp.up(bp.$sm) {
+    flex-direction: row;
+
+    > * {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+.auth__submit {
+  margin-top: var(--space-1);
+  min-height: 48px;
+  font-size: var(--fs-md);
+}
+
+.auth__spinner {
+  display: inline-block;
+  margin-right: var(--space-1);
+}
+
+.auth__switch {
+  margin: var(--space-3) 0 0;
+  text-align: center;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+
+  a {
+    font-weight: var(--fw-semibold);
+  }
+}
