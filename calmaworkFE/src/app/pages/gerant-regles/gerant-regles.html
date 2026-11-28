@@ -1,0 +1,105 @@
+<div class="container page">
+  <header class="page__header">
+    <h1>Règles de réservation</h1>
+    <p>
+      Pour chaque type de salle, définissez les horaires d'ouverture, la durée maximale d'une réservation et le
+      temps de battement : la pause obligatoire entre la fin d'une réservation et le début de la suivante dans la
+      même salle.
+    </p>
+  </header>
+
+  @if (loadError(); as message) {
+    <app-alert type="error" testId="load-error">{{ message }}</app-alert>
+    <button mat-stroked-button type="button" class="regles__retry" (click)="load()">Réessayer</button>
+  } @else if (cartes() === null) {
+    <app-loading-state label="Chargement des règles…" />
+  } @else {
+    <div class="regles">
+      @for (carte of cartes()!; track carte.typeSalle) {
+        <section class="regle" [attr.aria-labelledby]="'titre-' + carte.typeSalle" [attr.data-testid]="'carte-' + carte.typeSalle">
+          <header class="regle__header">
+            <h2 class="regle__title" [id]="'titre-' + carte.typeSalle">{{ carte.libelle }}</h2>
+            @if (carte.parDefaut()) {
+              <span class="regle__badge" [attr.data-testid]="'defaut-' + carte.typeSalle">
+                <mat-icon aria-hidden="true">info</mat-icon> Valeurs par défaut
+              </span>
+            }
+          </header>
+
+          <form class="regle__form" [formGroup]="carte.form" (ngSubmit)="save(carte)" novalidate>
+            @if (carte.error(); as message) {
+              <app-alert type="error" [testId]="'error-' + carte.typeSalle">{{ message }}</app-alert>
+            }
+
+            <div class="regle__row">
+              <mat-form-field>
+                <mat-label>Ouverture</mat-label>
+                <input matInput type="time" formControlName="heureOuverture" [id]="carte.typeSalle + '-ouverture'" />
+                <mat-error>
+                  @if (serverError(carte, 'heureOuverture'); as msg) { {{ msg }} }
+                  @else { L'heure d'ouverture est obligatoire. }
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field>
+                <mat-label>Fermeture</mat-label>
+                <input matInput type="time" formControlName="heureFermeture" [id]="carte.typeSalle + '-fermeture'" />
+                <mat-error>
+                  @if (serverError(carte, 'heureFermeture'); as msg) { {{ msg }} }
+                  @else { L'heure de fermeture est obligatoire. }
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="regle__row">
+              <mat-form-field>
+                <mat-label>Durée maximale (minutes)</mat-label>
+                <input matInput type="number" min="1" step="15" inputmode="numeric" formControlName="dureeMaxMinutes"
+                       [id]="carte.typeSalle + '-dureeMax'" />
+                @if (dureeHint(carte); as hint) {
+                  <mat-hint>{{ hint }}</mat-hint>
+                }
+                <mat-error [attr.data-testid]="'dureeMax-error-' + carte.typeSalle">
+                  @if (serverError(carte, 'dureeMaxMinutes'); as msg) { {{ msg }} }
+                  @else if (hasError(carte, 'dureeMaxMinutes', 'required')) { La durée maximale est obligatoire. }
+                  @else if (hasError(carte, 'dureeMaxMinutes', 'min')) { La durée maximale doit être supérieure à 0. }
+                  @else if (hasError(carte, 'dureeMaxMinutes', 'max')) { La durée maximale ne peut pas dépasser 24 h. }
+                  @else { La durée doit être un nombre entier de minutes. }
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field>
+                <mat-label>Temps de battement (minutes)</mat-label>
+                <input matInput type="number" min="0" step="5" inputmode="numeric" formControlName="tempsBattementMinutes"
+                       [id]="carte.typeSalle + '-battement'" />
+                <mat-error [attr.data-testid]="'battement-error-' + carte.typeSalle">
+                  @if (serverError(carte, 'tempsBattementMinutes'); as msg) { {{ msg }} }
+                  @else if (hasError(carte, 'tempsBattementMinutes', 'required')) { Le temps de battement est obligatoire. }
+                  @else if (hasError(carte, 'tempsBattementMinutes', 'min')) { Le temps de battement ne peut pas être négatif. }
+                  @else if (hasError(carte, 'tempsBattementMinutes', 'max')) { Le temps de battement ne peut pas dépasser 24 h. }
+                  @else { Le temps de battement doit être un nombre entier de minutes. }
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            @if (crossError(carte); as message) {
+              <p class="regle__cross-error" role="alert" [attr.data-testid]="'cross-error-' + carte.typeSalle">
+                <mat-icon aria-hidden="true">error</mat-icon> {{ message }}
+              </p>
+            }
+
+            <button mat-flat-button type="submit" class="regle__submit" [disabled]="carte.saving()"
+                    [attr.aria-busy]="carte.saving()" [attr.data-testid]="'save-' + carte.typeSalle">
+              @if (carte.saving()) {
+                <mat-progress-spinner class="regle__spinner" mode="indeterminate" [diameter]="18" aria-hidden="true" />
+                Enregistrement…
+              } @else {
+                Enregistrer
+              }
+            </button>
+          </form>
+        </section>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,101 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+// Une carte par type de salle : 1 colonne sur mobile, 2 dès 960 px
+.regles {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.regles__retry {
+  margin-top: var(--space-2);
+}
+
+.regle {
+  padding: var(--space-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.regle__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.regle__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.regle__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5) var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--c-info-bg);
+  color: var(--c-info);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.regle__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.regle__row {
+  display: grid;
+  gap: var(--space-1) var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.regle__cross-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin: 0;
+  color: var(--c-error);
+  font-size: var(--fs-sm);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.regle__submit {
+  align-self: flex-start;
+  min-height: 48px;
+}
+
+.regle__spinner {
+  display: inline-block;
+  margin-right: var(--space-1);
+}

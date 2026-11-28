@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>Modifier « {{ data.salle.nom }} »</h2>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <mat-dialog-content class="edit">
+    @if (errorMessage(); as message) {
+      <app-alert type="error" testId="edit-error-message">{{ message }}</app-alert>
+    }
+
+    <mat-form-field>
+      <mat-label>Nom de la salle</mat-label>
+      <input matInput id="edit-nom" type="text" formControlName="nom" autocomplete="off" />
+      <mat-error data-testid="edit-nom-error">
+        @if (serverError('nom'); as msg) { {{ msg }} }
+        @else if (hasError('nom', 'required')) { Le nom de la salle est obligatoire. }
+        @else { Le nom ne doit pas dépasser 100 caractères. }
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Capacité (personnes)</mat-label>
+      <input matInput id="edit-capacite" type="number" min="1" step="1" inputmode="numeric" formControlName="capacite" />
+      <mat-error data-testid="edit-capacite-error">
+        @if (serverError('capacite'); as msg) { {{ msg }} }
+        @else if (hasError('capacite', 'required')) { La capacité est obligatoire. }
+        @else if (hasError('capacite', 'min')) { La capacité doit être supérieure ou égale à 1. }
+        @else { La capacité doit être un nombre entier. }
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Type de salle</mat-label>
+      <select matNativeControl id="edit-type" formControlName="type">
+        @for (type of types; track type.value) {
+          <option [value]="type.value">{{ type.label }}</option>
+        }
+      </select>
+      <mat-error data-testid="edit-type-error">
+        @if (serverError('type'); as msg) { {{ msg }} }
+        @else { Le type de salle est obligatoire. }
+      </mat-error>
+    </mat-form-field>
+
+    <fieldset class="edit__equipements">
+      <legend>Équipements</legend>
+      <div class="edit__grid">
+        @for (equipement of data.equipements; track equipement.id) {
+          <mat-checkbox [checked]="isSelected(equipement.id)"
+                        (change)="toggleEquipement(equipement.id, $event.checked)"
+                        [attr.data-testid]="'edit-equipement-' + equipement.id">
+            {{ equipement.nom }}
+          </mat-checkbox>
+        }
+      </div>
+
+      <div class="edit__new">
+        <mat-form-field>
+          <mat-label>Autre équipement</mat-label>
+          <input matInput id="edit-nouvelEquipement" type="text" [formControl]="nouvelEquipement"
+                 autocomplete="off" (keydown.enter)="addNouvelEquipement($event)" />
+        </mat-form-field>
+        <button mat-stroked-button type="button" (click)="addNouvelEquipement()">Ajouter</button>
+      </div>
+
+      @if (nouveaux().length > 0) {
+        <ul class="chip-list" aria-label="Nouveaux équipements à créer">
+          @for (nom of nouveaux(); track nom) {
+            <li class="chip">
+              {{ nom }}
+              <button type="button" class="chip__remove" [attr.aria-label]="'Retirer ' + nom" (click)="removeNouveau(nom)">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </fieldset>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" mat-dialog-close [disabled]="submitting()">Annuler</button>
+    <button mat-flat-button type="submit" data-testid="edit-submit" [disabled]="submitting()"
+            [attr.aria-busy]="submitting()">
+      @if (submitting()) {
+        <mat-progress-spinner class="edit__spinner" mode="indeterminate" [diameter]="18" aria-hidden="true" />
+        Enregistrement…
+      } @else {
+        Enregistrer
+      }
+    </button>
+  </mat-dialog-actions>
+</form>
