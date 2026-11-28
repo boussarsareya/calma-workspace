@@ -5,7 +5,14 @@ import { roleGuard } from './guards/role.guard';
 
 // Pages chargées à la demande (lazy) : le bundle initial reste léger malgré Angular Material.
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'accueil' },
+  // Page d'accueil publique (vitrine) : elle a son propre en-tête et pied de page (data.publicLayout)
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./pages/landing/landing').then((m) => m.Landing),
+    data: { publicLayout: true },
+    title: 'Calma WorkSpace - Coworking et salles de réunion à Tunis',
+  },
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
@@ -36,7 +43,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/gerant-salles/gerant-salles').then((m) => m.GerantSalles),
     canActivate: [roleGuard],
     data: { roles: ['GERANT'] },
-    title: 'Ajouter une salle - Calma WorkSpace',
+    title: 'Gestion des salles - Calma WorkSpace',
+  },
+  {
+    path: 'gerant/regles',
+    loadComponent: () => import('./pages/gerant-regles/gerant-regles').then((m) => m.GerantRegles),
+    canActivate: [roleGuard],
+    data: { roles: ['GERANT'] },
+    title: 'Règles de réservation - Calma WorkSpace',
   },
   {
     path: 'acces-refuse',

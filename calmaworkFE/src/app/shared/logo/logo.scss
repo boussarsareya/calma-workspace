@@ -1,0 +1,72 @@
+:host {
+  --logo-ink: var(--c-brand-navy);
+  --logo-sub: var(--c-brand-navy);
+  --logo-petal: var(--c-brand-orange);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  line-height: 1;
+  color: var(--logo-ink);
+}
+
+:host(.logo--light) {
+  --logo-ink: #ffffff;
+  --logo-sub: var(--c-brand-orange);
+}
+
+.logo__mark {
+  flex: none;
+  width: 2.6em;
+  height: auto;
+  overflow: visible;
+}
+
+.logo__petal,
+.logo__water {
+  fill: none;
+  stroke: var(--logo-petal);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo__petal--outer {
+  opacity: 0.75;
+}
+
+.logo__water {
+  stroke: var(--logo-ink);
+  stroke-width: 2;
+  opacity: 0.55;
+}
+
+.logo__core {
+  fill: var(--logo-ink);
+}
+
+.logo__type {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.logo__name {
+  font-family: var(--font-heading);
+  font-size: 1.55em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.logo__sub {
+  font-family: var(--font-body);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--logo-sub);
+}
+
+:host(.logo--compact) .logo__sub {
+  display: none;
+}

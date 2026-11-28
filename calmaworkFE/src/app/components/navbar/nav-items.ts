@@ -20,4 +20,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Accueil', route: '/accueil', icon: 'home' },
   { label: 'Gestion des agents', route: '/gerant/agents', icon: 'manage_accounts', roles: ['GERANT'] },
   { label: 'Salles', route: '/gerant/salles', icon: 'meeting_room', roles: ['GERANT'] },
+  { label: 'Règles de réservation', route: '/gerant/regles', icon: 'rule', roles: ['GERANT'] },
 ];

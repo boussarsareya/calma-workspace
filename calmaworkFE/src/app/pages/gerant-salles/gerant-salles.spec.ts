@@ -96,7 +96,7 @@ describe('GerantSalles', () => {
     expect(rows()[0].textContent).toContain('Projecteur');
     expect(rows()[0].textContent).toContain('Wi-Fi');
     expect(text('state-10')).toContain('Active');
-    expect(text('state-11')).toContain('Inactive');
+    expect(text('state-11')).toContain('Désactivée');
     expect(rows()[1].textContent).toContain('Aucun');
   });
 

@@ -159,3 +159,19 @@
     color: var(--c-neutral);
   }
 }
+
+// US05 : actions par salle (switch de statut, modifier, supprimer)
+.salle__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  white-space: nowrap;
+
+  mat-slide-toggle {
+    margin-right: var(--space-1);
+  }
+}
+
+.salle__delete:not(:disabled) {
+  color: var(--c-error);
+}

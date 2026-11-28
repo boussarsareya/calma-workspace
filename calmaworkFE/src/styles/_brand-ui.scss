@@ -1,0 +1,99 @@
+// Éléments de marque partagés par les pages publiques (accueil) : sur-titre et boutons pilule.
+// Portée limitée à .brand-ui pour ne pas interférer avec les boutons Material des autres pages.
+.brand-ui {
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 var(--space-2);
+    color: var(--c-brand-navy);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    &--center {
+      justify-content: center;
+    }
+  }
+
+  .eyebrow__line {
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--c-brand-orange);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 48px;
+    padding: 0 1.4rem;
+    border-radius: var(--radius-pill);
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+    mat-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 20px;
+    }
+
+    &--lg {
+      min-height: 56px;
+      padding: 0 1.75rem;
+    }
+
+    &--cta {
+      background: var(--c-cta);
+      color: var(--c-on-cta);
+      box-shadow: 0 10px 24px rgb(255 132 0 / 28%);
+
+      &:hover {
+        background: var(--c-cta-hover);
+        transform: translateY(-2px);
+      }
+    }
+
+    &--outline {
+      border: 1.5px solid var(--c-brand-navy);
+      color: var(--c-brand-navy);
+
+      &:hover {
+        background: var(--c-brand-navy);
+        color: #fff;
+      }
+
+      &:hover .btn__play {
+        background: var(--c-brand-orange);
+        color: var(--c-on-cta);
+      }
+    }
+  }
+
+  .btn__play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--c-brand-navy);
+    color: #fff;
+    transition: background-color 0.2s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-ui .btn {
+    transition: none;
+  }
+
+  .brand-ui .btn:hover {
+    transform: none;
+  }
+}

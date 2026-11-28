@@ -9,28 +9,39 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
 @mixin light-colors {
   color-scheme: light;
 
-  // Neutres chauds
-  --c-bg: #f7f4ef;
+  // Charte : 60 % Soft Linen, 30 % Harbor Navy, 10 % Tangerine Orange
+  --c-brand-linen: #f9f8f6;
+  --c-brand-navy: #214669;
+  --c-brand-navy-deep: #13283d;
+  --c-brand-orange: #ff8400;
+  --c-brand-orange-hover: #e67700;
+
+  // Neutres (Soft Linen)
+  --c-bg: #f9f8f6;
   --c-surface: #ffffff;
-  --c-surface-2: #f1ede6;
-  --c-surface-3: #e8e4dc;
-  --c-border: #d9d2c6;
-  --c-outline: #76807d; // bordure des champs (3:1 minimum)
-  --c-text: #1f2a29;
-  --c-text-muted: #57625f;
+  --c-surface-2: #f1eee9;
+  --c-surface-3: #e7e3dc;
+  --c-border: #dcd6cc;
+  --c-outline: #737b84; // bordure des champs (3:1 minimum)
+  --c-text: #172636;
+  --c-text-muted: #4f5d6b;
 
-  // Principale : bleu-vert ardoise
-  --c-primary: #2b6a6f;
-  --c-primary-hover: #215357;
+  // Principale : Harbor Navy
+  --c-primary: #214669;
+  --c-primary-hover: #183552;
   --c-on-primary: #ffffff;
-  --c-primary-container: #d6ebec;
-  --c-on-primary-container: #0e3538;
+  --c-primary-container: #dde7f1;
+  --c-on-primary-container: #13283d;
 
-  // Accent discret : terre cuite
-  --c-accent: #8f4f26;
+  // Accent : Tangerine Orange. Le blanc sur #ff8400 ne passe pas l'AA (2,6:1) : texte navy foncé sur l'orange,
+  // et --c-accent (orange assombri, 5:1 sur Soft Linen) pour du texte orange (prix, liens d'accent).
+  --c-accent: #a65500;
   --c-on-accent: #ffffff;
-  --c-accent-container: #f5e3d3;
-  --c-on-accent-container: #4d2710;
+  --c-accent-container: #ffe8cf;
+  --c-on-accent-container: #5c2f00;
+  --c-cta: #ff8400;
+  --c-cta-hover: #e67700;
+  --c-on-cta: #13283d;
 
   // Sémantiques : texte / fond
   --c-success: #1e6b3e;
@@ -46,12 +57,13 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
   --c-neutral-bg: #e8e4dc;
 
   --c-focus: #1d5b87;
-  --c-inverse: #1f2a29;
-  --c-on-inverse: #f7f4ef;
-  --c-inverse-primary: #7cc4c9;
+  --c-inverse: #214669;
+  --c-on-inverse: #f9f8f6;
+  --c-inverse-primary: #ffb066;
 
-  --shadow-sm: 0 1px 2px rgb(31 42 41 / 8%), 0 1px 3px rgb(31 42 41 / 6%);
-  --shadow-md: 0 4px 12px rgb(31 42 41 / 10%), 0 2px 4px rgb(31 42 41 / 6%);
+  --shadow-sm: 0 1px 2px rgb(19 40 61 / 8%), 0 1px 3px rgb(19 40 61 / 6%);
+  --shadow-md: 0 6px 16px rgb(19 40 61 / 10%), 0 2px 4px rgb(19 40 61 / 6%);
+  --shadow-lg: 0 18px 40px rgb(19 40 61 / 14%);
 }
 
 // --- Palette sombre ----------------------------------------------------------
@@ -67,16 +79,25 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
   --c-text: #e8edeb;
   --c-text-muted: #a9b5b2;
 
-  --c-primary: #7cc4c9;
-  --c-primary-hover: #97d3d7;
-  --c-on-primary: #06282b;
-  --c-primary-container: #1f4f53;
-  --c-on-primary-container: #cfeef0;
+  --c-brand-linen: #f9f8f6;
+  --c-brand-navy: #214669;
+  --c-brand-navy-deep: #13283d;
+  --c-brand-orange: #ff8400;
+  --c-brand-orange-hover: #ffa040;
 
-  --c-accent: #e3a57a;
-  --c-on-accent: #3a1d08;
-  --c-accent-container: #3a2616;
-  --c-on-accent-container: #f5d9c2;
+  --c-primary: #9dc0e3;
+  --c-primary-hover: #b8d3ee;
+  --c-on-primary: #0b1d2e;
+  --c-primary-container: #214669;
+  --c-on-primary-container: #dde7f1;
+
+  --c-accent: #ffa64d;
+  --c-on-accent: #3a1d00;
+  --c-accent-container: #4a2600;
+  --c-on-accent-container: #ffdcb8;
+  --c-cta: #ff8400;
+  --c-cta-hover: #ffa040;
+  --c-on-cta: #13283d;
 
   --c-success: #7fd3a0;
   --c-success-bg: #17301f;
@@ -93,10 +114,11 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
   --c-focus: #9ccbf0;
   --c-inverse: #e8edeb;
   --c-on-inverse: #1a2223;
-  --c-inverse-primary: #2b6a6f;
+  --c-inverse-primary: #214669;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 45%);
+  --shadow-lg: 0 18px 40px rgb(0 0 0 / 50%);
 }
 
 :root {

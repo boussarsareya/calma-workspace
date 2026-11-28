@@ -1,8 +1,12 @@
 <a class="skip-link" href="#main-content">Aller au contenu principal</a>
 <div class="shell">
-  <app-navbar />
+  @if (!publicLayout()) {
+    <app-navbar />
+  }
   <main id="main-content" class="shell__main" tabindex="-1">
     <router-outlet />
   </main>
-  <app-footer />
+  @if (!publicLayout()) {
+    <app-footer />
+  }
 </div>
