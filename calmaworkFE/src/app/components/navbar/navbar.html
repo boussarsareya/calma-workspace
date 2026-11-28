@@ -1,0 +1,76 @@
+<header class="topbar">
+  <div class="container">
+  <mat-toolbar class="topbar__bar">
+    <a class="brand" routerLink="/" aria-label="Calma WorkSpace, accueil">
+      <svg class="brand__logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" fill="currentColor" />
+        <path d="M6 18c3-4 5-4 8 0s5 4 8 0 3-3 4-2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M6 12c3-4 5-4 8 0s5 4 8 0 3-3 4-2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55" />
+      </svg>
+      <span class="brand__name">Calma <span class="brand__sub">WorkSpace</span></span>
+    </a>
+
+    @if (isAuthenticated()) {
+      <nav class="topbar__nav" aria-label="Navigation principale">
+        @for (item of items(); track item.route) {
+          <a [routerLink]="item.route" routerLinkActive="is-active" ariaCurrentWhenActive="page" class="navlink">
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+    }
+
+    <span class="spacer"></span>
+
+    <div class="topbar__actions">
+      @if (isAuthenticated()) {
+        <div class="userinfo">
+          <span class="userinfo__name" data-testid="user-name">{{ user()?.nom }}</span>
+          <span class="userinfo__role">{{ roleLabel() }}</span>
+        </div>
+        <button mat-stroked-button type="button" data-testid="logout-button" (click)="logout()">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          Se déconnecter
+        </button>
+      } @else {
+        <a mat-button routerLink="/login">Connexion</a>
+        <a mat-flat-button routerLink="/register">Créer un compte</a>
+      }
+    </div>
+
+    <button mat-icon-button type="button" class="burger" aria-label="Ouvrir le menu"
+            [matMenuTriggerFor]="mobileMenu">
+      <mat-icon aria-hidden="true">menu</mat-icon>
+    </button>
+  </mat-toolbar>
+  </div>
+</header>
+
+<mat-menu #mobileMenu="matMenu" xPosition="before">
+  @if (isAuthenticated()) {
+    <div class="menu-user">
+      <strong>{{ user()?.nom }}</strong>
+      <span>{{ roleLabel() }}</span>
+    </div>
+    @for (item of items(); track item.route) {
+      <a mat-menu-item [routerLink]="item.route">
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+    <button mat-menu-item type="button" data-testid="logout-button-mobile" (click)="logout()">
+      <mat-icon aria-hidden="true">logout</mat-icon>
+      <span>Se déconnecter</span>
+    </button>
+  } @else {
+    <a mat-menu-item routerLink="/login">
+      <mat-icon aria-hidden="true">login</mat-icon>
+      <span>Connexion</span>
+    </a>
+    <a mat-menu-item routerLink="/register">
+      <mat-icon aria-hidden="true">person_add</mat-icon>
+      <span>Créer un compte</span>
+    </a>
+  }
+</mat-menu>

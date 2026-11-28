@@ -1,0 +1,191 @@
+@use 'breakpoints' as bp;
+
+// Utilitaires de mise en page, mobile first. Réservés aux pages : les composants ont leur propre SCSS.
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-2);
+
+  @include bp.up(bp.$md) {
+    padding-inline: var(--space-4);
+  }
+}
+
+.page {
+  padding-block: var(--space-3);
+
+  @include bp.up(bp.$md) {
+    padding-block: var(--space-5);
+  }
+}
+
+.page__header {
+  margin-bottom: var(--space-3);
+
+  p {
+    color: var(--c-text-muted);
+    margin-bottom: 0;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+// Grille de cartes : 1 colonne, 2 dès 600 px, 3 dès 960 px
+.card-grid {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1fr;
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+// Boutons d'un formulaire : empilés sur mobile, alignés à droite ensuite
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  @include bp.up(bp.$sm) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+// Puces (équipements, profil, rôle)
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5) var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--c-primary-container);
+  color: var(--c-on-primary-container);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-base);
+
+  &--accent {
+    background: var(--c-accent-container);
+    color: var(--c-on-accent-container);
+  }
+}
+
+// Tableau de données (mat-table) : défilement horizontal, ou lignes empilées sur mobile avec .data-table--stack
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+}
+
+.data-table {
+  width: 100%;
+  background: transparent;
+
+  th.mat-mdc-header-cell {
+    background: var(--c-surface-2);
+    color: var(--c-text);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-sm);
+  }
+
+  td.mat-mdc-cell {
+    font-size: var(--fs-sm);
+    color: var(--c-text);
+  }
+
+  tr.mat-mdc-row:hover td.mat-mdc-cell {
+    background: var(--c-surface-2);
+  }
+
+  .mat-column-actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  &--stack {
+    @media (max-width: #{bp.$sm - 1px}) {
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      tr.mat-mdc-row {
+        display: block;
+        height: auto;
+        padding: var(--space-1) 0;
+        border-bottom: 1px solid var(--c-border);
+      }
+
+      td.mat-mdc-cell {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-2);
+        min-height: 0;
+        padding: var(--space-0-5) var(--space-2);
+        border: 0;
+
+        // Le libellé de colonne vient de l'attribut data-label de chaque cellule
+        &::before {
+          content: attr(data-label);
+          font-weight: var(--fw-semibold);
+          color: var(--c-text-muted);
+        }
+      }
+    }
+  }
+}
+
+// Notifications (snackbar) : couleurs pleines, texte blanc (contraste AA vérifié)
+.snack {
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+
+  &--success {
+    --mat-snack-bar-container-color: #1e6b3e;
+  }
+
+  &--error {
+    --mat-snack-bar-container-color: #b3261e;
+  }
+
+  &--warning {
+    --mat-snack-bar-container-color: #7a4f00;
+  }
+
+  &--info {
+    --mat-snack-bar-container-color: #1d5b87;
+  }
+}

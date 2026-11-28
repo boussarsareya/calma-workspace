@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+.denied {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--space-8);
+  text-align: center;
+}
+
+.denied__icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-2);
+  font-size: 64px;
+  color: var(--c-error);
+}
+
+.denied__text {
+  color: var(--c-text-muted);
+}

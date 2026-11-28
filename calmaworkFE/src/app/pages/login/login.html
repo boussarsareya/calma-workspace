@@ -1,0 +1,50 @@
+<section class="auth">
+  <div class="auth__card">
+    <div class="auth__head">
+      <h1>Connexion</h1>
+      <p>Accédez à votre compte Calma WorkSpace.</p>
+    </div>
+
+    <form class="auth__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      @if (successMessage(); as message) {
+        <app-alert type="success" testId="success-message">{{ message }}</app-alert>
+      }
+      @if (errorMessage(); as message) {
+        <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+      }
+
+      <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput id="email" type="email" formControlName="email" autocomplete="email" inputmode="email" />
+        <mat-error data-testid="email-error">
+          @if (hasError('email', 'required')) { L'email est obligatoire. }
+          @else { L'email n'est pas valide. }
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Mot de passe</mat-label>
+        <input matInput id="motDePasse" [type]="hidePassword() ? 'password' : 'text'"
+               formControlName="motDePasse" autocomplete="current-password" />
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())"
+                [attr.aria-label]="hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+                [attr.aria-pressed]="!hidePassword()">
+          <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        <mat-error data-testid="motDePasse-error">Le mot de passe est obligatoire.</mat-error>
+      </mat-form-field>
+
+      <button mat-flat-button type="submit" class="auth__submit" [disabled]="submitting()"
+              [attr.aria-busy]="submitting()">
+        @if (submitting()) {
+          <mat-progress-spinner class="auth__spinner" mode="indeterminate" [diameter]="18" aria-hidden="true" />
+          Connexion en cours…
+        } @else {
+          Se connecter
+        }
+      </button>
+    </form>
+
+    <p class="auth__switch">Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
+  </div>
+</section>

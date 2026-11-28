@@ -1,0 +1,133 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+// Barre collée en haut ; sur mobile seuls le logo et le burger sont visibles
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.topbar__bar {
+  --mat-toolbar-container-background-color: transparent;
+  --mat-toolbar-container-text-color: var(--c-text);
+
+  // mat-toolbar impose la police des titres : on remet celle du texte (le logo garde la police de titre)
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  gap: var(--space-2);
+  padding-inline: 0; // le décalage latéral vient du .container parent
+}
+
+.spacer {
+  flex: 1;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--c-primary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--c-primary-hover);
+  }
+}
+
+.brand__name {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: var(--c-text);
+}
+
+.brand__sub {
+  display: none;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--c-text-muted);
+
+  @include bp.up(bp.$sm) {
+    display: inline;
+  }
+}
+
+// Éléments de bureau : cachés sous 960 px
+.topbar__nav,
+.topbar__actions {
+  display: none;
+
+  @include bp.up(bp.$md) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+}
+
+.navlink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--c-text);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--c-surface-2);
+    color: var(--c-text);
+  }
+
+  &.is-active {
+    background: var(--c-primary-container);
+    color: var(--c-on-primary-container);
+  }
+}
+
+.userinfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+  margin-right: var(--space-1);
+}
+
+.userinfo__name {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-sm);
+}
+
+.userinfo__role {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.burger {
+  @include bp.up(bp.$md) {
+    display: none;
+  }
+}
+
+// Contenu du menu mobile (rendu dans un overlay : styles non encapsulés par le composant)
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--c-border);
+  line-height: 1.3;
+
+  span {
+    font-size: var(--fs-sm);
+    color: var(--c-text-muted);
+  }
+}

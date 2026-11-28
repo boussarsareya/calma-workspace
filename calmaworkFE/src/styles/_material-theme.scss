@@ -1,0 +1,88 @@
+// Thème Angular Material (M3) piloté par nos tokens : Material génère ses variables --mat-sys-*,
+// puis on les rattache à nos variables --c-* (donc le mode sombre suit automatiquement).
+@use '@angular/material' as mat;
+@use 'tokens' as t;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$cyan-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: (
+        plain-family: t.$font-body,
+        brand-family: t.$font-heading,
+      ),
+      density: 0,
+    )
+  );
+
+  // Réglages de composants
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--radius-sm),
+      outlined-container-shape: var(--radius-sm),
+      text-container-shape: var(--radius-sm),
+      protected-container-shape: var(--radius-sm),
+    )
+  );
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: var(--radius-md),
+      outlined-container-shape: var(--radius-md),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--radius-md),
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--radius-sm),
+    )
+  );
+  @include mat.toolbar-overrides(
+    (
+      standard-height: var(--navbar-height),
+      mobile-height: var(--navbar-height),
+    )
+  );
+}
+
+// Rattachement aux tokens : :root l'emporte sur html (spécificité), sans !important.
+:root {
+  --mat-sys-primary: var(--c-primary);
+  --mat-sys-on-primary: var(--c-on-primary);
+  --mat-sys-primary-container: var(--c-primary-container);
+  --mat-sys-on-primary-container: var(--c-on-primary-container);
+  --mat-sys-secondary: var(--c-accent);
+  --mat-sys-on-secondary: var(--c-on-accent);
+  --mat-sys-secondary-container: var(--c-accent-container);
+  --mat-sys-on-secondary-container: var(--c-on-accent-container);
+  --mat-sys-error: var(--c-error);
+  --mat-sys-on-error: var(--c-on-error);
+  --mat-sys-error-container: var(--c-error-bg);
+  --mat-sys-on-error-container: var(--c-error);
+  --mat-sys-background: var(--c-bg);
+  --mat-sys-on-background: var(--c-text);
+  --mat-sys-surface: var(--c-surface);
+  --mat-sys-on-surface: var(--c-text);
+  --mat-sys-surface-variant: var(--c-surface-2);
+  --mat-sys-on-surface-variant: var(--c-text-muted);
+  --mat-sys-surface-dim: var(--c-bg);
+  --mat-sys-surface-bright: var(--c-surface);
+  --mat-sys-surface-container-lowest: var(--c-surface);
+  --mat-sys-surface-container-low: var(--c-surface);
+  --mat-sys-surface-container: var(--c-surface-2);
+  --mat-sys-surface-container-high: var(--c-surface-2);
+  --mat-sys-surface-container-highest: var(--c-surface-3);
+  --mat-sys-outline: var(--c-outline);
+  --mat-sys-outline-variant: var(--c-border);
+  --mat-sys-inverse-surface: var(--c-inverse);
+  --mat-sys-inverse-on-surface: var(--c-on-inverse);
+  --mat-sys-inverse-primary: var(--c-inverse-primary);
+  --mat-sys-surface-tint: var(--c-primary);
+}

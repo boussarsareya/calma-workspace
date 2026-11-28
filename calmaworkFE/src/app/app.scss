@@ -1,0 +1,10 @@
+// Structure de page : en-tête, contenu extensible, pied de page toujours en bas
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.shell__main {
+  flex: 1;
+}

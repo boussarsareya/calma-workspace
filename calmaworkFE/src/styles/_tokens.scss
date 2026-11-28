@@ -1,0 +1,159 @@
+// Design tokens Calma WorkSpace : source unique des couleurs, polices, espacements, rayons et ombres.
+// Les composants ne lisent que ces variables (jamais de valeur en dur). Grille d'espacement : 8 px.
+// Contrastes WCAG AA vérifiés pour chaque paire texte/fond (clair et sombre).
+
+$font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+$font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+// --- Palette claire (défaut) -------------------------------------------------
+@mixin light-colors {
+  color-scheme: light;
+
+  // Neutres chauds
+  --c-bg: #f7f4ef;
+  --c-surface: #ffffff;
+  --c-surface-2: #f1ede6;
+  --c-surface-3: #e8e4dc;
+  --c-border: #d9d2c6;
+  --c-outline: #76807d; // bordure des champs (3:1 minimum)
+  --c-text: #1f2a29;
+  --c-text-muted: #57625f;
+
+  // Principale : bleu-vert ardoise
+  --c-primary: #2b6a6f;
+  --c-primary-hover: #215357;
+  --c-on-primary: #ffffff;
+  --c-primary-container: #d6ebec;
+  --c-on-primary-container: #0e3538;
+
+  // Accent discret : terre cuite
+  --c-accent: #8f4f26;
+  --c-on-accent: #ffffff;
+  --c-accent-container: #f5e3d3;
+  --c-on-accent-container: #4d2710;
+
+  // Sémantiques : texte / fond
+  --c-success: #1e6b3e;
+  --c-success-bg: #e2f3e8;
+  --c-error: #b3261e;
+  --c-on-error: #ffffff;
+  --c-error-bg: #fceae8;
+  --c-warning: #7a4f00;
+  --c-warning-bg: #fff0d1;
+  --c-info: #1d5b87;
+  --c-info-bg: #e1eef8;
+  --c-neutral: #4f5855;
+  --c-neutral-bg: #e8e4dc;
+
+  --c-focus: #1d5b87;
+  --c-inverse: #1f2a29;
+  --c-on-inverse: #f7f4ef;
+  --c-inverse-primary: #7cc4c9;
+
+  --shadow-sm: 0 1px 2px rgb(31 42 41 / 8%), 0 1px 3px rgb(31 42 41 / 6%);
+  --shadow-md: 0 4px 12px rgb(31 42 41 / 10%), 0 2px 4px rgb(31 42 41 / 6%);
+}
+
+// --- Palette sombre ----------------------------------------------------------
+@mixin dark-colors {
+  color-scheme: dark;
+
+  --c-bg: #121819;
+  --c-surface: #1a2223;
+  --c-surface-2: #232d2e;
+  --c-surface-3: #2c3637;
+  --c-border: #3a4647;
+  --c-outline: #8a9694;
+  --c-text: #e8edeb;
+  --c-text-muted: #a9b5b2;
+
+  --c-primary: #7cc4c9;
+  --c-primary-hover: #97d3d7;
+  --c-on-primary: #06282b;
+  --c-primary-container: #1f4f53;
+  --c-on-primary-container: #cfeef0;
+
+  --c-accent: #e3a57a;
+  --c-on-accent: #3a1d08;
+  --c-accent-container: #3a2616;
+  --c-on-accent-container: #f5d9c2;
+
+  --c-success: #7fd3a0;
+  --c-success-bg: #17301f;
+  --c-error: #ffb4ab;
+  --c-on-error: #601410;
+  --c-error-bg: #3f1512;
+  --c-warning: #f5c26b;
+  --c-warning-bg: #3a2a07;
+  --c-info: #9ccbf0;
+  --c-info-bg: #112b40;
+  --c-neutral: #c3cdca;
+  --c-neutral-bg: #2c3637;
+
+  --c-focus: #9ccbf0;
+  --c-inverse: #e8edeb;
+  --c-on-inverse: #1a2223;
+  --c-inverse-primary: #2b6a6f;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 45%);
+}
+
+:root {
+  @include light-colors;
+
+  // Typographie
+  --font-heading: #{$font-heading};
+  --font-body: #{$font-body};
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
+  --fs-3xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+  --lh-tight: 1.2;
+  --lh-base: 1.5;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  // Espacements (multiples de 8 px)
+  --space-0-5: 0.25rem;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 2.5rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+
+  // Rayons modérés
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  // Mise en page
+  --navbar-height: 56px;
+  --container-max: 72rem;
+  --transition: 150ms ease-out;
+}
+
+@media (min-width: 960px) {
+  :root {
+    --navbar-height: 64px;
+  }
+}
+
+// Mode sombre : suit le système, ou forcé avec <html data-theme="dark|light">.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-colors;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-colors;
+}

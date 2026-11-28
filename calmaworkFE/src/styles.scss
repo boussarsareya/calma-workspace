@@ -1,0 +1,5 @@
+// Point d'entrée des styles globaux : tokens -> thème Material -> base -> utilitaires.
+@use 'tokens';
+@use 'material-theme';
+@use 'base';
+@use 'utilities';

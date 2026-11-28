@@ -1,0 +1,101 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+import { ApiError } from '../../models/auth.models';
+import { AuthService } from '../../services/auth.service';
+import { Alert } from '../../shared/alert/alert';
+
+type FieldName = 'email' | 'motDePasse';
+
+@Component({
+  selector: 'app-login',
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, Alert],
+  templateUrl: './login.html',
+  styleUrl: './login.scss',
+})
+export class Login {
+  private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly form = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    motDePasse: ['', [Validators.required]],
+  });
+
+  protected readonly submitting = signal(false);
+  /** Affichage du mot de passe en clair (bouton œil). */
+  protected readonly hidePassword = signal(true);
+  protected readonly errorMessage = signal<string | null>(null);
+
+  /** Affiché quand on arrive depuis la page d'inscription (?registered=1). */
+  protected readonly successMessage = signal<string | null>(
+    this.route.snapshot.queryParamMap.get('registered')
+      ? 'Votre compte a été créé avec succès. Connectez-vous pour continuer.'
+      : null,
+  );
+
+  constructor() {
+    const email = this.route.snapshot.queryParamMap.get('email');
+    if (email && this.successMessage()) {
+      this.form.controls.email.setValue(email);
+    }
+  }
+
+  protected onSubmit(): void {
+    this.errorMessage.set(null);
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    this.authService.login(this.form.getRawValue()).subscribe({
+      next: () => {
+        this.submitting.set(false);
+        void this.router.navigateByUrl(this.targetUrl());
+      },
+      error: (error: HttpErrorResponse) => this.onError(error),
+    });
+  }
+
+  protected showError(name: FieldName): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  protected hasError(name: FieldName, error: string): boolean {
+    return this.form.controls[name].hasError(error);
+  }
+
+  /** Page demandée avant la redirection vers /login ; seules les URL internes sont acceptées. */
+  private targetUrl(): string {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    return returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/accueil';
+  }
+
+  private onError(error: HttpErrorResponse): void {
+    this.submitting.set(false);
+    const body = error.error as Partial<ApiError> | null;
+
+    if (error.status === 0) {
+      this.errorMessage.set('Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.');
+    } else if (error.status === 401) {
+      // Message du serveur, identique pour email inconnu et mot de passe incorrect
+      this.errorMessage.set(body?.message ?? 'Email ou mot de passe incorrect');
+    } else if (error.status === 400) {
+      this.errorMessage.set(body?.message ?? 'La demande est invalide.');
+    } else {
+      this.errorMessage.set('Une erreur est survenue. Veuillez réessayer plus tard.');
+    }
+  }
+}
