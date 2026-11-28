@@ -1,0 +1,28 @@
+<section class="container page">
+  <header class="page__header">
+    <h1>Bienvenue{{ user() ? ', ' + user()!.nom : '' }} !</h1>
+    <p>Vous êtes connecté à Calma WorkSpace.</p>
+  </header>
+
+  <article class="profile" aria-labelledby="profile-title">
+    <h2 id="profile-title" class="profile__title">Votre compte</h2>
+    <dl class="profile__list">
+      <div class="profile__item">
+        <dt>Profil</dt>
+        <dd>
+          <span class="chip" data-testid="profil">
+            <mat-icon aria-hidden="true">badge</mat-icon>{{ profilLabel() }}
+          </span>
+        </dd>
+      </div>
+      <div class="profile__item">
+        <dt>Rôle</dt>
+        <dd>
+          <span class="chip chip--accent" data-testid="role">
+            <mat-icon aria-hidden="true">verified_user</mat-icon>{{ roleLabel() }}
+          </span>
+        </dd>
+      </div>
+    </dl>
+  </article>
+</section>

@@ -1,0 +1,10 @@
+.confirm__message {
+  margin: 0;
+  color: var(--c-text);
+}
+
+// Bouton destructif : rouge sémantique (le texte « Supprimer » porte le sens, pas seulement la couleur)
+.confirm__danger {
+  --mat-button-filled-container-color: var(--c-error);
+  --mat-button-filled-label-text-color: var(--c-on-error);
+}

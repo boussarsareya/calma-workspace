@@ -1,0 +1,124 @@
+<div class="container page">
+  <header class="page__header">
+    <h1>Guide de style</h1>
+    <p>Composants réutilisables de Calma WorkSpace. Données fictives.</p>
+  </header>
+
+  <section class="ds-section" aria-labelledby="ds-status">
+    <h2 id="ds-status">Statuts des salles</h2>
+    <div class="cluster">
+      @for (status of statuses; track status) {
+        <app-status-badge [status]="status" />
+      }
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-alerts">
+    <h2 id="ds-alerts">Messages</h2>
+    <div class="stack">
+      <app-alert type="success">Votre réservation est confirmée.</app-alert>
+      <app-alert type="error">Impossible d'enregistrer la salle.</app-alert>
+      <app-alert type="warning">Cette salle sera fermée vendredi.</app-alert>
+      <app-alert type="info">Les réservations ouvrent 30 jours à l'avance.</app-alert>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-buttons">
+    <h2 id="ds-buttons">Boutons, notifications et dialogue</h2>
+    <div class="cluster">
+      <button mat-flat-button type="button">Principal</button>
+      <button mat-stroked-button type="button">Secondaire</button>
+      <button mat-button type="button">Texte</button>
+      <button mat-flat-button type="button" disabled>Désactivé</button>
+    </div>
+    <div class="cluster ds-gap">
+      <button mat-stroked-button type="button" (click)="notify('success')">Succès</button>
+      <button mat-stroked-button type="button" (click)="notify('error')">Erreur</button>
+      <button mat-stroked-button type="button" (click)="notify('warning')">Avertissement</button>
+      <button mat-stroked-button type="button" (click)="notify('info')">Information</button>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-cards">
+    <h2 id="ds-cards">Cartes de salles</h2>
+    <div class="card-grid">
+      @for (room of rooms(); track room.name) {
+        <mat-card appearance="outlined" class="room-card">
+          <mat-card-header>
+            <mat-card-title class="room-card__title">{{ room.name }}</mat-card-title>
+            <mat-card-subtitle>{{ room.type }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="room-card__meta">
+              <mat-icon aria-hidden="true">groups</mat-icon>
+              <span>Capacité : {{ room.capacity }} personnes</span>
+            </p>
+            <ul class="chip-list" [attr.aria-label]="'Équipements de ' + room.name">
+              @for (item of room.equipment; track item) {
+                <li class="chip">{{ item }}</li>
+              }
+            </ul>
+          </mat-card-content>
+          <mat-card-actions>
+            <app-status-badge [status]="room.status" />
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-table">
+    <h2 id="ds-table">Tableau de gestion</h2>
+    @if (rooms().length) {
+      <div class="table-scroll">
+        <table mat-table [dataSource]="rooms()" class="data-table data-table--stack">
+          <caption class="visually-hidden">Liste des salles</caption>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Salle</th>
+            <td mat-cell *matCellDef="let room" data-label="Salle">{{ room.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let room" data-label="Type">{{ room.type }}</td>
+          </ng-container>
+          <ng-container matColumnDef="capacity">
+            <th mat-header-cell *matHeaderCellDef>Capacité</th>
+            <td mat-cell *matCellDef="let room" data-label="Capacité">{{ room.capacity }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Statut</th>
+            <td mat-cell *matCellDef="let room" data-label="Statut"><app-status-badge [status]="room.status" /></td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Actions</span></th>
+            <td mat-cell *matCellDef="let room" data-label="Actions">
+              <button mat-icon-button type="button" [attr.aria-label]="'Modifier ' + room.name">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+              </button>
+              <button mat-icon-button type="button" [attr.aria-label]="'Supprimer ' + room.name"
+                      (click)="deleteRoom(room)">
+                <mat-icon aria-hidden="true">delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+    } @else {
+      <app-empty-state icon="meeting_room" title="Aucune salle"
+                       message="Ajoutez votre première salle pour la proposer à la réservation." />
+    }
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-states">
+    <h2 id="ds-states">États</h2>
+    <div class="card-grid">
+      <div class="ds-box"><app-loading-state label="Chargement des salles…" /></div>
+      <div class="ds-box">
+        <app-empty-state icon="event_busy" title="Aucune disponibilité"
+                         message="Essayez une autre date ou un autre créneau." />
+      </div>
+    </div>
+  </section>
+</div>

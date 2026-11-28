@@ -1,0 +1,10 @@
+// Points de rupture mobile first : on écrit le style mobile, puis on l'enrichit avec up().
+$sm: 600px; // grand téléphone / petite tablette
+$md: 960px; // tablette paysage / petit ordinateur
+$lg: 1280px; // ordinateur
+
+@mixin up($width) {
+  @media (min-width: $width) {
+    @content;
+  }
+}

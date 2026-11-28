@@ -1,0 +1,41 @@
+:host {
+  display: inline-block;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5) var(--space-1) var(--space-0-5) var(--space-0-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.badge__icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.badge--free {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+.badge--busy {
+  background: var(--c-error-bg);
+  color: var(--c-error);
+}
+
+.badge--upcoming {
+  background: var(--c-info-bg);
+  color: var(--c-info);
+}
+
+.badge--disabled {
+  background: var(--c-neutral-bg);
+  color: var(--c-neutral);
+}

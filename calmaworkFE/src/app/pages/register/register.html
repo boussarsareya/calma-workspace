@@ -1,0 +1,90 @@
+<section class="auth">
+  <div class="auth__card">
+    <div class="auth__head">
+      <h1>Créer un compte</h1>
+      <p>Choisissez votre profil pour accéder aux services adaptés.</p>
+    </div>
+
+    <form class="auth__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      @if (errorMessage(); as message) {
+        <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+      }
+
+      <div class="auth__row">
+        <mat-form-field>
+          <mat-label>Nom</mat-label>
+          <input matInput id="nom" type="text" formControlName="nom" autocomplete="family-name" />
+          <mat-error data-testid="nom-error">
+            @if (serverError('nom'); as msg) { {{ msg }} }
+            @else if (hasError('nom', 'required')) { Le nom est obligatoire. }
+            @else { Le nom ne doit pas dépasser 100 caractères. }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Prénom</mat-label>
+          <input matInput id="prenom" type="text" formControlName="prenom" autocomplete="given-name" />
+          <mat-error data-testid="prenom-error">
+            @if (serverError('prenom'); as msg) { {{ msg }} }
+            @else if (hasError('prenom', 'required')) { Le prénom est obligatoire. }
+            @else { Le prénom ne doit pas dépasser 100 caractères. }
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput id="email" type="email" formControlName="email" autocomplete="email" inputmode="email" />
+        <mat-error data-testid="email-error">
+          @if (serverError('email'); as msg) { {{ msg }} }
+          @else if (hasError('email', 'required')) { L'email est obligatoire. }
+          @else if (hasError('email', 'email')) { L'email n'est pas valide. }
+          @else { L'email ne doit pas dépasser 150 caractères. }
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Mot de passe</mat-label>
+        <input matInput id="motDePasse" [type]="hidePassword() ? 'password' : 'text'"
+               formControlName="motDePasse" autocomplete="new-password" />
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())"
+                [attr.aria-label]="hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+                [attr.aria-pressed]="!hidePassword()">
+          <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        <mat-hint>8 caractères minimum</mat-hint>
+        <mat-error data-testid="motDePasse-error">
+          @if (serverError('motDePasse'); as msg) { {{ msg }} }
+          @else if (hasError('motDePasse', 'required')) { Le mot de passe est obligatoire. }
+          @else { Le mot de passe doit contenir entre 8 et 72 caractères. }
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Profil</mat-label>
+        <select matNativeControl id="profil" formControlName="profil">
+          <option value="" disabled>Sélectionnez votre profil</option>
+          @for (profil of profils; track profil.value) {
+            <option [value]="profil.value">{{ profil.label }}</option>
+          }
+        </select>
+        <mat-error data-testid="profil-error">
+          @if (serverError('profil'); as msg) { {{ msg }} }
+          @else { Veuillez choisir un profil. }
+        </mat-error>
+      </mat-form-field>
+
+      <button mat-flat-button type="submit" class="auth__submit" [disabled]="submitting()"
+              [attr.aria-busy]="submitting()">
+        @if (submitting()) {
+          <mat-progress-spinner class="auth__spinner" mode="indeterminate" [diameter]="18" aria-hidden="true" />
+          Création en cours…
+        } @else {
+          Créer mon compte
+        }
+      </button>
+    </form>
+
+    <p class="auth__switch">Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
+  </div>
+</section>

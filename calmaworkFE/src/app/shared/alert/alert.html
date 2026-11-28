@@ -1,0 +1,4 @@
+<div class="alert" [class]="'alert alert--' + type()" [attr.role]="role()">
+  <mat-icon class="alert__icon" aria-hidden="true">{{ icon() }}</mat-icon>
+  <span class="alert__text" [attr.data-testid]="testId()"><ng-content /></span>
+</div>

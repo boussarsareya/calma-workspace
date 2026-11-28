@@ -1,0 +1,28 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.footer {
+  border-top: 1px solid var(--c-border);
+  background: var(--c-surface);
+  padding-block: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+
+  p {
+    margin: 0;
+  }
+}
+
+.footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+
+  @include bp.up(bp.$md) {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}

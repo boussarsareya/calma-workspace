@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.ds-section {
+  margin-bottom: var(--space-4);
+}
+
+.ds-gap {
+  margin-top: var(--space-1);
+}
+
+.ds-box {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+}
+
+// Carte de salle : titre en police de texte (les cartes Material utilisent la police des titres)
+.room-card {
+  background: var(--c-surface);
+
+  &__title {
+    font-family: var(--font-heading);
+    font-size: var(--fs-xl);
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: var(--space-1) 0;
+    color: var(--c-text-muted);
+  }
+}
+
+mat-card-actions {
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
