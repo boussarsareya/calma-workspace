@@ -1,5 +1,7 @@
 package calmaworkBE.controller;
 
+import calmaworkBE.dto.PlanningRequest;
+import calmaworkBE.dto.PlanningResponse;
 import calmaworkBE.dto.RechercheDisponibiliteRequest;
 import calmaworkBE.dto.SalleDetailResponse;
 import calmaworkBE.dto.SalleResponse;
@@ -44,5 +46,14 @@ public class SalleConsultationController {
     @GetMapping("/disponibles")
     public List<SalleResponse> disponibles(@Valid @ModelAttribute RechercheDisponibiliteRequest criteres) {
         return consultationService.rechercherDisponibles(criteres);
+    }
+
+    /**
+     * US08 (calendrier) : planning du jour, ex. {@code ?date=2026-12-03&nombrePersonnes=4&type=SALLE_REUNION}.
+     * 400 (erreurs par champ) si la date est invalide ou passée.
+     */
+    @GetMapping("/planning")
+    public PlanningResponse planning(@Valid @ModelAttribute PlanningRequest criteres) {
+        return consultationService.planning(criteres);
     }
 }

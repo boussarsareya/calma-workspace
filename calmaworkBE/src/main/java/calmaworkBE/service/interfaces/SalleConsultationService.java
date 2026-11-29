@@ -1,5 +1,7 @@
 package calmaworkBE.service.interfaces;
 
+import calmaworkBE.dto.PlanningRequest;
+import calmaworkBE.dto.PlanningResponse;
 import calmaworkBE.dto.RechercheDisponibiliteRequest;
 import calmaworkBE.dto.SalleDetailResponse;
 import calmaworkBE.dto.SalleResponse;
@@ -32,4 +34,12 @@ public interface SalleConsultationService {
      *                                                           fin avant début, créneau passé)
      */
     List<SalleResponse> rechercherDisponibles(RechercheDisponibiliteRequest criteres);
+
+    /**
+     * US08 (calendrier) : planning du jour des salles actives de capacité suffisante, triées par nom, avec pour
+     * chacune sa règle, ses réservations, ses temps de battement et ses plages libres (même logique que la recherche).
+     *
+     * @throws calmaworkBE.exception.BusinessValidationException si la date est inexistante ou passée, ou le type inconnu
+     */
+    PlanningResponse planning(PlanningRequest criteres);
 }
