@@ -38,4 +38,22 @@ describe('SalleConsultationService', () => {
 
     expect(result?.nom).toBe('Salle Atlas');
   });
+
+  it('rechercherDisponibles : GET /salles/disponibles avec les quatre critères en paramètres', () => {
+    let result: unknown;
+    service
+      .rechercherDisponibles({ date: '2026-12-03', heureDebut: '09:00', heureFin: '11:00', nombrePersonnes: 4 })
+      .subscribe((r) => (result = r));
+
+    const req = http.expectOne((r) => r.url === `${API_BASE_URL}/salles/disponibles`);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('date')).toBe('2026-12-03');
+    expect(req.request.params.get('heureDebut')).toBe('09:00');
+    expect(req.request.params.get('heureFin')).toBe('11:00');
+    expect(req.request.params.get('nombrePersonnes')).toBe('4');
+    expect(req.request.params.keys()).toHaveLength(4);
+    req.flush([]);
+
+    expect(result).toEqual([]);
+  });
 });

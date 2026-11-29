@@ -58,6 +58,8 @@ describe('SalleDetail (fiche US07)', () => {
     expect(regles).toContain('De 08:00 à 20:00');
     expect(regles).toContain('1 h 30 par réservation');
     expect(regles).toContain('15 min entre deux réservations');
+    // US08 : accès à la recherche de disponibilités depuis la fiche
+    expect(el.querySelector('[data-testid="lien-recherche"]')!.getAttribute('href')).toBe('/salles/recherche');
   });
 
   it('404 (inexistante ou désactivée) : état « Salle introuvable »', async () => {
