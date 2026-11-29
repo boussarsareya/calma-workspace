@@ -1,30 +1,33 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { Equipement, Salle } from '../../models/salle.models';
 import { API_BASE_URL } from '../../services/auth.service';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { NotificationService } from '../../services/notification.service';
 import { GerantSalles } from './gerant-salles';
+import { SalleEditDialog } from './salle-edit-dialog/salle-edit-dialog';
 
 const SALLES_URL = `${API_BASE_URL}/gerant/salles`;
 const EQUIPEMENTS_URL = `${API_BASE_URL}/gerant/equipements`;
+const EQUIPEMENTS: Equipement[] = [{ id: 1, nom: 'Projecteur' }, { id: 2, nom: 'Wi-Fi' }];
 
-const EQUIPEMENTS: Equipement[] = [
-  { id: 1, nom: 'Projecteur' },
-  { id: 2, nom: 'Wi-Fi' },
-  { id: 3, nom: 'Écran' },
-];
-
-const SALLE: Salle = {
+const ATLAS: Salle = {
   id: 10, nom: 'Salle Atlas', capacite: 12, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion',
   equipements: [{ id: 1, nom: 'Projecteur' }, { id: 2, nom: 'Wi-Fi' }], actif: true, dateCreation: '2026-01-15T10:00:00',
 };
-const SALLE_INACTIVE: Salle = {
+const BRUME: Salle = {
   id: 11, nom: 'Salle Brume', capacite: 4, type: 'SALLE_INDIVIDUELLE', typeLibelle: 'Salle individuelle',
   equipements: [], actif: false, dateCreation: '2026-01-14T10:00:00',
+};
+const CEDRE: Salle = {
+  id: 12, nom: 'Salle Cèdre', capacite: 30, type: 'SALLE_FORMATION_GROUPE', typeLibelle: 'Salle de formation de groupe',
+  equipements: [{ id: 2, nom: 'Wi-Fi' }], actif: true, dateCreation: '2026-01-13T10:00:00',
 };
 
 describe('GerantSalles', () => {
@@ -32,35 +35,26 @@ describe('GerantSalles', () => {
   let el: HTMLElement;
   let http: HttpTestingController;
   const notifications = { success: vi.fn(), error: vi.fn() };
+  const confirm = vi.fn();
+  const dialogOpen = vi.fn();
 
-  const text = (testId: string) => el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim();
-  const input = (id: string) => el.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
-  const rows = () => el.querySelectorAll('[data-testid="salles-table"] tr.mat-mdc-row');
-
-  function setValue(id: string, value: string): void {
-    const field = input(id);
-    field.value = value;
-    field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input'));
-  }
-
-  function fillValidForm(): void {
-    setValue('nom', 'Salle Atlas');
-    setValue('capacite', '12');
-    setValue('type', 'SALLE_REUNION');
-  }
-
-  function check(equipementId: number): void {
-    el.querySelector<HTMLInputElement>(`[data-testid="equipement-${equipementId}"] input`)!.click();
+  const cards = () => el.querySelectorAll('[data-testid="salles-grid"] .card');
+  const names = () => Array.from(cards()).map((c) => c.querySelector('.card__name')?.textContent?.trim());
+  const text = (id: string) => el.querySelector(`[data-testid="${id}"]`)?.textContent?.trim();
+  const click = (id: string) => {
+    el.querySelector<HTMLElement>(`[data-testid="${id}"]`)!.click();
     fixture.detectChanges();
-  }
-
-  async function submit(): Promise<void> {
-    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+  };
+  const change = (id: string, value: string, event = 'change') => {
+    const f = el.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-testid="${id}"]`)!;
+    f.value = value;
+    f.dispatchEvent(new Event(event));
     fixture.detectChanges();
-    await fixture.whenStable();
-  }
+  };
 
-  async function create(salles: Salle[] = [SALLE, SALLE_INACTIVE]): Promise<void> {
+  async function create(salles: Salle[] = [ATLAS, BRUME, CEDRE]): Promise<void> {
+    vi.clearAllMocks();
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [GerantSalles],
       providers: [
@@ -68,6 +62,8 @@ describe('GerantSalles', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: NotificationService, useValue: notifications },
+        { provide: ConfirmDialogService, useValue: { confirm } },
+        { provide: MatDialog, useValue: { open: dialogOpen } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(GerantSalles);
@@ -79,199 +75,127 @@ describe('GerantSalles', () => {
     fixture.detectChanges();
   }
 
-  beforeEach(() => {
-    notifications.success.mockReset();
-    notifications.error.mockReset();
-  });
-
   afterEach(() => http?.verify());
 
-  it('CA4 : affiche la liste des salles avec capacité, type, équipements et statut (icône + texte)', async () => {
+  it('galerie : nom, type, capacité, équipements, statut ; statistiques réelles', async () => {
     await create();
-
-    expect(rows()).toHaveLength(2);
-    expect(rows()[0].textContent).toContain('Salle Atlas');
-    expect(rows()[0].textContent).toContain('12');
-    expect(rows()[0].textContent).toContain('Salle de réunion');
-    expect(rows()[0].textContent).toContain('Projecteur');
-    expect(rows()[0].textContent).toContain('Wi-Fi');
+    expect(names()).toEqual(['Salle Atlas', 'Salle Brume', 'Salle Cèdre']);
+    expect(cards()[0].textContent).toContain('Salle de réunion');
+    expect(cards()[0].textContent).toContain('12 personnes');
+    expect(cards()[0].textContent).toContain('Projecteur');
     expect(text('state-10')).toContain('Active');
     expect(text('state-11')).toContain('Désactivée');
-    expect(rows()[1].textContent).toContain('Aucun');
+    expect(cards()[1].textContent).toContain('Aucun équipement');
+
+    const stats = el.querySelectorAll('app-stat-card');
+    expect(stats[0].textContent).toContain('Salles au total : 3');
+    expect(stats[1].textContent).toContain('Salles actives : 2');
+    expect(stats[2].textContent).toContain('Salles désactivées : 1');
+    expect(stats[3].textContent).toContain('Places disponibles : 42'); // 12 + 30, salles actives seulement
   });
 
-  it('liste vide : état vide', async () => {
+  it('filtres : statut, type, capacité, équipement, recherche ; réinitialisation', async () => {
+    await create();
+    click('statut-ACTIVES');
+    expect(names()).toEqual(['Salle Atlas', 'Salle Cèdre']);
+    click('statut-TOUS');
+
+    click('type-SALLE_INDIVIDUELLE');
+    expect(names()).toEqual(['Salle Brume']);
+    click('type-SALLE_INDIVIDUELLE');
+
+    change('cap-filter', '20');
+    expect(names()).toEqual(['Salle Cèdre']);
+    change('cap-filter', '0');
+
+    click('equip-1');
+    expect(names()).toEqual(['Salle Atlas']);
+
+    click('reset');
+    change('salle-search', 'cedre', 'input'); // accents ignorés
+    expect(names()).toEqual(['Salle Cèdre']);
+  });
+
+  it('tri par capacité et bascule en vue tableau', async () => {
+    await create();
+    change('tri', 'CAP_DESC');
+    expect(names()).toEqual(['Salle Cèdre', 'Salle Atlas', 'Salle Brume']);
+
+    click('vue-table');
+    expect(el.querySelector('[data-testid="salles-grid"]')).toBeNull();
+    expect(el.querySelectorAll('[data-testid="salles-table"] tbody tr')).toHaveLength(3);
+  });
+
+  it('« Ajouter une salle » ouvre le panneau ; après ajout, la liste est rechargée', async () => {
+    await create();
+    const created: Salle = { ...ATLAS, id: 20, nom: 'Salle Delta' };
+    dialogOpen.mockReturnValue({ afterClosed: () => of(created) });
+
+    click('new-salle');
+    expect(dialogOpen).toHaveBeenCalledWith(SalleEditDialog, expect.objectContaining({ data: { salle: undefined, equipements: EQUIPEMENTS } }));
+    http.expectOne(SALLES_URL).flush([ATLAS, BRUME, CEDRE, created]);
+    http.expectOne(EQUIPEMENTS_URL).flush(EQUIPEMENTS);
+    fixture.detectChanges();
+
+    expect(cards()).toHaveLength(4);
+    expect(notifications.success).toHaveBeenCalledWith('La salle « Salle Delta » a été ajoutée.');
+  });
+
+  it('« Modifier » ouvre le panneau avec la salle', async () => {
+    await create();
+    dialogOpen.mockReturnValue({ afterClosed: () => of(undefined) });
+    click('edit-10');
+    expect(dialogOpen).toHaveBeenCalledWith(SalleEditDialog, expect.objectContaining({ data: { salle: ATLAS, equipements: EQUIPEMENTS } }));
+  });
+
+  it('désactivation : confirmation puis PATCH /status ; réactivation sans confirmation', async () => {
+    await create();
+    confirm.mockReturnValue(of(true));
+    click('toggle-10');
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ confirmLabel: 'Désactiver' }));
+    const req = http.expectOne(`${SALLES_URL}/10/status`);
+    expect(req.request.body).toEqual({ actif: false });
+    req.flush({ ...ATLAS, actif: false });
+    fixture.detectChanges();
+    expect(text('state-10')).toContain('Désactivée');
+
+    confirm.mockClear();
+    click('toggle-11');
+    expect(confirm).not.toHaveBeenCalled();
+    http.expectOne(`${SALLES_URL}/11/status`).flush({ ...BRUME, actif: true });
+  });
+
+  it('suppression confirmée : DELETE puis la carte disparaît ; annulée : aucune requête', async () => {
+    await create();
+    confirm.mockReturnValue(of(false));
+    click('delete-10');
+    http.expectNone(`${SALLES_URL}/10`);
+
+    confirm.mockReturnValue(of(true));
+    click('delete-10');
+    const req = http.expectOne(`${SALLES_URL}/10`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    fixture.detectChanges();
+    expect(names()).toEqual(['Salle Brume', 'Salle Cèdre']);
+  });
+
+  it('suppression refusée (409) : message du serveur et proposition de désactiver', async () => {
+    await create();
+    const message = 'Impossible de supprimer la salle « Salle Atlas » : 2 réservation(s) y sont liées.';
+    confirm.mockReturnValue(of(true));
+    click('delete-10');
+    http.expectOne(`${SALLES_URL}/10`).flush({ status: 409, message, fieldErrors: [] }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+
+    expect(confirm).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Suppression impossible', message, confirmLabel: 'Désactiver la salle' }));
+    http.expectOne(`${SALLES_URL}/10/status`).flush({ ...ATLAS, actif: false });
+    fixture.detectChanges();
+    expect(cards()).toHaveLength(3);
+  });
+
+  it('aucune salle : état vide illustré', async () => {
     await create([]);
-
-    expect(el.textContent).toContain('Aucune salle');
-  });
-
-  it('propose les quatre types et les équipements du catalogue en cases à cocher', async () => {
-    await create();
-
-    const types = Array.from(input('type').querySelectorAll('option')).map((o) => o.getAttribute('value'));
-    expect(types).toEqual(['', 'SALLE_INDIVIDUELLE', 'SALLE_REVISION', 'SALLE_REUNION', 'SALLE_FORMATION_GROUPE']);
-    expect(el.querySelectorAll('mat-checkbox')).toHaveLength(3);
-  });
-
-  it('CA3 : formulaire incomplet, aucune requête et messages sous les champs', async () => {
-    await create();
-    await submit();
-
-    expect(text('nom-error')).toBe('Le nom de la salle est obligatoire.');
-    expect(text('capacite-error')).toBe('La capacité est obligatoire.');
-    expect(text('type-error')).toBe('Le type de salle est obligatoire.');
-    http.expectNone(SALLES_URL);
-  });
-
-  it('CA3 : capacité 0 ou décimale refusée côté client', async () => {
-    await create();
-    fillValidForm();
-    setValue('capacite', '0');
-    await submit();
-    expect(text('capacite-error')).toBe('La capacité doit être supérieure ou égale à 1.');
-
-    setValue('capacite', '2.5');
-    await submit();
-    expect(text('capacite-error')).toBe('La capacité doit être un nombre entier.');
-    http.expectNone(SALLES_URL);
-  });
-
-  it('CA1/CA2 : envoie nom, capacité, type et équipements cochés, ajoute la salle en tête et notifie', async () => {
-    await create([SALLE_INACTIVE]);
-    fillValidForm();
-    check(1);
-    check(3);
-    await submit();
-
-    const req = http.expectOne(SALLES_URL);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({
-      nom: 'Salle Atlas', capacite: 12, type: 'SALLE_REUNION', equipementIds: [1, 3], nouveauxEquipements: [],
-    });
-    req.flush(SALLE);
-    http.expectOne(EQUIPEMENTS_URL).flush(EQUIPEMENTS); // catalogue rechargé après création
-    fixture.detectChanges();
-
-    expect(rows()).toHaveLength(2);
-    expect(rows()[0].textContent).toContain('Salle Atlas');
-    expect(notifications.success).toHaveBeenCalledWith(expect.stringContaining('Salle Atlas'));
-  });
-
-  it('après création : formulaire vidé, équipements décochés, aucune erreur affichée', async () => {
-    await create();
-    fillValidForm();
-    check(2);
-    await submit();
-    http.expectOne(SALLES_URL).flush(SALLE);
-    http.expectOne(EQUIPEMENTS_URL).flush(EQUIPEMENTS);
-    fixture.detectChanges();
-
-    expect(input('nom').value).toBe('');
-    expect(input('capacite').value).toBe('');
-    expect(input('type').value).toBe('');
-    expect(el.querySelectorAll('mat-checkbox input:checked')).toHaveLength(0);
-    expect(text('nom-error')).toBeUndefined();
-    expect(text('capacite-error')).toBeUndefined();
-  });
-
-  it('équipement à la volée : ajouté en puce, retirable, envoyé dans nouveauxEquipements sans doublon', async () => {
-    await create();
-    fillValidForm();
-
-    setValue('nouvelEquipement', '  Visioconférence ');
-    el.querySelector<HTMLButtonElement>('[data-testid="add-equipement"]')!.click();
-    fixture.detectChanges();
-    setValue('nouvelEquipement', 'visioconférence'); // doublon (casse ignorée) : ignoré
-    el.querySelector<HTMLButtonElement>('[data-testid="add-equipement"]')!.click();
-    setValue('nouvelEquipement', 'Micro');
-    el.querySelector<HTMLButtonElement>('[data-testid="add-equipement"]')!.click();
-    fixture.detectChanges();
-    expect(el.querySelectorAll('[data-testid="nouveaux"] .chip')).toHaveLength(2);
-
-    el.querySelector<HTMLButtonElement>('button[aria-label="Retirer Micro"]')!.click();
-    fixture.detectChanges();
-    await submit();
-
-    expect(http.expectOne(SALLES_URL).request.body.nouveauxEquipements).toEqual(['Visioconférence']);
-  });
-
-  it('un équipement saisi qui existe au catalogue est coché au lieu d\'être recréé', async () => {
-    await create();
-    fillValidForm();
-
-    setValue('nouvelEquipement', 'WI-FI');
-    el.querySelector<HTMLButtonElement>('[data-testid="add-equipement"]')!.click();
-    fixture.detectChanges();
-    await submit();
-
-    const body = http.expectOne(SALLES_URL).request.body;
-    expect(body.equipementIds).toEqual([2]);
-    expect(body.nouveauxEquipements).toEqual([]);
-  });
-
-  it('un équipement saisi mais pas encore ajouté est pris en compte à l\'envoi', async () => {
-    await create();
-    fillValidForm();
-    setValue('nouvelEquipement', 'Micro');
-    await submit();
-
-    expect(http.expectOne(SALLES_URL).request.body.nouveauxEquipements).toEqual(['Micro']);
-  });
-
-  it('409 : « une salle porte déjà ce nom » sous le champ nom, la saisie est conservée', async () => {
-    await create();
-    fillValidForm();
-    await submit();
-
-    http.expectOne(SALLES_URL).flush(
-      { status: 409, message: 'Une salle existe déjà', fieldErrors: [{ field: 'nom', message: 'Une salle porte déjà ce nom' }] },
-      { status: 409, statusText: 'Conflict' },
-    );
-    fixture.detectChanges();
-
-    expect(text('nom-error')).toBe('Une salle porte déjà ce nom');
-    expect(input('nom').value).toBe('Salle Atlas');
-    expect(rows()).toHaveLength(2);
-    expect(notifications.success).not.toHaveBeenCalled();
-  });
-
-  it('400 : erreurs du serveur par champ, et message général pour un champ sans contrôle (equipementIds)', async () => {
-    await create();
-    fillValidForm();
-    await submit();
-
-    http.expectOne(SALLES_URL).flush(
-      {
-        status: 400, message: 'Des champs sont invalides',
-        fieldErrors: [
-          { field: 'capacite', message: 'La capacité doit être supérieure ou égale à 1' },
-          { field: 'equipementIds', message: 'Un équipement sélectionné n\'existe pas' },
-        ],
-      },
-      { status: 400, statusText: 'Bad Request' },
-    );
-    fixture.detectChanges();
-
-    expect(text('capacite-error')).toBe('La capacité doit être supérieure ou égale à 1');
-    expect(text('error-message')).toContain('Un équipement sélectionné n\'existe pas');
-  });
-
-  it('erreur de chargement de la liste : message et bouton Réessayer', async () => {
-    await TestBed.configureTestingModule({
-      imports: [GerantSalles],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    }).compileComponents();
-    fixture = TestBed.createComponent(GerantSalles);
-    el = fixture.nativeElement;
-    http = TestBed.inject(HttpTestingController);
-    fixture.detectChanges();
-
-    http.expectOne(SALLES_URL).flush({}, { status: 500, statusText: 'Server Error' });
-    http.expectOne(EQUIPEMENTS_URL).flush(EQUIPEMENTS);
-    fixture.detectChanges();
-
-    expect(text('load-error')).toContain('Impossible de charger');
-    expect(el.querySelector('.salles__retry')).not.toBeNull();
+    expect(text('empty')).toContain('Aucune salle pour le moment');
   });
 });

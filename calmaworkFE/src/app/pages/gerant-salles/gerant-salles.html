@@ -1,199 +1,213 @@
-<div class="container page">
-  <header class="page__header">
-    <h1>Gestion des salles</h1>
-    <p>Ajoutez, modifiez, désactivez ou supprimez les salles proposées à la réservation.</p>
-  </header>
+<div class="page-wrap">
+  <app-page-hero eyebrow="Salles" eyebrowIcon="meeting_room" title="Gestion des salles" image="images/IMG_2317.JPG"
+                 description="Découvrez, organisez et gérez les espaces disponibles chez Calma WorkSpace.">
+    <button type="button" class="cw-btn cw-btn--cta" data-testid="new-salle" (click)="openForm()">
+      <mat-icon aria-hidden="true">add</mat-icon> Ajouter une salle
+    </button>
+  </app-page-hero>
 
-  <div class="salles">
-    <section class="salles__panel" aria-labelledby="create-title">
-      <h2 id="create-title" class="salles__title">Nouvelle salle</h2>
+  <section class="stats" aria-label="Statistiques des salles">
+    <app-stat-card icon="meeting_room" label="Salles au total" [value]="salles() === null ? null : stats().total" tone="navy" />
+    <app-stat-card icon="check_circle" label="Salles actives" [value]="salles() === null ? null : stats().actives" tone="navy" />
+    <app-stat-card icon="block" label="Salles désactivées" [value]="salles() === null ? null : stats().inactives" tone="orange" />
+    <app-stat-card icon="groups" label="Places disponibles" [value]="salles() === null ? null : stats().capacite"
+                   detail="Capacité cumulée des salles actives" tone="orange" />
+  </section>
 
-      <form class="salles__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        @if (errorMessage(); as message) {
-          <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+  <div class="layout">
+    <!-- Filtres -->
+    <aside class="filters" [class.is-open]="filtersOpen()" aria-labelledby="filters-title">
+      <div class="filters__head">
+        <h2 class="filters__title" id="filters-title"><mat-icon aria-hidden="true">tune</mat-icon> Filtres</h2>
+        @if (activeFilterCount() > 0) {
+          <span class="filters__count">{{ activeFilterCount() }}</span>
         }
+      </div>
 
-        <mat-form-field>
-          <mat-label>Nom de la salle</mat-label>
-          <input matInput id="nom" type="text" formControlName="nom" autocomplete="off" />
-          <mat-error data-testid="nom-error">
-            @if (serverError('nom'); as msg) { {{ msg }} }
-            @else if (hasError('nom', 'required')) { Le nom de la salle est obligatoire. }
-            @else { Le nom ne doit pas dépasser 100 caractères. }
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <mat-label>Capacité (personnes)</mat-label>
-          <input matInput id="capacite" type="number" min="1" step="1" inputmode="numeric"
-                 formControlName="capacite" />
-          <mat-error data-testid="capacite-error">
-            @if (serverError('capacite'); as msg) { {{ msg }} }
-            @else if (hasError('capacite', 'required')) { La capacité est obligatoire. }
-            @else if (hasError('capacite', 'min')) { La capacité doit être supérieure ou égale à 1. }
-            @else { La capacité doit être un nombre entier. }
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field>
-          <mat-label>Type de salle</mat-label>
-          <select matNativeControl id="type" formControlName="type">
-            <option value="" disabled>Sélectionnez un type</option>
-            @for (type of types; track type.value) {
-              <option [value]="type.value">{{ type.label }}</option>
-            }
-          </select>
-          <mat-error data-testid="type-error">
-            @if (serverError('type'); as msg) { {{ msg }} }
-            @else { Le type de salle est obligatoire. }
-          </mat-error>
-        </mat-form-field>
-
-        <fieldset class="equipements">
-          <legend>Équipements</legend>
-
-          @if (equipementsError(); as message) {
-            <app-alert type="error" testId="equipements-error">{{ message }}</app-alert>
-            <button mat-stroked-button type="button" (click)="loadEquipements()">Réessayer</button>
-          } @else if (equipements() === null) {
-            <p class="equipements__hint">Chargement des équipements…</p>
-          } @else {
-            <div class="equipements__grid">
-              @for (equipement of equipements()!; track equipement.id) {
-                <mat-checkbox [checked]="isSelected(equipement.id)"
-                              (change)="toggleEquipement(equipement.id, $event.checked)"
-                              [attr.data-testid]="'equipement-' + equipement.id">
-                  {{ equipement.nom }}
-                </mat-checkbox>
-              }
-            </div>
+      <fieldset class="filters__group">
+        <legend>Statut</legend>
+        <div class="seg">
+          @for (s of [{ v: 'TOUS', l: 'Toutes' }, { v: 'ACTIVES', l: 'Actives' }, { v: 'INACTIVES', l: 'Désactivées' }]; track s.v) {
+            <button type="button" [class.is-on]="statut() === s.v" [attr.aria-pressed]="statut() === s.v"
+                    [attr.data-testid]="'statut-' + s.v" (click)="setStatut($any(s.v))">{{ s.l }}</button>
           }
+        </div>
+      </fieldset>
 
-          <div class="equipements__new">
-            <mat-form-field>
-              <mat-label>Autre équipement</mat-label>
-              <input matInput id="nouvelEquipement" type="text" [formControl]="nouvelEquipement"
-                     autocomplete="off" (keydown.enter)="addNouvelEquipement($event)" />
-              <mat-hint>Absent de la liste ? Saisissez-le puis ajoutez-le.</mat-hint>
-            </mat-form-field>
-            <button mat-stroked-button type="button" data-testid="add-equipement"
-                    (click)="addNouvelEquipement()">Ajouter</button>
-          </div>
+      <fieldset class="filters__group">
+        <legend>Type de salle</legend>
+        @for (t of types; track t.value) {
+          <label class="check">
+            <input type="checkbox" [checked]="typesFiltre().includes(t.value)" (change)="toggleType(t.value)"
+                   [attr.data-testid]="'type-' + t.value" />
+            <mat-icon aria-hidden="true">{{ typeIcons[t.value] }}</mat-icon> {{ t.label }}
+          </label>
+        }
+      </fieldset>
 
-          @if (nouveaux().length > 0) {
-            <ul class="chip-list" aria-label="Nouveaux équipements à créer" data-testid="nouveaux">
-              @for (nom of nouveaux(); track nom) {
-                <li class="chip">
-                  {{ nom }}
-                  <button type="button" class="chip__remove" [attr.aria-label]="'Retirer ' + nom"
-                          (click)="removeNouveau(nom)">
-                    <mat-icon aria-hidden="true">close</mat-icon>
-                  </button>
-                </li>
-              }
-            </ul>
+      <fieldset class="filters__group">
+        <legend>Capacité</legend>
+        <label class="visually-hidden" for="cap-filter">Capacité minimale</label>
+        <select id="cap-filter" class="cw-field" data-testid="cap-filter" [value]="capaciteMin()" (change)="setCapacite($any($event.target).value)">
+          @for (c of capacites; track c) {
+            <option [value]="c">{{ c === 0 ? 'Toutes les capacités' : c + ' personnes et plus' }}</option>
+          }
+        </select>
+      </fieldset>
+
+      @if (equipements().length > 0) {
+        <fieldset class="filters__group">
+          <legend>Équipements</legend>
+          @for (e of equipements(); track e.id) {
+            <label class="check">
+              <input type="checkbox" [checked]="equipFiltre().includes(e.id)" (change)="toggleEquip(e.id)"
+                     [attr.data-testid]="'equip-' + e.id" />
+              <mat-icon aria-hidden="true">{{ icon(e.nom) }}</mat-icon> {{ e.nom }}
+            </label>
           }
         </fieldset>
+      }
 
-        <button mat-flat-button type="submit" class="salles__submit" [disabled]="submitting()"
-                [attr.aria-busy]="submitting()">
-          @if (submitting()) {
-            <mat-progress-spinner class="salles__spinner" mode="indeterminate" [diameter]="18" aria-hidden="true" />
-            Enregistrement…
-          } @else {
-            Ajouter la salle
-          }
+      <button type="button" class="cw-btn cw-btn--ghost filters__reset" data-testid="reset" (click)="resetFilters()">
+        <mat-icon aria-hidden="true">restart_alt</mat-icon> Réinitialiser
+      </button>
+    </aside>
+
+    <!-- Résultats -->
+    <section class="results" aria-labelledby="results-title">
+      <h2 class="visually-hidden" id="results-title">Salles</h2>
+      <div class="toolbar">
+        <button type="button" class="cw-btn cw-btn--ghost toolbar__filters" (click)="filtersOpen.update((o) => !o)"
+                [attr.aria-expanded]="filtersOpen()">
+          <mat-icon aria-hidden="true">tune</mat-icon> Filtres
+          @if (activeFilterCount() > 0) { ({{ activeFilterCount() }}) }
         </button>
-      </form>
-    </section>
-
-    <section class="salles__panel salles__panel--list" aria-labelledby="list-title">
-      <h2 id="list-title" class="salles__title">Salles</h2>
+        <label class="toolbar__search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <span class="visually-hidden">Rechercher une salle</span>
+          <input class="cw-field" type="search" placeholder="Rechercher une salle…" data-testid="salle-search"
+                 [value]="query()" (input)="query.set($any($event.target).value)" />
+        </label>
+        <label>
+          <span class="visually-hidden">Trier</span>
+          <select class="cw-field" data-testid="tri" [value]="tri()" (change)="setTri($any($event.target).value)">
+            <option value="NOM_ASC">Nom (A → Z)</option>
+            <option value="NOM_DESC">Nom (Z → A)</option>
+            <option value="CAP_DESC">Capacité décroissante</option>
+            <option value="CAP_ASC">Capacité croissante</option>
+          </select>
+        </label>
+        <div class="toolbar__view" role="group" aria-label="Affichage">
+          <button type="button" class="cw-icon-btn" [class.is-on]="vue() === 'grid'" [attr.aria-pressed]="vue() === 'grid'"
+                  (click)="setVue('grid')" aria-label="Grille de cartes" data-testid="vue-grid"><mat-icon aria-hidden="true">grid_view</mat-icon></button>
+          <button type="button" class="cw-icon-btn" [class.is-on]="vue() === 'table'" [attr.aria-pressed]="vue() === 'table'"
+                  (click)="setVue('table')" aria-label="Tableau compact" data-testid="vue-table"><mat-icon aria-hidden="true">view_list</mat-icon></button>
+        </div>
+      </div>
 
       @if (sallesError(); as message) {
         <app-alert type="error" testId="load-error">{{ message }}</app-alert>
-        <button mat-stroked-button type="button" class="salles__retry" (click)="loadSalles()">Réessayer</button>
+        <button type="button" class="cw-btn cw-btn--ghost results__retry" (click)="loadSalles()">Réessayer</button>
       } @else if (salles() === null) {
-        <app-loading-state label="Chargement des salles…" />
+        <div class="grid" aria-busy="true" aria-label="Chargement des salles">
+          @for (i of [1, 2, 3]; track i) { <div class="card card--skeleton"></div> }
+        </div>
       } @else if (salles()!.length === 0) {
-        <app-empty-state icon="meeting_room" title="Aucune salle"
-                         message="Ajoutez la première salle avec le formulaire." />
+        <div class="empty" data-testid="empty">
+          <svg viewBox="0 0 120 90" aria-hidden="true" class="empty__art">
+            <rect x="14" y="18" width="92" height="58" rx="10" fill="#eaf0f6" />
+            <rect x="26" y="30" width="30" height="34" rx="4" fill="#214669" />
+            <rect x="64" y="30" width="30" height="16" rx="4" fill="#ff8400" />
+            <rect x="64" y="50" width="30" height="14" rx="4" fill="#c9d6e3" />
+          </svg>
+          <p class="empty__title">Aucune salle pour le moment</p>
+          <p>Ajoutez votre première salle pour la proposer à la réservation.</p>
+          <button type="button" class="cw-btn cw-btn--cta" (click)="openForm()"><mat-icon aria-hidden="true">add</mat-icon> Ajouter une salle</button>
+        </div>
+      } @else if (filtered().length === 0) {
+        <div class="empty empty--small">
+          <p class="empty__title">Aucune salle ne correspond à ces critères.</p>
+          <button type="button" class="cw-btn cw-btn--ghost" (click)="resetFilters()">Réinitialiser les filtres</button>
+        </div>
       } @else {
-        <div class="table-scroll">
-          <table mat-table [dataSource]="salles()!" class="data-table data-table--stack" data-testid="salles-table">
-            <caption class="visually-hidden">Liste des salles</caption>
+        <p class="results__count" role="status">{{ filtered().length }} salle{{ filtered().length > 1 ? 's' : '' }}</p>
 
-            <ng-container matColumnDef="nom">
-              <th mat-header-cell *matHeaderCellDef>Salle</th>
-              <td mat-cell *matCellDef="let salle" data-label="Salle">
-                <span class="salle__name">{{ salle.nom }}</span>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="capacite">
-              <th mat-header-cell *matHeaderCellDef>Capacité</th>
-              <td mat-cell *matCellDef="let salle" data-label="Capacité">{{ salle.capacite }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="type">
-              <th mat-header-cell *matHeaderCellDef>Type</th>
-              <td mat-cell *matCellDef="let salle" data-label="Type">{{ salle.typeLibelle }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="equipements">
-              <th mat-header-cell *matHeaderCellDef>Équipements</th>
-              <td mat-cell *matCellDef="let salle" data-label="Équipements">
-                @if (salle.equipements.length > 0) {
-                  <ul class="chip-list" [attr.aria-label]="'Équipements de ' + salle.nom">
-                    @for (equipement of salle.equipements; track equipement.id) {
-                      <li class="chip">{{ equipement.nom }}</li>
-                    }
-                  </ul>
-                } @else {
-                  <span class="salle__none">Aucun</span>
-                }
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="statut">
-              <th mat-header-cell *matHeaderCellDef>Statut</th>
-              <td mat-cell *matCellDef="let salle" data-label="Statut">
-                <span class="state" [class.state--active]="salle.actif" [class.state--inactive]="!salle.actif"
-                      [attr.data-testid]="'state-' + salle.id">
+        @if (vue() === 'grid') {
+          <ul class="grid" data-testid="salles-grid">
+            @for (salle of filtered(); track salle.id; let i = $index) {
+              <li class="card" [class.card--off]="!salle.actif" [style.animation-delay.ms]="i * 40" [attr.data-testid]="'salle-' + salle.id">
+                <!-- Pas de photo enregistrée pour les salles : visuel illustré par type -->
+                <div class="card__visual" [class]="'card__visual card__visual--' + salle.type" aria-hidden="true">
+                  <mat-icon>{{ typeIcons[salle.type] }}</mat-icon>
+                </div>
+                <span class="state" [class.state--off]="!salle.actif" [attr.data-testid]="'state-' + salle.id">
                   <mat-icon aria-hidden="true">{{ salle.actif ? 'check_circle' : 'block' }}</mat-icon>
                   {{ salle.actif ? 'Active' : 'Désactivée' }}
                 </span>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Actions</span></th>
-              <td mat-cell *matCellDef="let salle" data-label="Actions">
-                <div class="salle__actions">
-                  <mat-slide-toggle [checked]="salle.actif" [disabled]="isBusy(salle.id)"
-                                    (change)="onToggleActif(salle, $event)"
-                                    [attr.data-testid]="'toggle-' + salle.id"
-                                    [aria-label]="(salle.actif ? 'Désactiver ' : 'Activer ') + salle.nom">
-                    {{ salle.actif ? 'Désactiver' : 'Activer' }}
-                  </mat-slide-toggle>
-                  <button mat-icon-button type="button" (click)="openEdit(salle)" [disabled]="isBusy(salle.id)"
-                          [attr.data-testid]="'edit-' + salle.id" [attr.aria-label]="'Modifier ' + salle.nom"
-                          title="Modifier">
-                    <mat-icon aria-hidden="true">edit</mat-icon>
+                <div class="card__body">
+                  <p class="card__type">{{ salle.typeLibelle }}</p>
+                  <h3 class="card__name">{{ salle.nom }}</h3>
+                  <p class="card__cap"><mat-icon aria-hidden="true">groups</mat-icon> {{ salle.capacite }} personne{{ salle.capacite > 1 ? 's' : '' }}</p>
+                  <ul class="equip" [attr.aria-label]="'Équipements de ' + salle.nom">
+                    @for (e of salle.equipements; track e.id) {
+                      <li><mat-icon aria-hidden="true">{{ icon(e.nom) }}</mat-icon>{{ e.nom }}</li>
+                    } @empty {
+                      <li class="equip__none">Aucun équipement</li>
+                    }
+                  </ul>
+                </div>
+                <div class="card__actions">
+                  <button type="button" class="cw-btn cw-btn--ghost card__edit" (click)="openForm(salle)" [disabled]="isBusy(salle.id)"
+                          [attr.data-testid]="'edit-' + salle.id" [attr.aria-label]="'Modifier ' + salle.nom">
+                    <mat-icon aria-hidden="true">edit</mat-icon> Modifier
                   </button>
-                  <button mat-icon-button type="button" class="salle__delete" (click)="confirmDelete(salle)"
-                          [disabled]="isBusy(salle.id)" [attr.data-testid]="'delete-' + salle.id"
-                          [attr.aria-label]="'Supprimer ' + salle.nom" title="Supprimer">
+                  <button type="button" class="cw-icon-btn" (click)="toggleActif(salle)" [disabled]="isBusy(salle.id)"
+                          [matTooltip]="salle.actif ? 'Désactiver' : 'Activer'" [attr.data-testid]="'toggle-' + salle.id"
+                          [attr.aria-label]="(salle.actif ? 'Désactiver ' : 'Activer ') + salle.nom">
+                    <mat-icon aria-hidden="true">{{ salle.actif ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                  </button>
+                  <button type="button" class="cw-icon-btn cw-icon-btn--danger" (click)="confirmDelete(salle)" [disabled]="isBusy(salle.id)"
+                          matTooltip="Supprimer" [attr.data-testid]="'delete-' + salle.id" [attr.aria-label]="'Supprimer ' + salle.nom">
                     <mat-icon aria-hidden="true">delete</mat-icon>
                   </button>
                 </div>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="columns"></tr>
-            <tr mat-row *matRowDef="let row; columns: columns"></tr>
-          </table>
-        </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="table-scroll">
+            <table class="tbl" data-testid="salles-table">
+              <caption class="visually-hidden">Liste des salles</caption>
+              <thead>
+                <tr><th scope="col">Salle</th><th scope="col">Type</th><th scope="col">Capacité</th><th scope="col">Équipements</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+              </thead>
+              <tbody>
+                @for (salle of filtered(); track salle.id) {
+                  <tr [attr.data-testid]="'salle-' + salle.id">
+                    <th scope="row">{{ salle.nom }}</th>
+                    <td><span class="tbl__type"><mat-icon aria-hidden="true">{{ typeIcons[salle.type] }}</mat-icon>{{ salle.typeLibelle }}</span></td>
+                    <td>{{ salle.capacite }}</td>
+                    <td class="tbl__equip">
+                      @for (e of salle.equipements; track e.id) {
+                        <mat-icon [matTooltip]="e.nom" [attr.aria-label]="e.nom">{{ icon(e.nom) }}</mat-icon>
+                      } @empty { <span class="equip__none">Aucun</span> }
+                    </td>
+                    <td>
+                      <span class="state state--inline" [class.state--off]="!salle.actif" [attr.data-testid]="'state-' + salle.id">
+                        {{ salle.actif ? 'Active' : 'Désactivée' }}
+                      </span>
+                    </td>
+                    <td class="tbl__actions">
+                      <button type="button" class="cw-icon-btn" (click)="openForm(salle)" [disabled]="isBusy(salle.id)" [attr.aria-label]="'Modifier ' + salle.nom"><mat-icon aria-hidden="true">edit</mat-icon></button>
+                      <button type="button" class="cw-icon-btn" (click)="toggleActif(salle)" [disabled]="isBusy(salle.id)" [attr.aria-label]="(salle.actif ? 'Désactiver ' : 'Activer ') + salle.nom"><mat-icon aria-hidden="true">{{ salle.actif ? 'toggle_on' : 'toggle_off' }}</mat-icon></button>
+                      <button type="button" class="cw-icon-btn cw-icon-btn--danger" (click)="confirmDelete(salle)" [disabled]="isBusy(salle.id)" [attr.aria-label]="'Supprimer ' + salle.nom"><mat-icon aria-hidden="true">delete</mat-icon></button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
       }
     </section>
   </div>

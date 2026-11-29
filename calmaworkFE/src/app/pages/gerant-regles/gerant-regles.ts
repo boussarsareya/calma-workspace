@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, WritableSignal, inject, signal } from '@angular/core';
+import { Component, WritableSignal, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,11 +9,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { ApiError } from '../../models/auth.models';
 import { RegleReservation, RegleReservationRequest, formatDuree, toMinutes } from '../../models/regle-reservation.models';
+import { TYPE_SALLE_ICONS } from '../../models/equipement-icons';
 import { TypeSalle } from '../../models/salle.models';
 import { NotificationService } from '../../services/notification.service';
 import { RegleReservationService } from '../../services/regle-reservation.service';
 import { Alert } from '../../shared/alert/alert';
 import { LoadingState } from '../../shared/loading-state/loading-state';
+import { PageHero } from '../../shared/page-hero/page-hero';
 
 type FieldName = 'heureOuverture' | 'heureFermeture' | 'dureeMaxMinutes' | 'tempsBattementMinutes';
 
@@ -30,6 +32,8 @@ interface CarteRegle {
   libelle: string;
   form: RegleForm;
   parDefaut: WritableSignal<boolean>;
+  /** Dernières valeurs enregistrées (ou par défaut) : alimentent la vue d'ensemble. */
+  saved: WritableSignal<RegleReservation>;
   updatedAt: WritableSignal<string | null>;
   saving: WritableSignal<boolean>;
   error: WritableSignal<string | null>;
@@ -68,6 +72,7 @@ export const regleReservationValidator: ValidatorFn = (group: AbstractControl): 
     MatProgressSpinnerModule,
     Alert,
     LoadingState,
+    PageHero,
   ],
   templateUrl: './gerant-regles.html',
   styleUrl: './gerant-regles.scss',
@@ -78,13 +83,64 @@ export class GerantRegles {
   private readonly notifications = inject(NotificationService);
 
   protected readonly formatDuree = formatDuree;
+  protected readonly typeIcons = TYPE_SALLE_ICONS;
 
   /** null = chargement en cours. */
   protected readonly cartes = signal<CarteRegle[] | null>(null);
   protected readonly loadError = signal<string | null>(null);
 
+  /** Vue d'ensemble, calculée sur les règles enregistrées (pas sur la saisie en cours). */
+  protected readonly overview = computed(() => {
+    const regles = (this.cartes() ?? []).map((c) => c.saved());
+    if (regles.length === 0) {
+      return null;
+    }
+    const configures = regles.filter((r) => !r.parDefaut).length;
+    const plages = new Map<string, number>();
+    regles.forEach((r) => {
+      const key = `${r.heureOuverture} – ${r.heureFermeture}`;
+      plages.set(key, (plages.get(key) ?? 0) + 1);
+    });
+    const [horaires] = [...plages.entries()].sort((a, b) => b[1] - a[1])[0];
+    const plusLongue = regles.reduce((max, r) => (r.dureeMaxMinutes > max.dureeMaxMinutes ? r : max));
+    return {
+      configures,
+      total: regles.length,
+      horaires,
+      horairesCommuns: plages.size === 1,
+      dureeMax: plusLongue.dureeMaxMinutes,
+      dureeMaxType: plusLongue.typeLibelle,
+    };
+  });
+
   constructor() {
     this.load();
+  }
+
+  /** Résumé lisible de la saisie en cours (mis à jour à chaque frappe). */
+  protected summary(carte: CarteRegle): { plage: string | null; duree: string | null; battement: string | null } {
+    const v = carte.form.getRawValue();
+    const o = toMinutes(v.heureOuverture);
+    const f = toMinutes(v.heureFermeture);
+    const d = Number(v.dureeMaxMinutes);
+    const b = Number(v.tempsBattementMinutes);
+    return {
+      plage: o !== null && f !== null && f > o ? `${v.heureOuverture} → ${v.heureFermeture} (${formatDuree(f - o)})` : null,
+      duree: v.dureeMaxMinutes !== null && Number.isInteger(d) && d > 0 ? `${d} min = ${formatDuree(d)}` : null,
+      battement: v.tempsBattementMinutes !== null && Number.isInteger(b) && b >= 0 ? `${b} min entre deux réservations` : null,
+    };
+  }
+
+  /** Annule la saisie en cours : retour aux dernières valeurs enregistrées. */
+  protected reset(carte: CarteRegle): void {
+    const r = carte.saved();
+    carte.error.set(null);
+    carte.form.reset({
+      heureOuverture: r.heureOuverture,
+      heureFermeture: r.heureFermeture,
+      dureeMaxMinutes: r.dureeMaxMinutes,
+      tempsBattementMinutes: r.tempsBattementMinutes,
+    });
   }
 
   protected load(): void {
@@ -119,6 +175,7 @@ export class GerantRegles {
       next: (regle) => {
         carte.saving.set(false);
         carte.parDefaut.set(regle.parDefaut);
+        carte.saved.set(regle);
         carte.updatedAt.set(regle.updatedAt);
         carte.form.markAsPristine();
         this.notifications.success(`Règles enregistrées pour « ${regle.typeLibelle} ».`);
@@ -182,6 +239,7 @@ export class GerantRegles {
       libelle: regle.typeLibelle,
       form,
       parDefaut: signal(regle.parDefaut),
+      saved: signal(regle),
       updatedAt: signal(regle.updatedAt),
       saving: signal(false),
       error: signal(null),

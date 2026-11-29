@@ -23,14 +23,16 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
   --c-surface-3: #e7e3dc;
   --c-border: #dcd6cc;
   --c-outline: #737b84; // bordure des champs (3:1 minimum)
-  --c-text: #172636;
+  --c-text: #192a3a;
+  --c-admin-bg: #f7f8fa; // fond de l'espace gérant
+  --c-pastel: #eaf0f6; // bleu pastel des encadrés et icônes
   --c-text-muted: #4f5d6b;
 
   // Principale : Harbor Navy
   --c-primary: #214669;
   --c-primary-hover: #183552;
   --c-on-primary: #ffffff;
-  --c-primary-container: #dde7f1;
+  --c-primary-container: #eaf0f6;
   --c-on-primary-container: #13283d;
 
   // Accent : Tangerine Orange. Le blanc sur #ff8400 ne passe pas l'AA (2,6:1) : texte navy foncé sur l'orange,
@@ -42,6 +44,8 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
   --c-cta: #ff8400;
   --c-cta-hover: #e67700;
   --c-on-cta: #13283d;
+  // Tracés de graphiques : orange assombri pour 3:1 sur blanc (#ff8400 n'atteint que 2,46:1)
+  --c-chart-line: #e07000;
 
   // Sémantiques : texte / fond
   --c-success: #1e6b3e;
@@ -98,6 +102,7 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
   --c-cta: #ff8400;
   --c-cta-hover: #ffa040;
   --c-on-cta: #13283d;
+  --c-chart-line: #ffa64d;
 
   --c-success: #7fd3a0;
   --c-success-bg: #17301f;

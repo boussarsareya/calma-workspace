@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Agent, CreateAgentRequest } from '../models/agent.models';
+import { Agent, CreateAgentRequest, UpdateAgentRequest } from '../models/agent.models';
 import { API_BASE_URL } from './auth.service';
 
 /** Gestion des agents (API réservée au gérant : /api/gerant/agents). */
@@ -17,6 +17,11 @@ export class AgentService {
 
   create(request: CreateAgentRequest): Observable<Agent> {
     return this.http.post<Agent>(this.url, request);
+  }
+
+  /** Modifie nom, prénom, email et rôle (400 / 404 / 409 si l'email est déjà pris). */
+  update(id: number, request: UpdateAgentRequest): Observable<Agent> {
+    return this.http.put<Agent>(`${this.url}/${id}`, request);
   }
 
   /** Active (true) ou désactive (false) un agent. */

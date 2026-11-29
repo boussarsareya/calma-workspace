@@ -59,16 +59,16 @@ describe('SalleEditDialog', () => {
     expect(input('edit-nom').value).toBe('Salle Atlas');
     expect(input('edit-capacite').value).toBe('12');
     expect(input('edit-type').value).toBe('SALLE_REUNION');
-    expect(el.querySelector<HTMLInputElement>('[data-testid="edit-equipement-1"] input')!.checked).toBe(true);
-    expect(el.querySelector<HTMLInputElement>('[data-testid="edit-equipement-2"] input')!.checked).toBe(false);
+    expect(el.querySelector('[data-testid="edit-equipement-1"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('[data-testid="edit-equipement-2"]')!.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('envoie PUT avec les nouvelles valeurs et se ferme avec la salle mise à jour', async () => {
     setValue('edit-nom', ' Salle Orion ');
     setValue('edit-capacite', '20');
     setValue('edit-type', 'SALLE_FORMATION_GROUPE');
-    el.querySelector<HTMLInputElement>('[data-testid="edit-equipement-2"] input')!.click();
-    el.querySelector<HTMLInputElement>('[data-testid="edit-equipement-1"] input')!.click();
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-equipement-2"]')!.click();
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-equipement-1"]')!.click();
     fixture.detectChanges();
     await submit();
 
@@ -112,5 +112,42 @@ describe('SalleEditDialog', () => {
     fixture.detectChanges();
 
     expect(text('edit-error-message')).toContain('n\'existe plus');
+  });
+});
+
+describe('SalleEditDialog (création)', () => {
+  it('formulaire vide, POST /gerant/salles avec les équipements choisis et un nouvel équipement', async () => {
+    const close = vi.fn();
+    await TestBed.configureTestingModule({
+      imports: [SalleEditDialog],
+      providers: [provideHttpClient(), provideHttpClientTesting(),
+        { provide: MAT_DIALOG_DATA, useValue: { equipements: DATA.equipements } }, { provide: MatDialogRef, useValue: { close } }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SalleEditDialog);
+    const el: HTMLElement = fixture.nativeElement;
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('Nouvelle salle');
+    const set = (id: string, v: string) => {
+      const f = el.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
+      f.value = v;
+      f.dispatchEvent(new Event(f instanceof HTMLSelectElement ? 'change' : 'input'));
+    };
+    set('edit-nom', 'Salle Atlas');
+    set('edit-capacite', '12');
+    set('edit-type', 'SALLE_REUNION');
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-equipement-2"]')!.click();
+    set('edit-nouvelEquipement', 'Micro');
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-submit"]')!.click();
+    fixture.detectChanges();
+
+    const req = http.expectOne(`${API_BASE_URL}/gerant/salles`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ nom: 'Salle Atlas', capacite: 12, type: 'SALLE_REUNION', equipementIds: [2], nouveauxEquipements: ['Micro'] });
+    req.flush({ ...SALLE, id: 20 });
+    expect(close).toHaveBeenCalled();
+    http.verify();
   });
 });

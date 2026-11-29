@@ -1,0 +1,27 @@
+<article class="stat">
+  <span class="stat__icon" aria-hidden="true"><mat-icon>{{ icon() }}</mat-icon></span>
+  <div class="stat__body">
+    <p class="stat__value">
+      <span class="visually-hidden">{{ label() }} : {{ value() ?? 'non disponible' }}</span>
+      <span aria-hidden="true">{{ shown() ?? '—' }}</span>
+    </p>
+    <p class="stat__label" aria-hidden="true">{{ label() }}</p>
+    @if (detail()) {
+      <p class="stat__detail">{{ detail() }}</p>
+    }
+  </div>
+  <div class="stat__side">
+    @if (trend()) {
+      <span class="stat__trend" [class]="'stat__trend stat__trend--' + trendDirection()">
+        <mat-icon aria-hidden="true">{{ trendDirection() === 'up' ? 'arrow_upward' : trendDirection() === 'down' ? 'arrow_downward' : 'remove' }}</mat-icon>
+        {{ trend() }}
+      </span>
+    }
+    @if (sparkPath(); as path) {
+      <svg class="stat__spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="stat__spark-area" [attr.d]="path.area" />
+        <path class="stat__spark-line" [attr.d]="path.line" vector-effect="non-scaling-stroke" />
+      </svg>
+    }
+  </div>
+</article>

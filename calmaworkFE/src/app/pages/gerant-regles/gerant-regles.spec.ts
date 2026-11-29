@@ -136,4 +136,24 @@ describe('GerantRegles', () => {
     expect(text('battement-error-SALLE_REUNION')).toBe('Le temps de battement ne peut pas être négatif');
     expect(notifications.success).not.toHaveBeenCalled();
   });
+
+  it('vue d\'ensemble calculée sur les règles enregistrées (1 type sur 4 configuré)', () => {
+    expect(text('ov-configures')).toBe('1 / 4');
+    expect(el.textContent).toContain('À compléter');
+    expect(el.textContent).toContain('08:00 – 20:00'); // horaires les plus fréquents
+  });
+
+  it('résumé mis à jour en direct, indicateur de modifications non enregistrées et bouton Annuler', () => {
+    expect(text('summary-SALLE_REUNION')).toContain('120 min = 2 h');
+    expect(el.querySelector('[data-testid="dirty-SALLE_REUNION"]')).toBeNull();
+
+    setValue('SALLE_REUNION-dureeMax', '90');
+    expect(text('summary-SALLE_REUNION')).toContain('90 min = 1 h 30');
+    expect(el.querySelector('[data-testid="dirty-SALLE_REUNION"]')).not.toBeNull();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="carte-SALLE_REUNION"] .cw-btn--ghost')!.click();
+    fixture.detectChanges();
+    expect(input('SALLE_REUNION-dureeMax').value).toBe('120');
+    expect(el.querySelector('[data-testid="dirty-SALLE_REUNION"]')).toBeNull();
+  });
 });

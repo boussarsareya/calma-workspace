@@ -3,6 +3,7 @@ package calmaworkBE.dao;
 import calmaworkBE.entities.Salle;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -22,4 +23,8 @@ public interface SalleRepository extends JpaRepository<Salle, Long> {
     boolean existsByNomIgnoreCase(String nom);
 
     boolean existsByNomIgnoreCaseAndIdNot(String nom, Long id);
+
+    long countByActifTrue();
+
+    List<Salle> findAllByOrderByDateCreationDesc(Pageable pageable);
 }

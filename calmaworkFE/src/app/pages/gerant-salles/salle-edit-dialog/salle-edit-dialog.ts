@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,12 +9,16 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { ApiError } from '../../../models/auth.models';
+import { Observable } from 'rxjs';
+
+import { equipementIcon } from '../../../models/equipement-icons';
 import { Equipement, Salle, TYPE_SALLE_OPTIONS, TypeSalle, UpdateSalleRequest } from '../../../models/salle.models';
 import { SalleService } from '../../../services/salle.service';
 import { Alert } from '../../../shared/alert/alert';
 
 export interface SalleEditDialogData {
-  salle: Salle;
+  /** Absent : création d'une salle ; présent : modification. */
+  salle?: Salle;
   /** Catalogue des équipements (déjà chargé par la page). */
   equipements: Equipement[];
 }
@@ -23,8 +26,9 @@ export interface SalleEditDialogData {
 type FieldName = 'nom' | 'capacite' | 'type';
 
 /**
- * US05 : modale de modification d'une salle, pré-remplie. Elle enregistre elle-même (PUT) afin d'afficher
- * les erreurs du serveur sans se fermer ; elle se ferme avec la salle mise à jour, ou undefined si annulée.
+ * Panneau latéral d'ajout (US04) ou de modification (US05) d'une salle, pré-rempli en modification.
+ * Il enregistre lui-même (POST / PUT) afin d'afficher les erreurs du serveur sans se fermer ;
+ * il se ferme avec la salle enregistrée, ou undefined si annulé.
  */
 @Component({
   selector: 'app-salle-edit-dialog',
@@ -34,7 +38,6 @@ type FieldName = 'nom' | 'capacite' | 'type';
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatCheckboxModule,
     MatIconModule,
     MatProgressSpinnerModule,
     Alert,
@@ -49,19 +52,21 @@ export class SalleEditDialog {
   protected readonly data = inject<SalleEditDialogData>(MAT_DIALOG_DATA);
 
   protected readonly types = TYPE_SALLE_OPTIONS;
+  protected readonly isEdit = !!this.data.salle;
+  protected readonly icon = equipementIcon;
 
   protected readonly form = this.fb.group({
-    nom: [this.data.salle.nom, [Validators.required, Validators.maxLength(100)]],
-    capacite: this.fb.control<number | null>(this.data.salle.capacite, [
+    nom: [this.data.salle?.nom ?? '', [Validators.required, Validators.maxLength(100)]],
+    capacite: this.fb.control<number | null>(this.data.salle?.capacite ?? null, [
       Validators.required,
       Validators.min(1),
       Validators.pattern(/^\d+$/),
     ]),
-    type: this.fb.control<TypeSalle | ''>(this.data.salle.type, Validators.required),
+    type: this.fb.control<TypeSalle | ''>(this.data.salle?.type ?? '', Validators.required),
   });
 
   protected readonly nouvelEquipement = this.fb.control('', Validators.maxLength(100));
-  protected readonly selectedIds = signal<number[]>(this.data.salle.equipements.map((e) => e.id));
+  protected readonly selectedIds = signal<number[]>(this.data.salle?.equipements.map((e) => e.id) ?? []);
   protected readonly nouveaux = signal<string[]>([]);
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -113,7 +118,10 @@ export class SalleEditDialog {
     };
 
     this.submitting.set(true);
-    this.salleService.updateSalle(this.data.salle.id, request).subscribe({
+    const request$: Observable<Salle> = this.isEdit
+      ? this.salleService.updateSalle(this.data.salle!.id, request)
+      : this.salleService.createSalle(request);
+    request$.subscribe({
       next: (salle) => {
         this.submitting.set(false);
         this.dialogRef.close(salle);

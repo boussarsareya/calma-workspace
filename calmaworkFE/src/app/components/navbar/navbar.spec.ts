@@ -56,11 +56,11 @@ describe('Navbar', () => {
     ['INSCRIT', false],
     ['AGENT_SUIVI', false],
     ['AGENT_PAIEMENT', false],
-  ])('rôle %s : lien « Gestion des agents » visible = %s', async (role, visible) => {
+  ])('rôle %s : lien « Espace gérant » visible = %s', async (role, visible) => {
     await create(true, role);
 
-    expect(el.textContent?.includes('Gestion des agents')).toBe(visible);
-    expect(el.querySelector('a[href="/gerant/salles"]') !== null).toBe(visible);
+    expect(el.textContent?.includes('Espace gérant')).toBe(visible);
+    expect(el.querySelector('a[href="/gerant/dashboard"]') !== null).toBe(visible);
     expect(el.textContent).toContain('Accueil');
   });
 

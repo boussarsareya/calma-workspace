@@ -1,27 +1,66 @@
-<div class="container page">
-  <header class="page__header">
-    <h1>Règles de réservation</h1>
+<div class="page-wrap">
+  <app-page-hero eyebrow="Règles" eyebrowIcon="rule" title="Règles de réservation" image="images/IMG_2315.JPG"
+                 description="Personnalisez les conditions de réservation de vos salles afin d'organiser les disponibilités et d'assurer une utilisation optimale de votre espace." />
+
+  <aside class="info" aria-label="À quoi servent les règles">
+    <mat-icon aria-hidden="true">lightbulb</mat-icon>
     <p>
-      Pour chaque type de salle, définissez les horaires d'ouverture, la durée maximale d'une réservation et le
-      temps de battement : la pause obligatoire entre la fin d'une réservation et le début de la suivante dans la
-      même salle.
+      Chaque type de salle a ses propres règles : <strong>horaires d'ouverture</strong>, <strong>durée maximale</strong>
+      d'une réservation et <strong>temps de battement</strong>, la pause obligatoire entre la fin d'une réservation et le
+      début de la suivante dans la même salle. Elles sont appliquées à la recherche de disponibilités et à la validation des créneaux.
     </p>
-  </header>
+  </aside>
 
   @if (loadError(); as message) {
     <app-alert type="error" testId="load-error">{{ message }}</app-alert>
-    <button mat-stroked-button type="button" class="regles__retry" (click)="load()">Réessayer</button>
+    <button type="button" class="cw-btn cw-btn--ghost regles__retry" (click)="load()">Réessayer</button>
   } @else if (cartes() === null) {
     <app-loading-state label="Chargement des règles…" />
   } @else {
+    @if (overview(); as o) {
+      <section class="overview" aria-labelledby="overview-title">
+        <h2 class="visually-hidden" id="overview-title">Vue d'ensemble des règles</h2>
+        <div class="ov">
+          <span class="ov__icon" aria-hidden="true"><mat-icon>fact_check</mat-icon></span>
+          <span><strong data-testid="ov-configures">{{ o.configures }} / {{ o.total }}</strong><small>types de salles configurés</small></span>
+        </div>
+        <div class="ov">
+          <span class="ov__icon" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+          <span><strong>{{ o.horaires }}</strong><small>{{ o.horairesCommuns ? 'horaires de tous les types' : 'horaires les plus fréquents' }}</small></span>
+        </div>
+        <div class="ov">
+          <span class="ov__icon" aria-hidden="true"><mat-icon>hourglass_top</mat-icon></span>
+          <span><strong>{{ formatDuree(o.dureeMax) }}</strong><small>durée maximale la plus longue ({{ o.dureeMaxType }})</small></span>
+        </div>
+        <div class="ov" [class.ov--warn]="o.configures < o.total">
+          <span class="ov__icon" aria-hidden="true"><mat-icon>{{ o.configures === o.total ? 'task_alt' : 'pending' }}</mat-icon></span>
+          <span>
+            <strong>{{ o.configures === o.total ? 'Configuration complète' : 'À compléter' }}</strong>
+            <small>{{ o.configures === o.total ? 'tous les types ont leurs règles' : (o.total - o.configures) + ' type(s) sur les valeurs par défaut' }}</small>
+          </span>
+        </div>
+      </section>
+    }
+
     <div class="regles">
-      @for (carte of cartes()!; track carte.typeSalle) {
-        <section class="regle" [attr.aria-labelledby]="'titre-' + carte.typeSalle" [attr.data-testid]="'carte-' + carte.typeSalle">
+      @for (carte of cartes()!; track carte.typeSalle; let i = $index) {
+        <section class="regle" [class.is-dirty]="carte.form.dirty" [style.animation-delay.ms]="i * 60"
+                 [attr.aria-labelledby]="'titre-' + carte.typeSalle" [attr.data-testid]="'carte-' + carte.typeSalle">
           <header class="regle__header">
-            <h2 class="regle__title" [id]="'titre-' + carte.typeSalle">{{ carte.libelle }}</h2>
-            @if (carte.parDefaut()) {
-              <span class="regle__badge" [attr.data-testid]="'defaut-' + carte.typeSalle">
-                <mat-icon aria-hidden="true">info</mat-icon> Valeurs par défaut
+            <span class="regle__icon" aria-hidden="true"><mat-icon>{{ typeIcons[carte.typeSalle] }}</mat-icon></span>
+            <div class="regle__heading">
+              <h2 class="regle__title" [id]="'titre-' + carte.typeSalle">{{ carte.libelle }}</h2>
+              @if (carte.parDefaut()) {
+                <span class="tag tag--default" [attr.data-testid]="'defaut-' + carte.typeSalle">
+                  <mat-icon aria-hidden="true">info</mat-icon> Valeurs par défaut
+                </span>
+              } @else {
+                <span class="tag tag--ok"><mat-icon aria-hidden="true">check_circle</mat-icon> Configuré</span>
+              }
+            </div>
+            @if (carte.form.dirty) {
+              <span class="regle__dirty" role="status" [attr.data-testid]="'dirty-' + carte.typeSalle">
+                <span aria-hidden="true"></span> Modifications non enregistrées
               </span>
             }
           </header>
@@ -31,9 +70,10 @@
               <app-alert type="error" [testId]="'error-' + carte.typeSalle">{{ message }}</app-alert>
             }
 
-            <div class="regle__row">
+            <div class="regle__grid">
               <mat-form-field>
                 <mat-label>Ouverture</mat-label>
+                <mat-icon matPrefix aria-hidden="true">wb_sunny</mat-icon>
                 <input matInput type="time" formControlName="heureOuverture" [id]="carte.typeSalle + '-ouverture'" />
                 <mat-error>
                   @if (serverError(carte, 'heureOuverture'); as msg) { {{ msg }} }
@@ -43,17 +83,17 @@
 
               <mat-form-field>
                 <mat-label>Fermeture</mat-label>
+                <mat-icon matPrefix aria-hidden="true">bedtime</mat-icon>
                 <input matInput type="time" formControlName="heureFermeture" [id]="carte.typeSalle + '-fermeture'" />
                 <mat-error>
                   @if (serverError(carte, 'heureFermeture'); as msg) { {{ msg }} }
                   @else { L'heure de fermeture est obligatoire. }
                 </mat-error>
               </mat-form-field>
-            </div>
 
-            <div class="regle__row">
               <mat-form-field>
                 <mat-label>Durée maximale (minutes)</mat-label>
+                <mat-icon matPrefix aria-hidden="true">hourglass_top</mat-icon>
                 <input matInput type="number" min="1" step="15" inputmode="numeric" formControlName="dureeMaxMinutes"
                        [id]="carte.typeSalle + '-dureeMax'" />
                 @if (dureeHint(carte); as hint) {
@@ -70,6 +110,7 @@
 
               <mat-form-field>
                 <mat-label>Temps de battement (minutes)</mat-label>
+                <mat-icon matPrefix aria-hidden="true">timer</mat-icon>
                 <input matInput type="number" min="0" step="5" inputmode="numeric" formControlName="tempsBattementMinutes"
                        [id]="carte.typeSalle + '-battement'" />
                 <mat-error [attr.data-testid]="'battement-error-' + carte.typeSalle">
@@ -88,15 +129,27 @@
               </p>
             }
 
-            <button mat-flat-button type="submit" class="regle__submit" [disabled]="carte.saving()"
-                    [attr.aria-busy]="carte.saving()" [attr.data-testid]="'save-' + carte.typeSalle">
-              @if (carte.saving()) {
-                <mat-progress-spinner class="regle__spinner" mode="indeterminate" [diameter]="18" aria-hidden="true" />
-                Enregistrement…
-              } @else {
-                Enregistrer
+            @if (summary(carte); as s) {
+              <dl class="summary" [attr.data-testid]="'summary-' + carte.typeSalle">
+                <div><dt><mat-icon aria-hidden="true">schedule</mat-icon> Ouverture</dt><dd>{{ s.plage ?? '—' }}</dd></div>
+                <div><dt><mat-icon aria-hidden="true">hourglass_top</mat-icon> Durée maximale</dt><dd>{{ s.duree ?? '—' }}</dd></div>
+                <div><dt><mat-icon aria-hidden="true">timer</mat-icon> Temps de battement</dt><dd>{{ s.battement ?? '—' }}</dd></div>
+              </dl>
+            }
+
+            <div class="regle__actions">
+              @if (carte.form.dirty) {
+                <button type="button" class="cw-btn cw-btn--ghost" (click)="reset(carte)" [disabled]="carte.saving()">Annuler</button>
               }
-            </button>
+              <button type="submit" class="cw-btn cw-btn--cta" [disabled]="carte.saving()"
+                      [attr.aria-busy]="carte.saving()" [attr.data-testid]="'save-' + carte.typeSalle">
+                @if (carte.saving()) {
+                  <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Enregistrement…
+                } @else {
+                  <mat-icon aria-hidden="true">save</mat-icon> Enregistrer
+                }
+              </button>
+            </div>
           </form>
         </section>
       }

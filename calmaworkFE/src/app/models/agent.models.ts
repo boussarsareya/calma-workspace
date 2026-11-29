@@ -31,3 +31,6 @@ export interface CreateAgentRequest {
   motDePasse: string;
   role: AgentRole;
 }
+
+/** Corps de PUT /gerant/agents/{id} : le mot de passe et le statut ne se modifient pas ici. */
+export type UpdateAgentRequest = Omit<CreateAgentRequest, 'motDePasse'>;

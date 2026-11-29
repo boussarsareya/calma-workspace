@@ -1,0 +1,73 @@
+<header class="top">
+  <button type="button" class="top__icon top__burger" (click)="openMenu.emit()" aria-label="Ouvrir le menu">
+    <mat-icon aria-hidden="true">menu</mat-icon>
+  </button>
+
+  <form class="search" role="search" (submit)="submitSearch($event)">
+    <label class="visually-hidden" for="admin-search">Rechercher une salle, un agent</label>
+    <mat-icon class="search__icon" aria-hidden="true">search</mat-icon>
+    <input id="admin-search" class="search__input" type="search" autocomplete="off"
+           placeholder="Rechercher une salle, un agent…" [value]="query()"
+           (input)="onSearchInput($any($event.target).value)" (focus)="searchOpen.set(true)" (blur)="onSearchBlur()"
+           role="combobox" aria-controls="admin-search-results" [attr.aria-expanded]="searchOpen() && !!query()" />
+
+    @if (searchOpen() && query().trim()) {
+      <div class="panel search__panel" id="admin-search-results" role="listbox" aria-label="Résultats">
+        @if (indexLoading()) {
+          <p class="panel__empty">Recherche…</p>
+        } @else {
+          @for (r of results(); track r.kind + r.label) {
+            <button type="button" class="search__result" role="option" (mousedown)="go(r.route)">
+              <mat-icon aria-hidden="true">{{ r.kind === 'Salle' ? 'meeting_room' : 'person' }}</mat-icon>
+              <span><strong>{{ r.label }}</strong><small>{{ r.kind }} · {{ r.detail }}</small></span>
+            </button>
+          } @empty {
+            <p class="panel__empty">Aucune salle ni aucun agent pour « {{ query() }} ».</p>
+          }
+        }
+      </div>
+    }
+  </form>
+
+  <div class="top__actions">
+    <div class="notif">
+      <button type="button" class="top__icon" (click)="toggleNotifications()" [attr.aria-expanded]="notifOpen()"
+              aria-controls="admin-notifications"
+              [attr.aria-label]="hasRecent() ? 'Notifications (activité récente)' : 'Notifications'">
+        <mat-icon aria-hidden="true">notifications</mat-icon>
+        @if (hasRecent()) {
+          <span class="notif__dot" aria-hidden="true"></span>
+        }
+      </button>
+      @if (notifOpen()) {
+        <div class="panel notif__panel" id="admin-notifications">
+          <p class="panel__title">Activité récente</p>
+          <ul>
+            @for (a of activites(); track a.date + a.message) {
+              <li>
+                <mat-icon aria-hidden="true">{{ icons[a.type] }}</mat-icon>
+                <span>{{ a.message }}<small>{{ depuis(a.date) }}</small></span>
+              </li>
+            } @empty {
+              <li class="panel__empty">Aucune activité pour le moment.</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+
+    <button type="button" class="profile" [matMenuTriggerFor]="profileMenu" aria-label="Menu du profil">
+      <span class="profile__avatar" aria-hidden="true">{{ initial() }}</span>
+      <span class="profile__text">
+        <strong>{{ user()?.nom }}</strong>
+        <small>{{ roleLabel() }}</small>
+      </span>
+      <mat-icon aria-hidden="true">expand_more</mat-icon>
+    </button>
+    <mat-menu #profileMenu="matMenu" xPosition="before">
+      <a mat-menu-item routerLink="/gerant/dashboard"><mat-icon>space_dashboard</mat-icon><span>Dashboard</span></a>
+      <a mat-menu-item routerLink="/"><mat-icon>public</mat-icon><span>Voir le site public</span></a>
+      <button mat-menu-item type="button" (click)="logout.emit()"><mat-icon>logout</mat-icon><span>Se déconnecter</span></button>
+    </mat-menu>
+  </div>
+</header>

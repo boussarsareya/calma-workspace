@@ -1,177 +1,537 @@
-@use 'breakpoints' as bp;
-
 :host {
   display: block;
 }
 
-// Mobile : formulaire puis liste en colonne ; dès 960 px : formulaire à gauche, liste à droite
-.salles {
+.page-wrap {
   display: grid;
-  gap: var(--space-3);
-  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-top: 0.25rem;
+}
 
-  @include bp.up(bp.$md) {
-    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
-    align-items: start;
+.stats {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+
+.layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+
+  @media (min-width: 1200px) {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
   }
 }
 
-.salles__panel {
-  padding: var(--space-3);
-  background: var(--c-surface);
+// --- Filtres ---
+.filters {
+  display: none;
+  padding: 1.1rem 1.2rem;
   border: 1px solid var(--c-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border-radius: 20px;
+  background: #fff;
 
-  &--list {
-    padding: var(--space-3) var(--space-2);
+  &.is-open {
+    display: block;
+  }
+
+  @media (min-width: 1200px) {
+    position: sticky;
+    top: 92px;
+    display: block;
   }
 }
 
-.salles__title {
+.filters__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filters__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--c-brand-navy);
+  font-family: var(--font-body);
+  font-size: var(--fs-lg);
+
+  mat-icon {
+    color: var(--c-chart-line);
+  }
+}
+
+.filters__count {
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--c-cta);
+  color: var(--c-on-cta);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.filters__group {
+  margin: 0.9rem 0 0;
+  padding: 0.9rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--c-surface-2);
+
+  legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.5rem;
+    color: var(--c-text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  select {
+    width: 100%;
+  }
+}
+
+.seg {
+  display: flex;
+  clear: both;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--c-pastel);
+
+  button {
+    flex: 1;
+    padding: 0.4rem 0.3rem;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--c-brand-navy);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+
+    &.is-on {
+      background: var(--c-brand-navy);
+      color: #fff;
+    }
+  }
+}
+
+.check {
+  display: flex;
+  clear: both;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--c-brand-navy);
+  }
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--c-brand-navy);
+  }
+}
+
+.filters__reset {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+// --- Barre d'outils ---
+.results {
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  label {
+    display: flex;
+  }
+}
+
+.toolbar__filters {
+  @media (min-width: 1200px) {
+    display: none;
+  }
+}
+
+.toolbar__search {
+  position: relative;
+  flex: 1 1 14rem;
+
+  mat-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.7rem;
+    translate: 0 -50%;
+    color: var(--c-brand-navy);
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    padding-left: 2.4rem;
+  }
+}
+
+.toolbar__view {
+  display: flex;
+  gap: 0.3rem;
+
+  .is-on {
+    background: var(--c-brand-navy);
+    color: #fff;
+  }
+}
+
+.results__count {
+  margin: 0 0 0.6rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.results__retry {
+  margin-top: 0.75rem;
+}
+
+// --- Grille de cartes : 1 / 2 / 3 / 4 colonnes selon la largeur ---
+.grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: 20px;
+  background: #fff;
+  animation: card-in 0.35s ease both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  &--off .card__visual {
+    filter: grayscale(0.7);
+    opacity: 0.75;
+  }
+
+  &--skeleton {
+    height: 320px;
+    background: linear-gradient(90deg, var(--c-surface-2), #fff, var(--c-surface-2)) 0 0 / 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+  }
+}
+
+// Visuel illustré (aucune photo de salle n'est enregistrée)
+.card__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 118px;
+  overflow: hidden;
+  color: #fff;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgb(255 255 255 / 18%);
+  }
+
+  &::before {
+    width: 180px;
+    height: 180px;
+    right: -50px;
+    top: -70px;
+  }
+
+  &::after {
+    width: 90px;
+    height: 90px;
+    left: -25px;
+    bottom: -40px;
+    border-color: rgb(255 132 0 / 55%);
+  }
+
+  mat-icon {
+    width: 46px;
+    height: 46px;
+    font-size: 46px;
+  }
+
+  &--SALLE_INDIVIDUELLE { background: linear-gradient(135deg, #214669, #3a6a96); }
+  &--SALLE_REVISION { background: linear-gradient(135deg, #1b3a57, #2f5c86); }
+  &--SALLE_REUNION { background: linear-gradient(135deg, #26507a, #4a7aa6); }
+  &--SALLE_FORMATION_GROUPE { background: linear-gradient(135deg, #13283d, #214669); }
+}
+
+.state {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--c-success);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  &--off {
+    color: var(--c-neutral);
+  }
+
+  &--inline {
+    position: static;
+    background: var(--c-success-bg);
+
+    &.state--off {
+      background: var(--c-neutral-bg);
+    }
+  }
+}
+
+.card__body {
+  flex: 1;
+  padding: 1rem 1.1rem 0.5rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.card__type {
+  color: #b85c00;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card__name {
+  margin: 0.15rem 0 0.35rem;
+  color: var(--c-brand-navy);
   font-size: var(--fs-xl);
 }
 
-.salles__form {
+.card__cap {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--c-brand-navy);
+  }
 }
 
-.salles__submit {
-  margin-top: var(--space-1);
-  min-height: 48px;
+.equip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-pastel);
+    color: var(--c-brand-navy);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+  }
+
+  mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
 }
 
-.salles__spinner {
-  display: inline-block;
-  margin-right: var(--space-1);
+.equip__none {
+  background: none !important;
+  color: var(--c-text-muted) !important;
 }
 
-.salles__retry {
-  margin-top: var(--space-2);
+.card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1.1rem 1rem;
+  border-top: 1px solid var(--c-surface-2);
 }
 
-// Équipements : cases à cocher en grille, puis ajout d'un équipement absent du catalogue
-.equipements {
-  margin: 0 0 var(--space-1);
-  padding: var(--space-1) var(--space-2) var(--space-2);
+.card__edit {
+  flex: 1;
+  min-height: 36px;
+}
+
+// --- Tableau compact ---
+.table-scroll {
+  overflow-x: auto;
   border: 1px solid var(--c-border);
-  border-radius: var(--radius-sm);
+  border-radius: 16px;
+  background: #fff;
+}
 
-  legend {
-    padding-inline: var(--space-0-5);
-    font-weight: var(--fw-semibold);
+.tbl {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+
+  th,
+  td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--c-surface-2);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    background: var(--c-admin-bg);
+    color: var(--c-text-muted);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  tbody th {
+    color: var(--c-brand-navy);
+  }
+
+  tbody tr:hover {
+    background: var(--c-admin-bg);
   }
 }
 
-.equipements__hint {
-  margin: 0;
-  color: var(--c-text-muted);
-  font-size: var(--fs-sm);
+.tbl__type {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--c-brand-navy);
+  }
 }
 
-.equipements__grid {
+.tbl__equip mat-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 0.3rem;
+  font-size: 18px;
+  color: var(--c-brand-navy);
+}
+
+.tbl__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+// --- État vide ---
+.empty {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-}
-
-.equipements__new {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
-
-  @include bp.up(bp.$sm) {
-    flex-direction: row;
-    align-items: flex-start;
-
-    mat-form-field {
-      flex: 1;
-    }
-
-    button {
-      margin-top: var(--space-0-5);
-      min-height: 56px;
-    }
-  }
-}
-
-.equipements .chip-list {
-  margin-top: var(--space-1);
-}
-
-// Bouton de retrait d'une puce (zone tactile suffisante grâce au padding)
-.chip__remove {
-  display: inline-flex;
-  align-items: center;
-  margin: 0 calc(var(--space-0-5) * -1) 0 var(--space-0-5);
-  padding: 2px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-
-  mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
-  }
-
-  &:hover {
-    background: var(--c-surface-3);
-  }
-}
-
-.salle__name {
-  font-weight: var(--fw-semibold);
-}
-
-.salle__none {
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--c-border);
+  border-radius: 20px;
+  background: #fff;
   color: var(--c-text-muted);
-}
+  text-align: center;
 
-// Statut actif / inactif : icône + texte + couleur
-.state {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-0-5);
-  padding: var(--space-0-5) var(--space-1);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  white-space: nowrap;
-
-  mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
+  p {
+    margin: 0;
   }
 
-  &--active {
-    background: var(--c-success-bg);
-    color: var(--c-success);
+  .cw-btn {
+    margin-top: 0.6rem;
   }
 
-  &--inactive {
-    background: var(--c-neutral-bg);
-    color: var(--c-neutral);
+  &--small {
+    padding: 1.5rem;
   }
 }
 
-// US05 : actions par salle (switch de statut, modifier, supprimer)
-.salle__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-0-5);
-  white-space: nowrap;
+.empty__art {
+  width: 140px;
+}
 
-  mat-slide-toggle {
-    margin-right: var(--space-1);
+.empty__title {
+  color: var(--c-brand-navy);
+  font-weight: var(--fw-bold);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
-.salle__delete:not(:disabled) {
-  color: var(--c-error);
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card--skeleton {
+    animation: none;
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
 }
