@@ -1,0 +1,31 @@
+// États du calendrier des disponibilités, partagés par la légende et les blocs : uniquement des tokens sémantiques
+// (contrastes AA vérifiés dans _tokens.scss, clair et sombre). L'état n'est jamais porté par la couleur seule :
+// chaque bloc a aussi une icône et un libellé, et le battement un motif hachuré.
+
+@mixin libre {
+  border: 1px solid color-mix(in srgb, var(--c-success) 40%, transparent);
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+@mixin occupe {
+  border: 1px solid color-mix(in srgb, var(--c-info) 25%, transparent);
+  border-left: var(--space-0-5) solid var(--c-info);
+  background: var(--c-info-bg);
+  color: var(--c-info);
+}
+
+@mixin battement {
+  border: 1px dashed color-mix(in srgb, var(--c-neutral) 45%, transparent);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--c-neutral-bg) 0 var(--space-1),
+    color-mix(in srgb, var(--c-neutral) 16%, var(--c-neutral-bg)) var(--space-1) var(--space-2)
+  );
+  color: var(--c-neutral);
+}
+
+@mixin ferme {
+  background: var(--c-surface-2);
+  color: var(--c-text-muted);
+}

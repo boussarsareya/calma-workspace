@@ -1,0 +1,19 @@
+@if (etat() === 'libre') {
+  <button type="button" class="slot slot--libre" [class.is-selected]="selectionne()" [class.is-past]="passe()"
+          [disabled]="passe()" [attr.aria-label]="ariaLabel()" [attr.aria-pressed]="selectionne()"
+          [attr.data-testid]="'slot-libre-' + plage().debut" (click)="choisir.emit()">
+    <mat-icon class="slot__icon" aria-hidden="true">{{ passe() ? 'history' : info().icone }}</mat-icon>
+    <span class="slot__time">{{ plage().debut }}</span>
+  </button>
+} @else {
+  <div class="slot" [class]="'slot slot--' + etat()" [class.is-compact]="compact()" aria-hidden="true"
+       [attr.data-testid]="'slot-' + etat()" [title]="info().libelle + ' ' + plage().debut + ' – ' + plage().fin">
+    <mat-icon class="slot__icon">{{ info().icone }}</mat-icon>
+    @if (!compact()) {
+      <span class="slot__text">
+        <strong>{{ info().libelle }}</strong>
+        <span class="slot__time">{{ plage().debut }} – {{ plage().fin }}</span>
+      </span>
+    }
+  </div>
+}

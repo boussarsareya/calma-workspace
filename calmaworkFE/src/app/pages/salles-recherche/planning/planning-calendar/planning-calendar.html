@@ -1,0 +1,90 @@
+@if (!mobile()) {
+  <!-- Grille : défilement dans les deux sens, en-têtes de salles et axe des heures collants -->
+  <div class="cal" role="region" tabindex="0" aria-label="Calendrier des disponibilités, une colonne par salle"
+       data-testid="planning-grid">
+    <div class="cal__grid" [style.grid-template-columns]="colonnesCss()">
+      <div class="cal__corner" aria-hidden="true"><mat-icon>schedule</mat-icon></div>
+      @for (col of colonnes(); track col.salle.id) {
+        <app-planning-column-header class="cal__head" [salle]="col.salle" />
+      }
+
+      <div class="cal__axis" [style.height.px]="hauteur()" aria-hidden="true">
+        @for (g of graduations(); track g.minutes) {
+          <span class="cal__tick" [class.cal__tick--hour]="g.heurePleine" [style.top.px]="g.top">
+            @if (g.heurePleine) { {{ g.libelle }} }
+          </span>
+        }
+        @if (ligneMaintenant(); as now) {
+          <span class="cal__now-label" [style.top.px]="now.top">{{ now.libelle }}</span>
+        }
+      </div>
+
+      @for (col of colonnes(); track col.salle.id) {
+        <section class="cal__col" [style.height.px]="hauteur()" [attr.aria-labelledby]="'col-' + col.salle.id"
+                 [attr.data-testid]="'col-' + col.salle.id">
+          <p class="visually-hidden">{{ col.resume }}</p>
+          @for (b of col.fermes; track b.plage.debut) {
+            <app-planning-slot etat="ferme" [plage]="b.plage" [position]="b.position" />
+          }
+          @for (b of col.battements; track b.plage.debut) {
+            <app-planning-slot etat="battement" [plage]="b.plage" [position]="b.position" />
+          }
+          @for (b of col.occupations; track b.plage.debut) {
+            <app-planning-slot etat="occupe" [plage]="b.plage" [position]="b.position" />
+          }
+          <div role="group" [attr.aria-label]="'Créneaux libres de ' + col.salle.nom">
+            @for (c of col.libres; track c.plage.debut) {
+              <app-planning-slot etat="libre" [plage]="c.plage" [position]="c.position" [salleNom]="col.salle.nom"
+                                 [passe]="c.passe" [selectionne]="estSelectionne(col.salle, c.plage)"
+                                 (choisir)="choisirCreneau(col.salle, c.parent, c.plage.debut)" />
+            }
+          </div>
+          @if (selection()?.salle?.id === col.salle.id && positionSelection(); as pos) {
+            <div class="cal__selection" [style.top.px]="pos.top" [style.height.px]="pos.height" aria-hidden="true"></div>
+          }
+          @if (ligneMaintenant(); as now) {
+            <div class="cal__now" [style.top.px]="now.top" aria-hidden="true" data-testid="now-line"></div>
+          }
+        </section>
+      }
+    </div>
+  </div>
+} @else {
+  <!-- Mobile / tablette : une salle par section repliable, plages libres en pastilles -->
+  <div class="acc" data-testid="planning-accordion">
+    @for (col of colonnes(); track col.salle.id; let first = $first) {
+      <details class="acc__item" [open]="first">
+        <summary class="acc__summary">
+          <span class="acc__name">{{ col.salle.nom }}</span>
+          <span class="acc__count">
+            <mat-icon aria-hidden="true">{{ col.plagesLibres.length ? 'check_circle' : 'event_busy' }}</mat-icon>
+            {{ col.plagesLibres.length }} plage{{ col.plagesLibres.length > 1 ? 's' : '' }} libre{{ col.plagesLibres.length > 1 ? 's' : '' }}
+          </span>
+          <mat-icon class="acc__chevron" aria-hidden="true">expand_more</mat-icon>
+        </summary>
+        <app-planning-column-header [salle]="col.salle" />
+        @if (col.plagesLibres.length > 0) {
+          <ul class="acc__chips" [attr.aria-label]="'Plages libres de ' + col.salle.nom">
+            @for (p of col.plagesLibres; track p.debut) {
+              <li>
+                <button type="button" class="acc__chip"
+                        [attr.aria-label]="col.salle.nom + ', libre de ' + p.debut + ' à ' + p.fin"
+                        (click)="choisirPlage(col.salle, p)">
+                  <mat-icon aria-hidden="true">check_circle</mat-icon> {{ p.debut }} – {{ p.fin }}
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="acc__none">Aucun créneau libre ce jour-là.</p>
+        }
+        @if (col.salle.occupations.length > 0) {
+          <p class="acc__busy">
+            <mat-icon aria-hidden="true">event_busy</mat-icon>
+            Occupée {{ col.salle.occupations.length }} fois (battement de {{ col.salle.regle.tempsBattementMinutes }} min autour de chaque réservation).
+          </p>
+        }
+      </details>
+    }
+  </div>
+}

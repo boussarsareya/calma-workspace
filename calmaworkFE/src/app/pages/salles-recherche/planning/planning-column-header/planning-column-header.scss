@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.head__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+// Pas de photo enregistrée pour les salles : visuel par type, comme les cartes de l'espace gérant
+.head__visual {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--c-primary-container);
+  color: var(--c-on-primary-container);
+
+  &--SALLE_FORMATION_GROUPE,
+  &--SALLE_REVISION {
+    background: var(--c-accent-container);
+    color: var(--c-on-accent-container);
+  }
+}
+
+.head__id {
+  flex: 1;
+  min-width: 0;
+}
+
+.head__name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--c-text);
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.head__type {
+  margin: 0;
+  color: var(--c-accent);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.head__link {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--c-text-muted);
+  transition: background-color var(--transition), color var(--transition);
+
+  &:hover {
+    background: var(--c-surface-2);
+    color: var(--c-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+}
+
+.head__cap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin: 0;
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+
+  mat-icon {
+    width: var(--space-3);
+    height: var(--space-3);
+    font-size: var(--space-3);
+    color: var(--c-text-muted);
+  }
+}
+
+.head__equip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--space-0-5) / 2);
+    padding: calc(var(--space-0-5) / 2) var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--c-surface-2);
+    color: var(--c-text);
+    font-size: var(--fs-xs);
+  }
+
+  mat-icon {
+    width: var(--fs-sm);
+    height: var(--fs-sm);
+    font-size: var(--fs-sm);
+    color: var(--c-text-muted);
+  }
+}
+
+.head__more {
+  font-weight: var(--fw-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head__link {
+    transition: none;
+  }
+}
