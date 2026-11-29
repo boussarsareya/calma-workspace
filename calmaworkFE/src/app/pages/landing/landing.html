@@ -1,0 +1,127 @@
+<app-site-header (search)="onSearch($event)" />
+
+<app-landing-hero [reserveLink]="reserveLink()" />
+
+<!-- ============================================================ AVANTAGES -->
+<section class="benefits" aria-label="Nos engagements">
+  <ul class="benefits__list">
+    @for (benefit of benefits; track benefit.title) {
+      <li class="benefit">
+        <span class="benefit__icon" aria-hidden="true"><mat-icon>{{ benefit.icon }}</mat-icon></span>
+        <span>
+          <strong class="benefit__title">{{ benefit.title }}</strong>
+          <span class="benefit__text">{{ benefit.text }}</span>
+        </span>
+      </li>
+    }
+  </ul>
+</section>
+
+<!-- ============================================================ SALLES -->
+<section class="section rooms" id="salles" aria-labelledby="rooms-title">
+  <div class="section__inner">
+    <header class="section__head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>Nos salles</p>
+        <h2 class="section__title" id="rooms-title">Trouvez l'espace parfait pour vous</h2>
+      </div>
+      <p class="section__lead">
+        Des salles modernes et équipées pour tous vos projets : une séance de créativité à huit, un sprint
+        d'équipe ou une conférence de cinquante personnes.
+      </p>
+    </header>
+
+    @if (query()) {
+      <div class="rooms__filter" role="status">
+        <span>
+          {{ filteredRooms().length }} résultat{{ filteredRooms().length > 1 ? 's' : '' }} pour « {{ query() }} »
+        </span>
+        <button type="button" class="rooms__clear" (click)="clearSearch()">
+          <mat-icon aria-hidden="true">close</mat-icon> Effacer la recherche
+        </button>
+      </div>
+    }
+
+    @if (filteredRooms().length > 0) {
+      <ul class="rooms__grid">
+        @for (room of filteredRooms(); track room.id) {
+          <li><app-room-card [room]="room" [reserveLink]="reserveLink()" /></li>
+        }
+      </ul>
+    } @else {
+      <p class="rooms__empty">
+        Aucune salle ne correspond à votre recherche. Essayez « réunion », « 20 » ou « projecteur ».
+      </p>
+    }
+
+    <!-- Comparatif : ancre « Tarifs » -->
+    <div class="pricing" id="tarifs">
+      <h3 class="pricing__title">Tarifs &amp; comparatif</h3>
+      <div class="pricing__scroll">
+        <table class="pricing__table">
+          <caption class="visually-hidden">Comparatif des salles : capacité, usage et tarif horaire</caption>
+          <thead>
+            <tr>
+              <th scope="col">Salle</th>
+              <th scope="col">Capacité</th>
+              <th scope="col">Idéale pour</th>
+              <th scope="col">Tarif</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (room of rooms; track room.id) {
+              <tr>
+                <th scope="row">{{ room.name }}</th>
+                <td>{{ room.capacity }} pers.</td>
+                <td>{{ room.description }}</td>
+                <td class="pricing__price">{{ room.pricePerHour }} DT<span>/h</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="pricing__note">Tarifs à l'heure, sans engagement. Wi-Fi inclus dans toutes les salles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ÉTAPES -->
+<section class="section steps" aria-labelledby="steps-title">
+  <div class="section__inner">
+    <header class="steps__head">
+      <p class="eyebrow eyebrow--center"><span class="eyebrow__line" aria-hidden="true"></span>Simple et rapide</p>
+      <h2 class="section__title" id="steps-title">Comment ça marche ?</h2>
+    </header>
+
+    <ol class="steps__list">
+      @for (step of steps; track step.title; let i = $index) {
+        <li class="step">
+          <span class="step__number" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="step__icon" aria-hidden="true"><mat-icon>{{ step.icon }}</mat-icon></span>
+          <h3 class="step__title">{{ step.title }}</h3>
+          <p class="step__text">{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<app-landing-about id="a-propos" />
+
+<!-- ============================================================ CONVERSION -->
+<section class="join" aria-labelledby="join-title">
+  <div class="join__inner">
+    <div class="join__mark" aria-hidden="true">
+      <app-logo variant="light" compact />
+    </div>
+    <div class="join__copy">
+      <h2 class="join__title" id="join-title">Rejoignez <span>Calma WorkSpace</span> dès aujourd'hui !</h2>
+      <p>Un espace inspirant, une communauté dynamique. Créez votre compte gratuitement et réservez votre première salle en moins d'une minute.</p>
+    </div>
+    <a class="btn btn--cta btn--lg join__cta" [routerLink]="joinLink()">
+      {{ isAuthenticated() ? 'Accéder à mon espace' : 'Créer un compte' }} <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+    </a>
+  </div>
+</section>
+
+<app-site-footer />

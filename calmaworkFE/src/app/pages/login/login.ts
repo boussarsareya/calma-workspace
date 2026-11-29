@@ -80,7 +80,10 @@ export class Login {
   /** Page demandée avant la redirection vers /login ; seules les URL internes sont acceptées. */
   private targetUrl(): string {
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    return returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/accueil';
+    if (returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//')) {
+      return returnUrl;
+    }
+    return this.authService.currentUser()?.role === 'GERANT' ? '/gerant/dashboard' : '/accueil';
   }
 
   private onError(error: HttpErrorResponse): void {

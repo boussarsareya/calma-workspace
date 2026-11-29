@@ -7,11 +7,12 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { ROLE_LABELS } from '../../models/auth.models';
 import { AuthService } from '../../services/auth.service';
+import { Logo } from '../../shared/logo/logo';
 import { NAV_ITEMS } from './nav-items';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule, MatMenuModule],
+  imports: [Logo, RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule, MatMenuModule],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
 })

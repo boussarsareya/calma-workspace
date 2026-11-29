@@ -31,33 +31,9 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  color: var(--c-primary);
+  font-size: 0.78rem; // le logo est dimensionné en em
   text-decoration: none;
-
-  &:hover {
-    color: var(--c-primary-hover);
-  }
-}
-
-.brand__name {
-  font-family: var(--font-heading);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  line-height: 1;
-  color: var(--c-text);
-}
-
-.brand__sub {
-  display: none;
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  color: var(--c-text-muted);
-
-  @include bp.up(bp.$sm) {
-    display: inline;
-  }
+  border-radius: var(--radius-sm);
 }
 
 // Éléments de bureau : cachés sous 960 px

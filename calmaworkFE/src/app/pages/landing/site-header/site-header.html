@@ -1,0 +1,45 @@
+<header class="header">
+  <div class="header__inner">
+    <a class="header__brand" routerLink="/" fragment="accueil" aria-label="Calma WorkSpace, accueil">
+      <app-logo />
+    </a>
+
+    <nav class="header__nav" [class.is-open]="menuOpen()" id="site-menu" aria-label="Navigation principale">
+      <ul class="header__links">
+        @for (link of links; track link.fragment) {
+          <li>
+            <a class="header__link" routerLink="/" [fragment]="link.fragment" (click)="closeMenu()">{{ link.label }}</a>
+          </li>
+        }
+      </ul>
+
+      <form class="search" role="search" (submit)="submitSearch($event)">
+        <label class="visually-hidden" for="site-search">Rechercher une salle</label>
+        <mat-icon class="search__icon" aria-hidden="true">search</mat-icon>
+        <input id="site-search" class="search__input" type="search" name="q" placeholder="Rechercher une salle…"
+               autocomplete="off" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+      </form>
+
+      <div class="header__actions">
+        @if (isAuthenticated()) {
+          <a class="btn btn--cta" routerLink="/accueil">
+            Mon espace <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        } @else {
+          <a class="btn btn--ghost" routerLink="/login">
+            <mat-icon aria-hidden="true">person</mat-icon> Se connecter
+          </a>
+          <a class="btn btn--cta" routerLink="/register">
+            S'inscrire <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        }
+      </div>
+    </nav>
+
+    <button class="header__burger" type="button" (click)="toggleMenu()"
+            [attr.aria-expanded]="menuOpen()" aria-controls="site-menu"
+            [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'">
+      <mat-icon aria-hidden="true">{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
+    </button>
+  </div>
+</header>

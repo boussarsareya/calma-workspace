@@ -1,0 +1,89 @@
+<div class="dash">
+  <!-- Bienvenue -->
+  <section class="welcome" aria-labelledby="welcome-title">
+    <div class="welcome__copy">
+      <p class="welcome__eyebrow">Bienvenue sur Calma WorkSpace</p>
+      <h1 class="welcome__title" id="welcome-title">Bonjour, <span class="nowrap">{{ user()?.nom ?? 'Gérant' }}&nbsp;!&nbsp;<span aria-hidden="true">👋</span></span></h1>
+      <p class="welcome__text">Gérez votre espace en toute simplicité et offrez une expérience optimale à vos utilisateurs.</p>
+      <a class="btn-cta" routerLink="/gerant/reservations">
+        Voir les réservations <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </div>
+    <div class="welcome__media">
+      <img ngSrc="images/1.JPG" alt="Espace de coworking Calma : salon vitré, fauteuils et mur végétal" fill priority
+           sizes="(min-width: 1024px) 50vw, 100vw" />
+    </div>
+  </section>
+
+  @if (error(); as message) {
+    <app-alert type="error" testId="dashboard-error">{{ message }}</app-alert>
+    <button type="button" class="retry" (click)="load()">Réessayer</button>
+  }
+
+  @if (data(); as d) {
+    <!-- Cartes statistiques -->
+    <section class="stats" aria-label="Chiffres clés">
+      <app-stat-card icon="groups" label="Agents" [value]="d.agents.total"
+                     [detail]="d.agents.actifs + ' actif' + (d.agents.actifs > 1 ? 's' : '')" tone="navy" />
+      <app-stat-card icon="meeting_room" label="Salles" [value]="d.salles.total"
+                     [detail]="d.salles.actifs + ' active' + (d.salles.actifs > 1 ? 's' : '')" tone="orange" />
+      <app-stat-card icon="calendar_month" label="Réservations ce mois" [value]="d.reservations.ceMois"
+                     [detail]="d.reservations.total + ' au total'" [trend]="reservationTrend().text"
+                     [trendDirection]="reservationTrend().dir" [spark]="spark()" tone="navy" />
+      <app-stat-card icon="schedule" label="En attente" [value]="d.reservations.enAttente"
+                     detail="Arrive avec les statuts de réservation" tone="orange" />
+    </section>
+
+    <!-- Statistiques + actions -->
+    <div class="grid">
+      <app-activity-chart class="grid__chart" [points]="d.evolution.points" [periode]="periode()" [loading]="loading()"
+                          (periodeChange)="changePeriode($event)" />
+      <app-occupation-ring class="grid__ring" [occupation]="d.occupation" />
+
+      <section class="panel grid__actions" aria-labelledby="actions-title">
+        <h2 class="panel__title" id="actions-title"><mat-icon aria-hidden="true">bolt</mat-icon> Actions rapides</h2>
+        <ul class="actions">
+          @for (a of quickActions; track a.route) {
+            <li>
+              <a class="action" [class.action--orange]="a.tone === 'orange'" [routerLink]="a.route">
+                <span class="action__icon" aria-hidden="true"><mat-icon>{{ a.icon }}</mat-icon></span>
+                {{ a.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <!-- Activités + mise en avant -->
+    <div class="grid grid--bottom">
+      <section class="panel" aria-labelledby="feed-title">
+        <h2 class="panel__title" id="feed-title"><mat-icon aria-hidden="true">history</mat-icon> Dernières activités</h2>
+        <ul class="feed">
+          @for (a of d.activites; track a.date + a.message) {
+            <li class="feed__item">
+              <span class="feed__icon" [class]="'feed__icon feed__icon--' + a.type" aria-hidden="true"><mat-icon>{{ icons[a.type] }}</mat-icon></span>
+              <span class="feed__text">{{ a.message }}</span>
+              <time class="feed__time" [attr.datetime]="a.date">{{ depuis(a.date) }}</time>
+            </li>
+          } @empty {
+            <li class="feed__empty">Aucune activité pour le moment : ajoutez une salle ou un agent pour commencer.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="promo" aria-labelledby="promo-title">
+        <span class="promo__icon" aria-hidden="true"><mat-icon>tune</mat-icon></span>
+        <div>
+          <h2 class="promo__title" id="promo-title">Optimisez votre espace</h2>
+          <p>Ajustez les horaires, la durée maximale et le temps de battement par type de salle pour fluidifier les réservations.</p>
+        </div>
+        <a class="promo__btn" routerLink="/gerant/regles">Configurer les règles <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      </section>
+    </div>
+  } @else if (!error()) {
+    <div class="skeleton" aria-busy="true" aria-label="Chargement des statistiques">
+      @for (i of [1, 2, 3, 4]; track i) { <span></span> }
+    </div>
+  }
+</div>

@@ -2,6 +2,7 @@ package calmaworkBE.controller;
 
 import calmaworkBE.dto.AgentResponse;
 import calmaworkBE.dto.CreateAgentRequest;
+import calmaworkBE.dto.UpdateAgentRequest;
 import calmaworkBE.dto.UpdateAgentStatusRequest;
 import calmaworkBE.service.interfaces.AgentService;
 import jakarta.validation.Valid;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,6 +41,12 @@ public class GerantAgentController {
     @GetMapping
     public List<AgentResponse> list() {
         return agentService.listAgents();
+    }
+
+    /** Modification des informations (nom, prénom, email, rôle). 400 / 404 / 409. */
+    @PutMapping("/{id}")
+    public AgentResponse update(@PathVariable Long id, @Valid @RequestBody UpdateAgentRequest request) {
+        return agentService.updateAgent(id, request);
     }
 
     @PatchMapping("/{id}")

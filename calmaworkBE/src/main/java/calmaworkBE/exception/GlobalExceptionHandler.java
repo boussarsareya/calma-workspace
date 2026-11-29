@@ -51,6 +51,25 @@ public class GlobalExceptionHandler {
                 List.of(new FieldError("email", "Cet email est déjà utilisé")));
     }
 
+    /** 409 : nom de salle déjà utilisé (US04 / US05). */
+    @ExceptionHandler(SalleNomAlreadyUsedException.class)
+    public ResponseEntity<ApiError> handleSalleNomAlreadyUsed(SalleNomAlreadyUsedException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request,
+                List.of(new FieldError("nom", "Une salle porte déjà ce nom")));
+    }
+
+    /** 409 : suppression d'une salle ayant des réservations (US05) ; le message suggère la désactivation. */
+    @ExceptionHandler(SalleHasReservationsException.class)
+    public ResponseEntity<ApiError> handleSalleHasReservations(SalleHasReservationsException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request, List.of());
+    }
+
+    /** 400 : règle métier non respectée, avec les erreurs par champ. */
+    @ExceptionHandler(BusinessValidationException.class)
+    public ResponseEntity<ApiError> handleBusinessValidation(BusinessValidationException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, ex.getFieldErrors());
+    }
+
     /** 400 : rôle d'agent invalide (garde-fou du service). */
     @ExceptionHandler(InvalidAgentRoleException.class)
     public ResponseEntity<ApiError> handleInvalidAgentRole(InvalidAgentRoleException ex, HttpServletRequest request) {

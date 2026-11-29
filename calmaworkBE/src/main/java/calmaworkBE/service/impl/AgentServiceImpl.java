@@ -3,6 +3,7 @@ package calmaworkBE.service.impl;
 import calmaworkBE.dao.UserRepository;
 import calmaworkBE.dto.AgentResponse;
 import calmaworkBE.dto.CreateAgentRequest;
+import calmaworkBE.dto.UpdateAgentRequest;
 import calmaworkBE.entities.User;
 import calmaworkBE.entities.enums.Role;
 import calmaworkBE.exception.EmailAlreadyUsedException;
@@ -67,5 +68,29 @@ public class AgentServiceImpl implements AgentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Agent introuvable"));
         agent.setActif(actif);
         return userMapper.toAgentResponse(userRepository.save(agent));
+    }
+
+    @Override
+    @Transactional
+    public AgentResponse updateAgent(Long id, UpdateAgentRequest request) {
+        if (request.role() == null || !request.role().isAgent()) {
+            throw new InvalidAgentRoleException();
+        }
+        User agent = userRepository.findById(id)
+                .filter(user -> user.getRole().isAgent())
+                .orElseThrow(() -> new ResourceNotFoundException("Agent introuvable"));
+        String email = UserMapper.normalizeEmail(request.email());
+        if (userRepository.existsByEmailAndIdNot(email, id)) {
+            throw new EmailAlreadyUsedException(email);
+        }
+        agent.setNom(request.nom().trim());
+        agent.setPrenom(request.prenom().trim());
+        agent.setEmail(email);
+        agent.setRole(request.role());
+        try {
+            return userMapper.toAgentResponse(userRepository.saveAndFlush(agent));
+        } catch (DataIntegrityViolationException ex) {
+            throw new EmailAlreadyUsedException(email);
+        }
     }
 }

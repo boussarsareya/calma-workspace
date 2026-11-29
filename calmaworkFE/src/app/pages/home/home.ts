@@ -1,5 +1,6 @@
 import { Component, DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 
 import { PROFIL_OPTIONS, ROLE_LABELS } from '../../models/auth.models';
@@ -28,6 +29,11 @@ export class Home {
   });
 
   constructor() {
+    // Le gérant a son propre tableau de bord
+    if (this.user()?.role === 'GERANT') {
+      void inject(Router).navigate(['/gerant/dashboard'], { replaceUrl: true });
+      return;
+    }
     // Vérifie que le token est toujours accepté par le serveur (non révoqué, non expiré).
     // En cas de 401, l'intercepteur ramène l'utilisateur sur /login.
     this.authService

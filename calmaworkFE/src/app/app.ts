@@ -1,20 +1,35 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Component, DestroyRef, PLATFORM_ID, inject } from '@angular/core';
+import { Component, DestroyRef, PLATFORM_ID, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
 
 import { Navbar } from './components/navbar/navbar';
+import { AdminShell } from './layout/admin-shell/admin-shell';
 import { Footer } from './shared/footer/footer';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar, Footer],
+  imports: [RouterOutlet, AdminShell, Navbar, Footer],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 export class App {
+  /** Pages publiques (data.publicLayout) : elles fournissent leur propre en-tête et pied de page. */
+  protected readonly publicLayout = signal(false);
+  /** Espace gérant (data.adminLayout) : menu latéral et barre supérieure dédiés. */
+  protected readonly adminLayout = signal(false);
+
   constructor() {
+    const router = inject(Router);
+    router.events
+      .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => {
+        const root = router.routerState.snapshot.root;
+        this.publicLayout.set(hasData(root, 'publicLayout'));
+        this.adminLayout.set(hasData(root, 'adminLayout'));
+      });
+
     // Accessibilité : après un changement de page, le focus revient sur le contenu principal
     // (les lecteurs d'écran lisent la nouvelle page, le clavier repart du haut du contenu).
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
@@ -28,4 +43,15 @@ export class App {
         .subscribe(() => document.getElementById('main-content')?.focus({ preventScroll: true }));
     }
   }
+}
+
+function hasData(route: ActivatedRouteSnapshot, key: string): boolean {
+  let current: ActivatedRouteSnapshot | null = route;
+  while (current) {
+    if (current.data[key] === true) {
+      return true;
+    }
+    current = current.firstChild;
+  }
+  return false;
 }

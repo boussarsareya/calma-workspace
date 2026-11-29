@@ -3,6 +3,7 @@ package calmaworkBE.dao;
 import calmaworkBE.entities.User;
 import calmaworkBE.entities.enums.Role;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,9 +16,17 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
+    boolean existsByEmailAndIdNot(String email, Long id);
+
     Optional<User> findByEmail(String email);
 
     boolean existsByRole(Role role);
 
     List<User> findByRoleIn(Collection<Role> roles, Sort sort);
+
+    long countByRoleIn(Collection<Role> roles);
+
+    long countByRoleInAndActifTrue(Collection<Role> roles);
+
+    List<User> findByRoleInOrderByDateCreationDesc(Collection<Role> roles, Pageable pageable);
 }

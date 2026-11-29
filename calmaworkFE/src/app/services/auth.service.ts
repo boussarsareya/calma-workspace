@@ -13,7 +13,7 @@ import {
 } from '../models/auth.models';
 
 /** URL de base de l'API (à déplacer dans un fichier d'environnement au moment du déploiement). */
-export const API_BASE_URL = 'http://localhost:8080/api';
+export const API_BASE_URL = 'http://localhost:8081/api';
 
 export const SESSION_STORAGE_KEY = 'calma.session';
 

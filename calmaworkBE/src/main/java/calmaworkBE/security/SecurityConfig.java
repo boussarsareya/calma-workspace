@@ -54,6 +54,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/gerant/**").hasRole(Role.GERANT.name())
                         .requestMatchers("/api/suivi/**").hasRole(Role.AGENT_SUIVI.name())
                         .requestMatchers("/api/paiement/**").hasRole(Role.AGENT_PAIEMENT.name())
+                        // US06 : règles de réservation lisibles par tout utilisateur connecté, modifiables par le gérant
+                        .requestMatchers(HttpMethod.GET, "/api/regles-reservation/**").authenticated()
+                        .requestMatchers("/api/regles-reservation/**").hasRole(Role.GERANT.name())
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, blacklist, userRepository),
                         UsernamePasswordAuthenticationFilter.class);
