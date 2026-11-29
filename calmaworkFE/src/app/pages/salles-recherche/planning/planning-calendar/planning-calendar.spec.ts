@@ -141,14 +141,15 @@ describe('PlanningCalendar', () => {
 });
 
 describe('PlanningLegend', () => {
-  it('quatre états, chacun avec icône et libellé (jamais la couleur seule)', async () => {
+  it('cinq états en badges, chacun avec icône et libellé (jamais la couleur seule)', async () => {
     await TestBed.configureTestingModule({ imports: [PlanningLegend] }).compileComponents();
     const fixture = TestBed.createComponent(PlanningLegend);
     fixture.detectChanges();
     const items = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('li'));
 
     expect(items.map((li) => li.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
-      'check_circle Libre', 'event_busy Occupé', 'hourglass_bottom Battement', 'block Fermé',
+      'check_circle Disponible', 'event_busy Occupé', 'pending En attente', 'block Indisponible',
+      'hourglass_bottom Pause / Battement',
     ]);
   });
 });

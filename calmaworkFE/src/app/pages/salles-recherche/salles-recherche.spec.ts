@@ -2,59 +2,63 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 
-import { Salle } from '../../models/salle.models';
+import { Planning } from '../../models/planning.models';
 import { API_BASE_URL } from '../../services/auth.service';
+import { NotificationService } from '../../services/notification.service';
+import { decalerDate } from './planning/planning-geometry';
 import { SallesRecherche, aujourdhui } from './salles-recherche';
 
-const URL = `${API_BASE_URL}/salles/disponibles`;
-const DANS_UNE_SEMAINE = aujourdhui(new Date(Date.now() + 7 * 24 * 3600 * 1000));
-const HIER = aujourdhui(new Date(Date.now() - 24 * 3600 * 1000));
+const URL = `${API_BASE_URL}/salles/planning`;
+const AUJOURDHUI = aujourdhui();
+const DEMAIN = decalerDate(AUJOURDHUI, 1);
 
-const SALLES: Salle[] = [
-  {
-    id: 10, nom: 'Salle Atlas', capacite: 12, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion',
-    equipements: [{ id: 1, nom: 'Projecteur' }], actif: true, dateCreation: '2026-01-15T10:00:00',
-  },
-  {
-    id: 11, nom: 'Salle Orion', capacite: 20, type: 'SALLE_FORMATION_GROUPE', typeLibelle: 'Salle de formation de groupe',
-    equipements: [], actif: true, dateCreation: '2026-01-14T10:00:00',
-  },
-];
+function planning(date: string): Planning {
+  return {
+    date,
+    plageAffichage: { debut: '08:00', fin: '20:00' },
+    salles: [{
+      id: 1, nom: 'Salle Atlas', capacite: 12, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion', equipements: [],
+      regle: {
+        typeSalle: 'SALLE_REUNION', typeLibelle: 'Salle de réunion', heureOuverture: '08:00', heureFermeture: '20:00',
+        dureeMaxMinutes: 240, tempsBattementMinutes: 15, parDefaut: true, updatedAt: null,
+      },
+      occupations: [{ debut: '10:00', fin: '12:00' }],
+      blocagesBattement: [{ debut: '09:45', fin: '10:00' }, { debut: '12:00', fin: '12:15' }],
+      creneauxLibres: [{ debut: '12:15', fin: '20:00' }],
+    }],
+  };
+}
 
-describe('SallesRecherche (US08)', () => {
+describe('SallesRecherche : vue Calendrier (US08)', () => {
   let fixture: ComponentFixture<SallesRecherche>;
   let el: HTMLElement;
   let http: HttpTestingController;
+  const notifications = { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() };
 
   const text = (testId: string) => el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim() ?? '';
-  const input = (id: string) => el.querySelector<HTMLInputElement>(`#${id}`)!;
+  const click = (testId: string) => {
+    el.querySelector<HTMLElement>(`[data-testid="${testId}"] button, button[data-testid="${testId}"]`)!.click();
+    fixture.detectChanges();
+  };
+  const requete = (): TestRequest => http.expectOne((r) => r.url === URL);
 
-  function setValue(id: string, value: string): void {
-    input(id).value = value;
-    input(id).dispatchEvent(new Event('input'));
-  }
-
-  function fill(date: string, debut: string, fin: string, nombre: string): void {
-    setValue('date', date);
-    setValue('heureDebut', debut);
-    setValue('heureFin', fin);
-    setValue('nombrePersonnes', nombre);
-  }
-
-  function submit(): void {
-    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+  function flush(p: Planning): void {
+    requete().flush(p);
     fixture.detectChanges();
   }
 
-  function expectRequest(): TestRequest {
-    return http.expectOne((r) => r.url === URL);
-  }
-
   beforeEach(async () => {
+    notifications.error.mockReset();
     await TestBed.configureTestingModule({
       imports: [SallesRecherche],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: NotificationService, useValue: notifications },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(SallesRecherche);
     el = fixture.nativeElement;
@@ -64,132 +68,137 @@ describe('SallesRecherche (US08)', () => {
 
   afterEach(() => http.verify());
 
-  it('état initial : date du jour, 1 personne, aucun résultat ni requête ; champs libellés', () => {
-    expect(input('date').value).toBe(aujourdhui());
-    expect(input('date').min).toBe(aujourdhui());
-    expect(input('nombrePersonnes').value).toBe('1');
-    expect(el.querySelector('app-salle-card')).toBeNull();
-    expect(el.querySelector('app-empty-state')).toBeNull();
-    for (const id of ['date', 'heureDebut', 'heureFin', 'nombrePersonnes']) {
-      expect(el.querySelector(`label[for="${id}"]`), id).not.toBeNull();
-    }
-  });
-
-  it('validations : champs obligatoires, sans appel au serveur', () => {
-    setValue('date', '');
-    setValue('nombrePersonnes', '');
-    submit();
-
-    expect(text('date-error')).toContain('La date est obligatoire');
-    expect(text('heureDebut-error')).toContain("L'heure de début est obligatoire");
-    expect(text('heureFin-error')).toContain("L'heure de fin est obligatoire");
-    expect(text('nombrePersonnes-error')).toContain('Le nombre de personnes est obligatoire');
+  it('la vue Liste reste celle par défaut, sans appel au planning', () => {
+    expect(el.querySelector('#heureDebut')).not.toBeNull();
+    expect(el.querySelector('[data-testid="vue-planning"]')).toBeNull();
     http.expectNone(() => true);
   });
 
-  it('validations : fin avant ou égale au début, recalculée quand le début change', () => {
-    fill(DANS_UNE_SEMAINE, '12:00', '10:00', '4');
-    submit();
-    expect(text('heureFin-error')).toContain("L'heure de fin doit être postérieure à l'heure de début");
+  it('Calendrier : critères partagés envoyés, chargement, légende puis grille', () => {
+    click('vue-calendrier');
 
-    setValue('heureDebut', '09:00');
-    fixture.detectChanges();
-    expect(el.querySelector('[data-testid="heureFin-error"]')).toBeNull();
-
-    setValue('heureFin', '09:00');
-    submit();
-    expect(text('heureFin-error')).toContain('postérieure');
-    http.expectNone(() => true);
-  });
-
-  it('validations : nombre de personnes entier, au moins 1', () => {
-    fill(DANS_UNE_SEMAINE, '10:00', '12:00', '0');
-    submit();
-    expect(text('nombrePersonnes-error')).toContain('Il faut au moins 1 personne');
-
-    setValue('nombrePersonnes', '2.5');
-    fixture.detectChanges();
-    expect(text('nombrePersonnes-error')).toContain('nombre entier');
-    http.expectNone(() => true);
-  });
-
-  it('validations : date passée refusée, créneau du jour déjà commencé refusé', () => {
-    fill(HIER, '10:00', '12:00', '2');
-    submit();
-    expect(text('date-error')).toContain('La date ne peut pas être dans le passé');
-
-    fill(aujourdhui(), '00:00', '23:59', '2');
-    submit();
-    expect(text('heureDebut-error')).toContain('Ce créneau a déjà commencé');
-    http.expectNone(() => true);
-  });
-
-  it('résultats : critères envoyés, chargement, cartes « Libre » avec lien vers la fiche', () => {
-    fill(DANS_UNE_SEMAINE, '09:00', '11:00', '4');
-    submit();
-
-    const req = expectRequest();
-    expect(req.request.params.get('date')).toBe(DANS_UNE_SEMAINE);
-    expect(req.request.params.get('heureDebut')).toBe('09:00');
-    expect(req.request.params.get('heureFin')).toBe('11:00');
-    expect(req.request.params.get('nombrePersonnes')).toBe('4');
+    const req = requete();
+    expect(req.request.params.get('date')).toBe(AUJOURDHUI);
+    expect(req.request.params.get('nombrePersonnes')).toBe('1');
     expect(el.querySelector('app-loading-state')).not.toBeNull();
-    expect(el.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
-
-    req.flush(SALLES);
+    expect(el.querySelector('[data-testid="planning-legend"]')).not.toBeNull();
+    req.flush(planning(AUJOURDHUI));
     fixture.detectChanges();
 
     expect(el.querySelector('app-loading-state')).toBeNull();
-    expect(el.querySelectorAll('app-salle-card')).toHaveLength(2);
-    const [annee, mois, jour] = DANS_UNE_SEMAINE.split('-');
-    expect(text('resultats-resume')).toBe(`2 salles disponibles le ${jour}/${mois}/${annee} de 09:00 à 11:00 pour 4 personnes`);
-    expect(text('annonce')).toContain('2 salles disponibles');
-    // Badge : icône + texte « Libre » (jamais la couleur seule)
-    const badges = el.querySelectorAll('app-status-badge');
-    expect(badges).toHaveLength(2);
-    expect(badges[0].textContent).toContain('Libre');
-    expect(el.querySelector('[data-testid="salle-card-10"] a')!.getAttribute('href')).toBe('/salles/10');
+    expect(el.querySelector('[data-testid="planning-grid"]')).not.toBeNull();
+    expect(text('col-head-1')).toContain('Salle Atlas');
+    // Aujourd'hui : impossible de reculer
+    expect(el.querySelector<HTMLButtonElement>('button[data-testid="jour-precedent"]')!.disabled).toBe(true);
   });
 
-  it('aucun résultat : état vide explicite avec conseil d’élargir la recherche', () => {
-    fill(DANS_UNE_SEMAINE, '09:00', '11:00', '40');
-    submit();
-    expectRequest().flush([]);
+  it('navigation : jour suivant puis retour à aujourd’hui, avec la date en titre', () => {
+    click('vue-calendrier');
+    flush(planning(AUJOURDHUI));
+
+    click('jour-suivant');
+    const req = requete();
+    expect(req.request.params.get('date')).toBe(DEMAIN);
+    // Pendant le chargement, la navigation est désactivée (pas de requêtes en rafale)
+    expect(el.querySelector<HTMLButtonElement>('button[data-testid="aujourdhui"]')!.disabled).toBe(true);
+    req.flush(planning(DEMAIN));
+    fixture.detectChanges();
+    const [a, m, j] = DEMAIN.split('-').map(Number);
+    expect(text('planning-titre')).toContain(String(j));
+    expect(text('planning-titre')).toContain(String(a));
+    expect(el.querySelector<HTMLButtonElement>('button[data-testid="jour-precedent"]')!.disabled).toBe(false);
+    expect(m).toBeGreaterThan(0);
+
+    click('aujourdhui');
+    expect(requete().request.params.get('date')).toBe(AUJOURDHUI);
+  });
+
+  it('nombre de personnes et type : rechargement avec les nouveaux critères', () => {
+    click('vue-calendrier');
+    flush(planning(AUJOURDHUI));
+
+    const personnes = el.querySelector<HTMLInputElement>('#planning-personnes')!;
+    personnes.value = '8';
+    personnes.dispatchEvent(new Event('input'));
+    personnes.dispatchEvent(new Event('change'));
+    expect(requete().request.params.get('nombrePersonnes')).toBe('8');
     fixture.detectChanges();
 
-    const empty = el.querySelector('app-empty-state')!.textContent!;
-    expect(empty).toContain('Aucune salle disponible sur ce créneau');
-    expect(empty).toContain('Élargissez votre recherche');
-    expect(text('annonce')).toBe('Aucune salle disponible sur ce créneau.');
+    const type = el.querySelector<HTMLSelectElement>('#planning-type')!;
+    type.value = 'SALLE_REUNION';
+    type.dispatchEvent(new Event('change'));
+    const req = requete();
+    expect(req.request.params.get('type')).toBe('SALLE_REUNION');
+    expect(req.request.params.get('nombrePersonnes')).toBe('8');
   });
 
-  it('erreur 400 : message du serveur affiché sous le champ concerné et dans l’alerte', () => {
-    fill(DANS_UNE_SEMAINE, '09:00', '11:00', '4');
-    submit();
-    expectRequest().flush(
-      { status: 400, message: 'Des champs sont invalides', fieldErrors: [{ field: 'date', message: "Cette date n'existe pas" }] },
+  it('aucune salle : état vide explicite avec conseil', () => {
+    click('vue-calendrier');
+    flush({ ...planning(DEMAIN), salles: [] });
+
+    const vide = el.querySelector('app-empty-state')!.textContent!;
+    expect(vide).toContain('Aucune salle disponible sur cette date');
+    expect(vide).toContain('Réduisez le nombre de personnes');
+  });
+
+  it('erreur serveur : alerte, notification, puis « Réessayer »', () => {
+    click('vue-calendrier');
+    requete().flush(null, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    expect(text('planning-error')).toContain('Impossible de charger le calendrier');
+    expect(notifications.error).toHaveBeenCalledOnce();
+    el.querySelector<HTMLButtonElement>('.planning__retry')!.click();
+    flush(planning(AUJOURDHUI));
+    expect(el.querySelector('[data-testid="planning-grid"]')).not.toBeNull();
+  });
+
+  it('erreur 400 : message du serveur sur la date', () => {
+    click('vue-calendrier');
+    requete().flush(
+      { status: 400, message: 'Des champs sont invalides', fieldErrors: [{ field: 'date', message: 'La date ne peut pas être dans le passé' }] },
       { status: 400, statusText: 'Bad Request' },
     );
     fixture.detectChanges();
 
-    expect(text('date-error')).toBe("Cette date n'existe pas");
-    expect(text('error-message')).toBe('Des champs sont invalides');
-    expect(el.querySelector('app-salle-card')).toBeNull();
+    expect(text('planning-error')).toBe('La date ne peut pas être dans le passé');
+    expect(notifications.error).not.toHaveBeenCalled();
   });
 
-  it('erreur serveur : alerte, puis nouvelle recherche réussie', () => {
-    fill(DANS_UNE_SEMAINE, '09:00', '11:00', '4');
-    submit();
-    expectRequest().flush(null, { status: 500, statusText: 'Server Error' });
+  it('choix d’un créneau : récapitulatif, fin ajustable, « Réserver » désactivé (Bientôt disponible)', () => {
+    click('vue-calendrier');
+    flush(planning(DEMAIN));
+
+    el.querySelector<HTMLButtonElement>('[data-testid="slot-libre-14:15"]')!.click();
     fixture.detectChanges();
 
-    expect(text('error-message')).toContain('La recherche a échoué');
-    expect(el.querySelector('app-alert [role="alert"]')).not.toBeNull();
+    expect(text('recap-salle')).toContain('Salle Atlas');
+    expect(text('recap-resume')).toContain('14:15 – 15:15');
+    expect(text('recap-resume')).toContain('1 h');
+    const reserver = el.querySelector<HTMLButtonElement>('[data-testid="recap-reserver"]')!;
+    expect(reserver.disabled).toBe(true);
+    expect(el.textContent).toContain('Bientôt disponible');
 
-    submit();
-    expectRequest().flush(SALLES);
+    const fin = el.querySelector<HTMLSelectElement>('#recap-fin')!;
+    // Durée maximale 4 h : dernière fin proposée 18:15
+    expect(Array.from(fin.options).at(-1)!.value).toBe('18:15');
+    fin.value = '16:15';
+    fin.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(el.querySelector('app-alert')).toBeNull();
-    expect(el.querySelectorAll('app-salle-card')).toHaveLength(2);
+    expect(text('recap-resume')).toContain('14:15 – 16:15');
+    expect(text('recap-resume')).toContain('2 h');
+
+    el.querySelector<HTMLButtonElement>('[aria-label="Fermer le récapitulatif"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="slot-summary"]')).toBeNull();
+  });
+
+  it('retour à la Liste : le formulaire US08 est intact', () => {
+    click('vue-calendrier');
+    flush(planning(AUJOURDHUI));
+    click('vue-liste');
+
+    expect(el.querySelector('#heureDebut')).not.toBeNull();
+    expect(el.querySelector('[data-testid="vue-planning"]')).toBeNull();
   });
 });

@@ -1,9 +1,8 @@
 <section class="panel" aria-labelledby="recap-titre" data-testid="slot-summary">
   <header class="panel__header">
-    <h2 class="panel__title" id="recap-titre" tabindex="-1" #titre>
-      <mat-icon aria-hidden="true">event_available</mat-icon> Créneau choisi
-    </h2>
-    <button mat-icon-button type="button" aria-label="Fermer le récapitulatif" (click)="fermer.emit()">
+    <span class="panel__tile" aria-hidden="true"><mat-icon>event_available</mat-icon></span>
+    <h2 class="panel__title" id="recap-titre" tabindex="-1" #titre>Créneau choisi</h2>
+    <button type="button" class="cw-icon-btn" aria-label="Fermer le récapitulatif" (click)="fermer.emit()">
       <mat-icon aria-hidden="true">close</mat-icon>
     </button>
   </header>
@@ -27,31 +26,32 @@
   </dl>
 
   <div class="panel__times">
-    <mat-form-field>
-      <mat-label>Début</mat-label>
-      <select matNativeControl id="recap-debut" [value]="selection().debut" (change)="onDebut($event)">
+    <div class="field">
+      <label class="field__label" for="recap-debut">Début</label>
+      <select id="recap-debut" class="cw-field" [value]="selection().debut" (change)="onDebut($event)">
         @for (d of debuts(); track d) {
           <option [value]="d">{{ d }}</option>
         }
       </select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Fin</mat-label>
-      <select matNativeControl id="recap-fin" [value]="selection().fin" (change)="onFin($event)">
+    </div>
+    <div class="field">
+      <label class="field__label" for="recap-fin">Fin</label>
+      <select id="recap-fin" class="cw-field" [value]="selection().fin" (change)="onFin($event)" aria-describedby="recap-max">
         @for (f of fins(); track f) {
           <option [value]="f">{{ f }}</option>
         }
       </select>
-      <mat-hint>Durée maximale : {{ dureeMax() }}</mat-hint>
-    </mat-form-field>
+    </div>
+    <p class="panel__hint" id="recap-max">Durée maximale : {{ dureeMax() }}</p>
   </div>
 
   <p class="panel__summary" role="status" data-testid="recap-resume">
+    <mat-icon aria-hidden="true">schedule</mat-icon>
     {{ selection().debut }} – {{ selection().fin }} · <strong>{{ duree() }}</strong>
   </p>
 
   <!-- Réservation : US ultérieure. Le bouton est présent mais désactivé (aucune réservation n'est créée). -->
-  <button mat-flat-button type="button" class="panel__cta" disabled data-testid="recap-reserver"
+  <button type="button" class="cw-btn cw-btn--cta panel__cta" disabled data-testid="recap-reserver"
           aria-describedby="recap-bientot">
     <mat-icon aria-hidden="true">lock_clock</mat-icon> Réserver
   </button>

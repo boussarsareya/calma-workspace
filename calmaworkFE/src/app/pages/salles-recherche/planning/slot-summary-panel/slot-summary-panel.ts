@@ -1,8 +1,5 @@
 import { Component, ElementRef, computed, effect, input, output, viewChild } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 
 import { formatDuree } from '../../../../models/regle-reservation.models';
@@ -15,7 +12,7 @@ import { dateLongue, debutsPossibles, finsPossibles, minutesDe } from '../planni
  */
 @Component({
   selector: 'app-slot-summary-panel',
-  imports: [MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, RouterLink],
+  imports: [MatIconModule, RouterLink],
   templateUrl: './slot-summary-panel.html',
   styleUrl: './slot-summary-panel.scss',
 })

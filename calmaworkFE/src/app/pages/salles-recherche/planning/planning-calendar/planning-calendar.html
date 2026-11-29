@@ -3,7 +3,7 @@
   <div class="cal" role="region" tabindex="0" aria-label="Calendrier des disponibilités, une colonne par salle"
        data-testid="planning-grid">
     <div class="cal__grid" [style.grid-template-columns]="colonnesCss()">
-      <div class="cal__corner" aria-hidden="true"><mat-icon>schedule</mat-icon></div>
+      <div class="cal__corner" aria-hidden="true">Heures</div>
       @for (col of colonnes(); track col.salle.id) {
         <app-planning-column-header class="cal__head" [salle]="col.salle" />
       }
@@ -11,7 +11,7 @@
       <div class="cal__axis" [style.height.px]="hauteur()" aria-hidden="true">
         @for (g of graduations(); track g.minutes) {
           <span class="cal__tick" [class.cal__tick--hour]="g.heurePleine" [style.top.px]="g.top">
-            @if (g.heurePleine) { {{ g.libelle }} }
+            {{ g.libelle }}
           </span>
         }
         @if (ligneMaintenant(); as now) {

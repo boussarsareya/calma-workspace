@@ -1,10 +1,8 @@
 <ul class="legend" aria-label="Légende du calendrier" data-testid="planning-legend">
   @for (etat of etats; track etat.cle) {
-    <li class="legend__item" [title]="etat.aide">
-      <span class="legend__swatch" [class]="'legend__swatch legend__swatch--' + etat.cle" aria-hidden="true">
-        <mat-icon>{{ etat.icone }}</mat-icon>
-      </span>
-      {{ etat.libelle }}
+    <li class="legend__item" [class]="'legend__item legend__item--' + etat.cle" [title]="etat.aide">
+      <mat-icon aria-hidden="true">{{ etat.icone }}</mat-icon>
+      {{ etat.legende }}
     </li>
   }
 </ul>

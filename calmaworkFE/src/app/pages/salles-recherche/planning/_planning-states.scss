@@ -1,26 +1,33 @@
-// États du calendrier des disponibilités, partagés par la légende et les blocs : uniquement des tokens sémantiques
-// (contrastes AA vérifiés dans _tokens.scss, clair et sombre). L'état n'est jamais porté par la couleur seule :
-// chaque bloc a aussi une icône et un libellé, et le battement un motif hachuré.
+// États du calendrier des disponibilités, partagés par la légende et les blocs. Uniquement des tokens, avec la
+// palette de l'espace gérant (bleu pastel / marine, orange Calma). L'état n'est jamais porté par la couleur seule :
+// chaque bloc a aussi une icône et un libellé, et la pause (battement) un motif hachuré.
 
 @mixin libre {
-  border: 1px solid color-mix(in srgb, var(--c-success) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c-success) 35%, transparent);
   background: var(--c-success-bg);
   color: var(--c-success);
 }
 
 @mixin occupe {
-  border: 1px solid color-mix(in srgb, var(--c-info) 25%, transparent);
-  border-left: var(--space-0-5) solid var(--c-info);
-  background: var(--c-info-bg);
-  color: var(--c-info);
+  border: 1px solid color-mix(in srgb, var(--c-primary) 20%, transparent);
+  border-left: var(--space-0-5) solid var(--c-primary);
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
+}
+
+@mixin attente {
+  border: 1px solid color-mix(in srgb, var(--c-cta) 35%, transparent);
+  border-left: var(--space-0-5) solid var(--c-cta);
+  background: var(--c-accent-container);
+  color: var(--c-on-accent-container);
 }
 
 @mixin battement {
-  border: 1px dashed color-mix(in srgb, var(--c-neutral) 45%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--c-neutral) 40%, transparent);
   background: repeating-linear-gradient(
     135deg,
     var(--c-neutral-bg) 0 var(--space-1),
-    color-mix(in srgb, var(--c-neutral) 16%, var(--c-neutral-bg)) var(--space-1) var(--space-2)
+    color-mix(in srgb, var(--c-neutral) 12%, var(--c-neutral-bg)) var(--space-1) var(--space-2)
   );
   color: var(--c-neutral);
 }

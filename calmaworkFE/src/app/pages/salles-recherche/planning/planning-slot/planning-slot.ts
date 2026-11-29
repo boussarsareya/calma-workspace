@@ -32,7 +32,7 @@ export class PlanningSlot {
 
   protected readonly info = computed(() => ETATS[this.etat()]);
   /** Libellé et heures seulement si le bloc est assez haut pour les afficher lisiblement. */
-  protected readonly compact = computed(() => this.position().height < 40);
+  protected readonly compact = computed(() => this.position().height < 44);
   protected readonly ariaLabel = computed(
     () =>
       `${this.salleNom()}, libre de ${this.plage().debut} à ${this.plage().fin}` +

@@ -6,31 +6,26 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  height: 100%;
   padding: var(--space-2);
 }
 
 .head__top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-1);
 }
 
-// Pas de photo enregistrée pour les salles : visuel par type, comme les cartes de l'espace gérant
-.head__visual {
+// Tuile d'icône du type de salle : même rendu que les icônes de l'espace gérant (bleu pastel, icône marine)
+.head__tile {
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: calc(var(--space-5) + var(--space-0-5));
+  height: calc(var(--space-5) + var(--space-0-5));
   border-radius: var(--radius-md);
-  background: var(--c-primary-container);
-  color: var(--c-on-primary-container);
-
-  &--SALLE_FORMATION_GROUPE,
-  &--SALLE_REVISION {
-    background: var(--c-accent-container);
-    color: var(--c-on-accent-container);
-  }
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
 }
 
 .head__id {
@@ -41,8 +36,7 @@
 .head__name {
   margin: 0;
   overflow: hidden;
-  color: var(--c-text);
-  font-family: var(--font-heading);
+  color: var(--c-brand-navy);
   font-size: var(--fs-lg);
   line-height: var(--lh-tight);
   text-overflow: ellipsis;
@@ -51,30 +45,13 @@
 
 .head__type {
   margin: 0;
-  color: var(--c-accent);
+  color: var(--c-text-muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
 }
 
-.head__link {
-  display: grid;
+.head__info {
   flex: none;
-  place-items: center;
-  width: var(--space-4);
-  height: var(--space-4);
-  border-radius: var(--radius-pill);
-  color: var(--c-text-muted);
-  transition: background-color var(--transition), color var(--transition);
-
-  &:hover {
-    background: var(--c-surface-2);
-    color: var(--c-primary);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--c-focus);
-    outline-offset: 2px;
-  }
 }
 
 .head__cap {
@@ -84,16 +61,17 @@
   margin: 0;
   color: var(--c-text);
   font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-semibold);
 
   mat-icon {
     width: var(--space-3);
     height: var(--space-3);
     font-size: var(--space-3);
-    color: var(--c-text-muted);
+    color: var(--c-chart-line);
   }
 }
 
+// Badges discrets, comme les équipements des cartes de salles du gérant
 .head__equip {
   display: flex;
   flex-wrap: wrap;
@@ -108,7 +86,8 @@
     gap: calc(var(--space-0-5) / 2);
     padding: calc(var(--space-0-5) / 2) var(--space-1);
     border-radius: var(--radius-pill);
-    background: var(--c-surface-2);
+    background: var(--c-admin-bg);
+    border: 1px solid var(--c-border);
     color: var(--c-text);
     font-size: var(--fs-xs);
   }
@@ -117,7 +96,7 @@
     width: var(--fs-sm);
     height: var(--fs-sm);
     font-size: var(--fs-sm);
-    color: var(--c-text-muted);
+    color: var(--c-brand-navy);
   }
 }
 
@@ -125,8 +104,8 @@
   font-weight: var(--fw-semibold);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .head__link {
-    transition: none;
-  }
+.head__none {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
 }

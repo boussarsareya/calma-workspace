@@ -7,27 +7,21 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--c-text);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
 }
 
+// Badges en pilule, comme les étiquettes de l'espace gérant
 .legend__item {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-}
-
-.legend__swatch {
-  display: inline-grid;
-  place-items: center;
-  width: var(--space-4);
-  height: var(--space-3);
-  border-radius: var(--radius-sm);
+  gap: var(--space-0-5);
+  padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-1);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
 
   mat-icon {
     width: var(--space-2);
@@ -43,11 +37,16 @@
     @include states.occupe;
   }
 
-  &--battement {
-    @include states.battement;
+  &--attente {
+    @include states.attente;
   }
 
   &--ferme {
     @include states.ferme;
+    border: 1px solid var(--c-border);
+  }
+
+  &--battement {
+    @include states.battement;
   }
 }

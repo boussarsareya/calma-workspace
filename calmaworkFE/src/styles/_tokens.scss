@@ -184,3 +184,8 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
 :root[data-theme='dark'] {
   @include dark-colors;
 }
+
+// Pages au design de l'espace gérant (toujours clair) : palette claire appliquée localement, quel que soit le thème
+.theme-light {
+  @include light-colors;
+}

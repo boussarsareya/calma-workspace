@@ -1,14 +1,13 @@
 @use '../planning-states' as states;
 
+// --pas (hauteur d'une demi-heure) est fixé par le composant depuis HAUTEUR_PAS_PX : grille et blocs restent alignés
 :host {
   display: block;
-  // Dimensions de la grille, dérivées des tokens d'espacement
   --axe-largeur: calc(var(--space-8) + var(--space-1));
-  --colonne-min: calc(var(--space-8) * 3.5);
-  // --pas (hauteur d'une demi-heure) est fixé par le composant depuis HAUTEUR_PAS_PX : grille et blocs restent alignés
+  --colonne-min: calc(var(--space-8) * 3.75);
 }
 
-// --- Grille (bureau) -----------------------------------------------------------
+// --- Grille (bureau) : carte blanche, comme les panneaux de l'espace gérant ---------
 .cal {
   max-height: 72vh;
   overflow: auto;
@@ -28,23 +27,31 @@
   min-width: min-content;
 }
 
+// En-têtes collants, séparés du planning par une ligne et une ombre douce
 .cal__corner,
 .cal__head {
   position: sticky;
   top: 0;
   z-index: 3;
   border-bottom: 1px solid var(--c-border);
-  border-left: 1px solid var(--c-surface-3);
+  border-left: 1px solid var(--c-border);
   background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .cal__corner {
   left: 0;
   z-index: 4;
   display: grid;
-  place-items: center;
-  border-right: 1px solid var(--c-border);
+  place-items: end center;
+  padding-bottom: var(--space-1);
+  border-left: 0;
+  background: var(--c-admin-bg);
   color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .cal__axis {
@@ -52,7 +59,7 @@
   left: 0;
   z-index: 2;
   border-right: 1px solid var(--c-border);
-  background: var(--c-surface);
+  background: var(--c-admin-bg);
 }
 
 .cal__tick {
@@ -62,13 +69,19 @@
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   transform: translateY(-50%);
+
+  &--hour {
+    color: var(--c-brand-navy);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+  }
 }
 
 .cal__now-label {
   position: absolute;
   right: var(--space-0-5);
   z-index: 1;
-  padding: 0 var(--space-0-5);
+  padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--c-cta);
   color: var(--c-on-cta);
@@ -77,10 +90,10 @@
   transform: translateY(-50%);
 }
 
-// Colonne : lignes toutes les 30 min, repère plus marqué à l'heure pleine
+// Colonne : trait fin à l'heure, plus léger à la demi-heure
 .cal__col {
   position: relative;
-  border-left: 1px solid var(--c-surface-3);
+  border-left: 1px solid var(--c-border);
   background-image:
     repeating-linear-gradient(to bottom, var(--c-border) 0 1px, transparent 1px calc(var(--pas) * 2)),
     repeating-linear-gradient(to bottom, var(--c-surface-2) 0 1px, transparent 1px var(--pas));
@@ -88,10 +101,9 @@
 
 .cal__selection {
   position: absolute;
-  right: calc(var(--space-0-5) / 2);
-  left: calc(var(--space-0-5) / 2);
-  z-index: 0;
-  border: 2px solid var(--c-primary);
+  right: var(--space-0-5);
+  left: var(--space-0-5);
+  border: 2px solid var(--c-brand-navy);
   border-radius: var(--radius-sm);
   pointer-events: none;
 }
@@ -118,7 +130,7 @@
   }
 }
 
-// --- Accordéon (mobile / tablette) ---------------------------------------------
+// --- Accordéon (mobile / tablette) -------------------------------------------------
 .acc {
   display: flex;
   flex-direction: column;
@@ -128,7 +140,7 @@
 .acc__item {
   overflow: hidden;
   border: 1px solid var(--c-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--c-surface);
   box-shadow: var(--shadow-sm);
 }
@@ -136,7 +148,6 @@
 .acc__summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-1);
   min-height: 48px;
   padding: var(--space-1) var(--space-2);
@@ -163,7 +174,7 @@
 }
 
 .acc__name {
-  font-family: var(--font-heading);
+  color: var(--c-brand-navy);
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
 }
@@ -176,12 +187,6 @@
   gap: var(--space-0-5);
   color: var(--c-text-muted);
   font-size: var(--fs-sm);
-
-  mat-icon {
-    width: var(--space-2);
-    height: var(--space-2);
-    font-size: var(--space-2);
-  }
 }
 
 .acc__chips {
@@ -209,18 +214,12 @@
   transition: background-color var(--transition);
 
   &:hover {
-    background: color-mix(in srgb, var(--c-success) 16%, var(--c-success-bg));
+    background: color-mix(in srgb, var(--c-success) 14%, var(--c-success-bg));
   }
 
   &:focus-visible {
     outline: 2px solid var(--c-focus);
     outline-offset: 2px;
-  }
-
-  mat-icon {
-    width: var(--space-2);
-    height: var(--space-2);
-    font-size: var(--space-2);
   }
 }
 
