@@ -1,6 +1,6 @@
 <div class="head" [attr.data-testid]="'col-head-' + salle().id">
   <div class="head__top">
-    <span class="head__tile" aria-hidden="true">
+    <span class="cw-tile" aria-hidden="true">
       <mat-icon>{{ typeIcons[salle().type] }}</mat-icon>
     </span>
     <div class="head__id">
@@ -18,12 +18,12 @@
   </p>
 
   @if (salle().equipements.length > 0) {
-    <ul class="head__equip" [attr.aria-label]="'Équipements de ' + salle().nom">
+    <ul class="cw-badges" [attr.aria-label]="'Équipements de ' + salle().nom">
       @for (e of visibles(); track e.id) {
-        <li><mat-icon aria-hidden="true">{{ icon(e.nom) }}</mat-icon>{{ e.nom }}</li>
+        <li class="cw-badge"><mat-icon aria-hidden="true">{{ icon(e.nom) }}</mat-icon>{{ e.nom }}</li>
       }
       @if (autres().length > 0) {
-        <li class="head__more" [title]="autresLibelle()">
+        <li class="cw-badge head__more" [title]="autresLibelle()">
           +{{ autres().length }}<span class="visually-hidden"> : {{ autresLibelle() }}</span>
         </li>
       }

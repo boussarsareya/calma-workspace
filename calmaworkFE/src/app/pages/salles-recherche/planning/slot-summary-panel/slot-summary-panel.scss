@@ -113,14 +113,6 @@
   }
 }
 
-.field__label {
-  color: var(--c-text-muted);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .panel__hint {
   grid-column: 1 / -1;
   margin: 0;

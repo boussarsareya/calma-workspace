@@ -16,18 +16,7 @@
   gap: var(--space-1);
 }
 
-// Tuile d'icône du type de salle : même rendu que les icônes de l'espace gérant (bleu pastel, icône marine)
-.head__tile {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: calc(var(--space-5) + var(--space-0-5));
-  height: calc(var(--space-5) + var(--space-0-5));
-  border-radius: var(--radius-md);
-  background: var(--c-pastel);
-  color: var(--c-brand-navy);
-}
-
+// Tuile d'icône (cw-tile) et badges d'équipements (cw-badge) : styles/_espace-utilisateur.scss
 .head__id {
   flex: 1;
   min-width: 0;
@@ -68,35 +57,6 @@
     height: var(--space-3);
     font-size: var(--space-3);
     color: var(--c-chart-line);
-  }
-}
-
-// Badges discrets, comme les équipements des cartes de salles du gérant
-.head__equip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-0-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: calc(var(--space-0-5) / 2);
-    padding: calc(var(--space-0-5) / 2) var(--space-1);
-    border-radius: var(--radius-pill);
-    background: var(--c-admin-bg);
-    border: 1px solid var(--c-border);
-    color: var(--c-text);
-    font-size: var(--fs-xs);
-  }
-
-  mat-icon {
-    width: var(--fs-sm);
-    height: var(--fs-sm);
-    font-size: var(--fs-sm);
-    color: var(--c-brand-navy);
   }
 }
 

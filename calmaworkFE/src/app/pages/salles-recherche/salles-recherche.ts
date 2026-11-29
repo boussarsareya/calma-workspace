@@ -55,7 +55,7 @@ const pasDansLePasse: ValidatorFn = (control: AbstractControl): ValidationErrors
   templateUrl: './salles-recherche.html',
   styleUrl: './salles-recherche.scss',
   // Même rendu que l'espace gérant, toujours en palette claire
-  host: { class: 'theme-light' },
+  host: { class: 'theme-light cw-page' },
 })
 export class SallesRecherche {
   private readonly fb = inject(FormBuilder).nonNullable;

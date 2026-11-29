@@ -27,7 +27,7 @@
 
   <div class="panel__times">
     <div class="field">
-      <label class="field__label" for="recap-debut">Début</label>
+      <label class="cw-label" for="recap-debut">Début</label>
       <select id="recap-debut" class="cw-field" [value]="selection().debut" (change)="onDebut($event)">
         @for (d of debuts(); track d) {
           <option [value]="d">{{ d }}</option>
@@ -35,7 +35,7 @@
       </select>
     </div>
     <div class="field">
-      <label class="field__label" for="recap-fin">Fin</label>
+      <label class="cw-label" for="recap-fin">Fin</label>
       <select id="recap-fin" class="cw-field" [value]="selection().fin" (change)="onFin($event)" aria-describedby="recap-max">
         @for (f of fins(); track f) {
           <option [value]="f">{{ f }}</option>

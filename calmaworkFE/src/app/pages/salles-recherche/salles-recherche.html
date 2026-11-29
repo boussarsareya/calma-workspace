@@ -1,8 +1,8 @@
-<div class="page-wrap">
+<div class="cw-page__wrap">
   <app-page-hero eyebrow="Réservation" eyebrowIcon="event_available" title="Rechercher une salle" image="images/IMG_2316.JPG"
                  description="Consultez les disponibilités salle par salle et choisissez le créneau qui vous convient." />
 
-  <section class="stats" aria-label="Chiffres du jour affiché">
+  <section class="cw-stats" aria-label="Chiffres du jour affiché">
     <app-stat-card icon="meeting_room" label="Salles proposées" [value]="stats()?.salles ?? null"
                    detail="Actives et assez grandes" tone="navy" />
     <app-stat-card icon="event_available" label="Plages libres" [value]="stats()?.libres ?? null"
@@ -14,7 +14,7 @@
   </section>
 
   <!-- Barre du calendrier : navigation par jour et filtres -->
-  <section class="bar" aria-labelledby="planning-titre">
+  <section class="bar cw-panel" aria-labelledby="planning-titre">
     <div class="bar__nav">
       <button type="button" class="cw-icon-btn" aria-label="Jour précédent" data-testid="jour-precedent"
               [disabled]="estAujourdhui() || loading()" (click)="decalerJour(-1)">
@@ -29,31 +29,31 @@
         <mat-icon aria-hidden="true">chevron_right</mat-icon>
       </button>
       <div class="bar__date">
-        <span class="bar__eyebrow">Disponibilités du</span>
+        <span class="cw-label">Disponibilités du</span>
         <h2 class="bar__title" id="planning-titre" data-testid="planning-titre">{{ dateLongue() }}</h2>
       </div>
     </div>
 
     <div class="bar__fields">
       <div class="field">
-        <label class="field__label" for="planning-date">Date</label>
+        <label class="cw-label" for="planning-date">Date</label>
         <input id="planning-date" class="cw-field" type="date" [min]="minDate" [formControl]="form.controls.date"
                [attr.aria-invalid]="!!fieldError('date')" aria-describedby="planning-date-error" (change)="charger()" />
         @if (fieldError('date'); as msg) {
-          <span class="field__error" id="planning-date-error" data-testid="planning-date-error">{{ msg }}</span>
+          <span class="cw-field-error" id="planning-date-error" data-testid="planning-date-error">{{ msg }}</span>
         }
       </div>
       <div class="field">
-        <label class="field__label" for="planning-personnes">Personnes</label>
+        <label class="cw-label" for="planning-personnes">Personnes</label>
         <input id="planning-personnes" class="cw-field" type="number" min="1" max="9999" step="1" inputmode="numeric"
                [formControl]="form.controls.nombrePersonnes" [attr.aria-invalid]="!!fieldError('nombrePersonnes')"
                aria-describedby="planning-personnes-error" (change)="charger()" />
         @if (fieldError('nombrePersonnes'); as msg) {
-          <span class="field__error" id="planning-personnes-error" data-testid="planning-personnes-error">{{ msg }}</span>
+          <span class="cw-field-error" id="planning-personnes-error" data-testid="planning-personnes-error">{{ msg }}</span>
         }
       </div>
       <div class="field">
-        <label class="field__label" for="planning-type">Type de salle</label>
+        <label class="cw-label" for="planning-type">Type de salle</label>
         <select id="planning-type" class="cw-field" [value]="typeFiltre()" (change)="onTypeFiltre($event)">
           <option value="">Tous les types</option>
           @for (t of types; track t.value) {
