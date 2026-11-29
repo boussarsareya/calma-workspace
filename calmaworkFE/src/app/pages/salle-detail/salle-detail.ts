@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { TYPE_SALLE_ICONS, equipementIcon } from '../../models/equipement-icons';
 import { formatDuree } from '../../models/regle-reservation.models';
 import { SalleDetail as SalleDetailModel } from '../../models/salle-consultation.models';
 import { SalleConsultationService } from '../../services/salle-consultation.service';
@@ -24,6 +25,9 @@ export class SalleDetail {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly formatDuree = formatDuree;
+  // Icônes partagées avec l'espace gérant (gerant-salles)
+  protected readonly typeIcons = TYPE_SALLE_ICONS;
+  protected readonly icon = equipementIcon;
 
   /** null = chargement en cours. */
   protected readonly salle = signal<SalleDetailModel | null>(null);

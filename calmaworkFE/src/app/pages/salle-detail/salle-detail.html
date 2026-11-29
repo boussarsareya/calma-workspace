@@ -26,7 +26,7 @@
             <dd data-testid="detail-capacite">{{ s.capacite }} {{ s.capacite > 1 ? 'personnes' : 'personne' }}</dd>
           </div>
           <div class="facts__row">
-            <dt><mat-icon aria-hidden="true">category</mat-icon> Type</dt>
+            <dt><mat-icon aria-hidden="true">{{ typeIcons[s.type] }}</mat-icon> Type</dt>
             <dd data-testid="detail-type">{{ s.typeLibelle }}</dd>
           </div>
         </dl>
@@ -35,7 +35,7 @@
         @if (s.equipements.length > 0) {
           <ul class="chip-list" aria-label="Équipements" data-testid="detail-equipements">
             @for (equipement of s.equipements; track equipement.id) {
-              <li class="chip">{{ equipement.nom }}</li>
+              <li class="chip"><mat-icon class="chip__icon" aria-hidden="true">{{ icon(equipement.nom) }}</mat-icon> {{ equipement.nom }}</li>
             }
           </ul>
         } @else {

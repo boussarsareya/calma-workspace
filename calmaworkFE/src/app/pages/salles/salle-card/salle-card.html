@@ -6,7 +6,7 @@
     }
   </header>
 
-  <p class="card__type">{{ salle().typeLibelle }}</p>
+  <p class="card__type"><mat-icon aria-hidden="true">{{ typeIcons[salle().type] }}</mat-icon> {{ salle().typeLibelle }}</p>
 
   <p class="card__capacity">
     <mat-icon aria-hidden="true">groups</mat-icon>
@@ -16,7 +16,7 @@
   @if (salle().equipements.length > 0) {
     <ul class="chip-list card__features" aria-label="Équipements">
       @for (equipement of salle().equipements; track equipement.id) {
-        <li class="chip">{{ equipement.nom }}</li>
+        <li class="chip"><mat-icon class="chip__icon" aria-hidden="true">{{ icon(equipement.nom) }}</mat-icon> {{ equipement.nom }}</li>
       }
     </ul>
   } @else {
