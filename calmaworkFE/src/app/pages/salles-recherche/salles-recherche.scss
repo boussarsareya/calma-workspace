@@ -42,3 +42,89 @@
   margin: 0 0 var(--space-2);
   font-weight: var(--fw-semibold);
 }
+
+// --- Commutateur Liste / Calendrier ----------------------------------------------
+.vue-toggle {
+  margin-bottom: var(--space-3);
+  border-color: var(--c-border);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+
+  mat-icon {
+    margin-right: var(--space-0-5);
+    vertical-align: middle;
+  }
+}
+
+// --- Calendrier --------------------------------------------------------------------
+.planning {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.planning__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.planning__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.planning__title {
+  margin: 0 0 0 var(--space-1);
+  font-size: var(--fs-xl);
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+// Champs : empilés sur mobile, en ligne dès 600 px
+.planning__fields {
+  display: grid;
+  flex: 1 1 28rem;
+  gap: 0 var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.4fr);
+  }
+}
+
+.planning__retry {
+  align-self: flex-start;
+}
+
+// Le récapitulatif s'affiche à droite du calendrier sur grand écran, en dessous sinon
+.planning__layout {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+
+  &.has-panel {
+    @include bp.up(bp.$lg) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+      align-items: start;
+    }
+  }
+}
+
+.planning__panel {
+  @include bp.up(bp.$lg) {
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-2));
+  }
+}

@@ -4,6 +4,94 @@
     <p>Indiquez le jour, le créneau et le nombre de personnes : seules les salles libres et adaptées sont proposées.</p>
   </header>
 
+  <mat-button-toggle-group class="vue-toggle" [value]="vue()" (change)="setVue($event.value)"
+                           aria-label="Affichage des disponibilités" hideSingleSelectionIndicator>
+    <mat-button-toggle value="liste" data-testid="vue-liste">
+      <mat-icon aria-hidden="true">view_list</mat-icon> Liste
+    </mat-button-toggle>
+    <mat-button-toggle value="calendrier" data-testid="vue-calendrier">
+      <mat-icon aria-hidden="true">calendar_view_day</mat-icon> Calendrier
+    </mat-button-toggle>
+  </mat-button-toggle-group>
+
+  @if (vue() === 'calendrier') {
+    <section class="planning" aria-labelledby="planning-titre" data-testid="vue-planning">
+      <div class="planning__toolbar">
+        <div class="planning__nav">
+          <button mat-icon-button type="button" aria-label="Jour précédent" data-testid="jour-precedent"
+                  [disabled]="estAujourdhui() || planningLoading()" (click)="decalerJour(-1)">
+            <mat-icon aria-hidden="true">chevron_left</mat-icon>
+          </button>
+          <button mat-stroked-button type="button" data-testid="aujourdhui" [disabled]="planningLoading()"
+                  (click)="allerAujourdhui()">Aujourd'hui</button>
+          <button mat-icon-button type="button" aria-label="Jour suivant" data-testid="jour-suivant"
+                  [disabled]="planningLoading()" (click)="decalerJour(1)">
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </button>
+          <h2 class="planning__title" id="planning-titre" data-testid="planning-titre">{{ dateLongue() }}</h2>
+        </div>
+
+        <div class="planning__fields">
+          <mat-form-field>
+            <mat-label>Date</mat-label>
+            <input matInput id="planning-date" type="date" [min]="minDate" [formControl]="form.controls.date"
+                   (change)="chargerPlanning()" />
+            <mat-error data-testid="planning-date-error">
+              @if (serverError('date'); as msg) { {{ msg }} }
+              @else if (hasError('date', 'required')) { La date est obligatoire. }
+              @else { La date ne peut pas être dans le passé. }
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Personnes</mat-label>
+            <input matInput id="planning-personnes" type="number" min="1" max="9999" step="1" inputmode="numeric"
+                   [formControl]="form.controls.nombrePersonnes" (change)="chargerPlanning()" />
+            <mat-error data-testid="planning-personnes-error">
+              @if (serverError('nombrePersonnes'); as msg) { {{ msg }} }
+              @else { Indiquez un nombre entier entre 1 et 9999. }
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Type de salle</mat-label>
+            <select matNativeControl id="planning-type" [value]="typeFiltre()" (change)="onTypeFiltre($event)">
+              <option value="">Tous les types</option>
+              @for (t of types; track t.value) {
+                <option [value]="t.value">{{ t.label }}</option>
+              }
+            </select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <app-planning-legend class="planning__legend" />
+
+      @if (planningLoading()) {
+        <app-loading-state label="Chargement du calendrier…" />
+      } @else if (planningError(); as message) {
+        <app-alert type="error" testId="planning-error">{{ message }}</app-alert>
+        <button mat-stroked-button type="button" class="planning__retry" (click)="chargerPlanning()">Réessayer</button>
+      } @else if (planning(); as p) {
+        @if (p.salles.length === 0) {
+          <app-empty-state icon="event_busy" title="Aucune salle disponible sur cette date"
+                           message="Aucune salle active ne peut accueillir ce nombre de personnes. Réduisez le nombre de personnes, changez de type de salle ou choisissez un autre jour." />
+        } @else {
+          @if (aucunLibre()) {
+            <app-alert type="info" testId="planning-complet">
+              Toutes les salles sont complètes ce jour-là. Essayez le jour suivant.
+            </app-alert>
+          }
+          <div class="planning__layout" [class.has-panel]="selection() !== null">
+            <app-planning-calendar [planning]="p" [maintenant]="maintenant()" [selection]="selection()"
+                                   (choisir)="selection.set($event)" />
+            @if (selection(); as s) {
+              <app-slot-summary-panel class="planning__panel" [selection]="s" [pasAvant]="pasAvant()"
+                                      (changer)="selection.set($event)" (fermer)="selection.set(null)" />
+            }
+          </div>
+        }
+      }
+    </section>
+  } @else {
   <section class="recherche" aria-labelledby="criteres-title">
     <h2 id="criteres-title" class="visually-hidden">Critères de recherche</h2>
 
@@ -91,4 +179,5 @@
       }
     }
   </section>
+  }
 </div>

@@ -1,23 +1,34 @@
+import { isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { Subject, catchError, map, of, switchMap } from 'rxjs';
 
 import { ApiError } from '../../models/auth.models';
+import { Planning, PlanningCriteres, SelectionCreneau } from '../../models/planning.models';
 import { toMinutes } from '../../models/regle-reservation.models';
 import { RechercheDisponibilite } from '../../models/salle-consultation.models';
-import { Salle } from '../../models/salle.models';
+import { Salle, TYPE_SALLE_OPTIONS, TypeSalle } from '../../models/salle.models';
+import { NotificationService } from '../../services/notification.service';
+import { PlanningService } from '../../services/planning.service';
 import { SalleConsultationService } from '../../services/salle-consultation.service';
 import { Alert } from '../../shared/alert/alert';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
 import { SalleCard } from '../salles/salle-card/salle-card';
+import { PlanningCalendar } from './planning/planning-calendar/planning-calendar';
+import { dateLongue, decalerDate, minutesPasseesSiAujourdhui } from './planning/planning-geometry';
+import { PlanningLegend } from './planning/planning-legend/planning-legend';
+import { SlotSummaryPanel } from './planning/slot-summary-panel/slot-summary-panel';
 
 type FieldName = 'date' | 'heureDebut' | 'heureFin' | 'nombrePersonnes';
+type VueRecherche = 'liste' | 'calendrier';
 
 const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -53,12 +64,14 @@ const finApresDebut: ValidatorFn = (control: AbstractControl): ValidationErrors 
  * Recherche des salles disponibles (US08) selon la date, le créneau et le nombre de personnes.
  * Validations alignées sur le serveur ; les règles des salles (horaires, durée max, battement, réservations
  * existantes) sont appliquées par le serveur, qui exclut simplement les salles qui ne conviennent pas.
+ * Deux vues partagent la date et le nombre de personnes : la liste (créneau précis) et le calendrier du jour.
  */
 @Component({
   selector: 'app-salles-recherche',
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
+    MatButtonToggleModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -66,6 +79,9 @@ const finApresDebut: ValidatorFn = (control: AbstractControl): ValidationErrors 
     EmptyState,
     LoadingState,
     SalleCard,
+    PlanningCalendar,
+    PlanningLegend,
+    SlotSummaryPanel,
   ],
   templateUrl: './salles-recherche.html',
   styleUrl: './salles-recherche.scss',
@@ -119,12 +135,116 @@ export class SallesRecherche {
     return `${salles.length} ${salles.length > 1 ? 'salles disponibles' : 'salle disponible'} ${this.resume()}.`;
   });
 
+  // --- Vue Calendrier (même date et même nombre de personnes que la liste) ---
+  protected readonly types = TYPE_SALLE_OPTIONS;
+  protected readonly vue = signal<VueRecherche>('liste');
+  protected readonly typeFiltre = signal<TypeSalle | ''>('');
+  /** null = pas encore chargé. */
+  protected readonly planning = signal<Planning | null>(null);
+  protected readonly planningLoading = signal(false);
+  protected readonly planningError = signal<string | null>(null);
+  protected readonly selection = signal<SelectionCreneau | null>(null);
+  /** Heure courante, rafraîchie chaque minute : ligne « maintenant » et créneaux passés. */
+  protected readonly maintenant = signal(new Date());
+  protected readonly dateAffichee = signal(aujourdhui());
+
+  protected readonly dateLongue = computed(() => dateLongue(this.dateAffichee()));
+  protected readonly estAujourdhui = computed(() => this.dateAffichee() <= aujourdhui(this.maintenant()));
+  protected readonly pasAvant = computed(() => minutesPasseesSiAujourdhui(this.dateAffichee(), this.maintenant()));
+  protected readonly aucunLibre = computed(() => {
+    const p = this.planning();
+    return !!p && p.salles.length > 0 && p.salles.every((s) => s.creneauxLibres.length === 0);
+  });
+
+  private readonly planningService = inject(PlanningService);
+  private readonly notifications = inject(NotificationService);
+  /** switchMap : une nouvelle demande annule la précédente (navigation rapide entre les jours). */
+  private readonly chargement$ = new Subject<PlanningCriteres>();
+
   constructor() {
     // Validations croisées : revalider le champ dépendant quand l'autre change
     const destroyRef = inject(DestroyRef);
     const { date, heureDebut, heureFin } = this.form.controls;
     date.valueChanges.pipe(takeUntilDestroyed(destroyRef)).subscribe(() => heureDebut.updateValueAndValidity());
     heureDebut.valueChanges.pipe(takeUntilDestroyed(destroyRef)).subscribe(() => heureFin.updateValueAndValidity());
+
+    this.chargement$
+      .pipe(
+        switchMap((criteres) =>
+          this.planningService.getPlanning(criteres).pipe(
+            map((planning) => ({ planning, error: null as HttpErrorResponse | null })),
+            catchError((error: HttpErrorResponse) => of({ planning: null, error })),
+          ),
+        ),
+        takeUntilDestroyed(destroyRef),
+      )
+      .subscribe(({ planning, error }) => {
+        this.planningLoading.set(false);
+        if (planning) {
+          this.planning.set(planning);
+        } else if (error) {
+          this.onPlanningError(error);
+        }
+      });
+
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      const timer = setInterval(() => this.maintenant.set(new Date()), 60_000);
+      destroyRef.onDestroy(() => clearInterval(timer));
+    }
+  }
+
+  protected setVue(vue: VueRecherche): void {
+    this.vue.set(vue);
+    if (vue === 'calendrier') {
+      this.chargerPlanning();
+    }
+  }
+
+  /** Charge le planning de la date et du nombre de personnes saisis (validations identiques à la liste). */
+  protected chargerPlanning(): void {
+    const { date, nombrePersonnes } = this.form.controls;
+    if (date.invalid || nombrePersonnes.invalid) {
+      date.markAsTouched();
+      nombrePersonnes.markAsTouched();
+      return;
+    }
+    this.dateAffichee.set(date.value);
+    this.selection.set(null);
+    this.planningError.set(null);
+    this.planningLoading.set(true);
+    this.chargement$.next({ date: date.value, nombrePersonnes: Number(nombrePersonnes.value), type: this.typeFiltre() });
+  }
+
+  protected decalerJour(jours: number): void {
+    const cible = decalerDate(this.dateAffichee(), jours);
+    this.form.controls.date.setValue(cible < aujourdhui() ? aujourdhui() : cible);
+    this.chargerPlanning();
+  }
+
+  protected allerAujourdhui(): void {
+    this.form.controls.date.setValue(aujourdhui());
+    this.chargerPlanning();
+  }
+
+  protected onTypeFiltre(event: Event): void {
+    this.typeFiltre.set((event.target as HTMLSelectElement).value as TypeSalle | '');
+    this.chargerPlanning();
+  }
+
+  private onPlanningError(error: HttpErrorResponse): void {
+    this.planning.set(null);
+    if (error.status === 400) {
+      const body = error.error as ApiError | null;
+      for (const fe of body?.fieldErrors ?? []) {
+        const control = this.form.get(fe.field);
+        control?.setErrors({ ...control.errors, server: fe.message });
+        control?.markAsTouched();
+      }
+      this.planningError.set(body?.fieldErrors?.[0]?.message ?? body?.message ?? 'Les critères sont invalides.');
+    } else if (error.status !== 401 && error.status !== 403) {
+      this.planningError.set('Impossible de charger le calendrier des disponibilités.');
+      this.notifications.error('Le calendrier des disponibilités n’a pas pu être chargé.');
+    }
   }
 
   protected onSubmit(): void {
