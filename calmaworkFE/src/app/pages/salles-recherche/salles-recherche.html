@@ -1,0 +1,94 @@
+<div class="container page">
+  <header class="page__header">
+    <h1>Rechercher une salle</h1>
+    <p>Indiquez le jour, le créneau et le nombre de personnes : seules les salles libres et adaptées sont proposées.</p>
+  </header>
+
+  <section class="recherche" aria-labelledby="criteres-title">
+    <h2 id="criteres-title" class="visually-hidden">Critères de recherche</h2>
+
+    <form class="recherche__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      @if (errorMessage(); as message) {
+        <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+      }
+
+      <div class="recherche__fields">
+        <mat-form-field>
+          <mat-label>Date</mat-label>
+          <input matInput id="date" type="date" formControlName="date" [min]="minDate" />
+          <mat-error data-testid="date-error">
+            @if (serverError('date'); as msg) { {{ msg }} }
+            @else if (hasError('date', 'required')) { La date est obligatoire. }
+            @else { La date ne peut pas être dans le passé. }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Heure de début</mat-label>
+          <input matInput id="heureDebut" type="time" formControlName="heureDebut" />
+          <mat-error data-testid="heureDebut-error">
+            @if (serverError('heureDebut'); as msg) { {{ msg }} }
+            @else if (hasError('heureDebut', 'required')) { L'heure de début est obligatoire. }
+            @else if (hasError('heureDebut', 'dejaCommence')) { Ce créneau a déjà commencé : choisissez une heure à venir. }
+            @else { L'heure de début doit être au format HH:mm. }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Heure de fin</mat-label>
+          <input matInput id="heureFin" type="time" formControlName="heureFin" />
+          <mat-error data-testid="heureFin-error">
+            @if (serverError('heureFin'); as msg) { {{ msg }} }
+            @else if (hasError('heureFin', 'required')) { L'heure de fin est obligatoire. }
+            @else if (hasError('heureFin', 'finAvantDebut')) { L'heure de fin doit être postérieure à l'heure de début. }
+            @else { L'heure de fin doit être au format HH:mm. }
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Nombre de personnes</mat-label>
+          <input matInput id="nombrePersonnes" type="number" min="1" max="9999" step="1" inputmode="numeric"
+                 formControlName="nombrePersonnes" />
+          <mat-error data-testid="nombrePersonnes-error">
+            @if (serverError('nombrePersonnes'); as msg) { {{ msg }} }
+            @else if (hasError('nombrePersonnes', 'required')) { Le nombre de personnes est obligatoire. }
+            @else if (hasError('nombrePersonnes', 'min')) { Il faut au moins 1 personne. }
+            @else if (hasError('nombrePersonnes', 'max')) { Le nombre de personnes ne peut pas dépasser 9999. }
+            @else { Le nombre de personnes doit être un nombre entier. }
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-flat-button color="primary" type="submit" class="recherche__submit" [disabled]="loading()">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          Rechercher
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="resultats" aria-labelledby="resultats-title">
+    <h2 id="resultats-title" class="visually-hidden">Résultats</h2>
+    <!-- Annonce courte pour les lecteurs d'écran (les cartes ne sont pas relues en entier) -->
+    <p class="visually-hidden" role="status" data-testid="annonce">{{ annonce() }}</p>
+
+    @if (loading()) {
+      <app-loading-state label="Recherche des salles disponibles…" />
+    } @else if (resultats(); as salles) {
+      @if (salles.length === 0) {
+        <app-empty-state icon="event_busy" title="Aucune salle disponible sur ce créneau"
+                         message="Élargissez votre recherche : un autre horaire, une durée plus courte, un autre jour ou moins de personnes." />
+      } @else {
+        <p class="resultats__resume" data-testid="resultats-resume">
+          {{ salles.length }} {{ salles.length > 1 ? 'salles disponibles' : 'salle disponible' }} {{ resume() }}
+        </p>
+        <div class="card-grid" data-testid="resultats">
+          @for (salle of salles; track salle.id) {
+            <app-salle-card [salle]="salle" [disponible]="true" />
+          }
+        </div>
+      }
+    }
+  </section>
+</div>

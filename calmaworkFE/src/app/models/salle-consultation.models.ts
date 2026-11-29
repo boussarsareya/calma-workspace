@@ -14,3 +14,14 @@ export interface SalleDetail {
   equipements: Equipement[];
   regleReservation: RegleReservation;
 }
+
+/**
+ * Critères de GET /api/salles/disponibles (US08). date « AAAA-MM-JJ », heures « HH:mm ».
+ * Le serveur renvoie les salles libres (modèle Salle), éventuellement aucune.
+ */
+export interface RechercheDisponibilite {
+  date: string;
+  heureDebut: string;
+  heureFin: string;
+  nombrePersonnes: number;
+}

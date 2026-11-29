@@ -37,6 +37,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
     title: 'Catalogue des salles - Calma WorkSpace',
   },
+  // US08 : déclarée avant salles/:id
+  {
+    path: 'salles/recherche',
+    loadComponent: () => import('./pages/salles-recherche/salles-recherche').then((m) => m.SallesRecherche),
+    canActivate: [authGuard],
+    title: 'Rechercher une salle - Calma WorkSpace',
+  },
   {
     path: 'salles/:id',
     loadComponent: () => import('./pages/salle-detail/salle-detail').then((m) => m.SalleDetail),

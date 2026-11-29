@@ -8,7 +8,8 @@
     @if (isAuthenticated()) {
       <nav class="topbar__nav" aria-label="Navigation principale">
         @for (item of items(); track item.route) {
-          <a [routerLink]="item.route" routerLinkActive="is-active" ariaCurrentWhenActive="page" class="navlink">
+          <a [routerLink]="item.route" routerLinkActive="is-active" ariaCurrentWhenActive="page" class="navlink"
+             [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
             <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
             {{ item.label }}
           </a>

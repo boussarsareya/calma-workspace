@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { SalleDetail } from '../models/salle-consultation.models';
+import { RechercheDisponibilite, SalleDetail } from '../models/salle-consultation.models';
 import { Salle } from '../models/salle.models';
 import { API_BASE_URL } from './auth.service';
 
@@ -22,5 +22,15 @@ export class SalleConsultationService {
   /** US07 : détail d'une salle active avec les règles de son type ; 404 si inexistante ou désactivée. */
   getSalle(id: number): Observable<SalleDetail> {
     return this.http.get<SalleDetail>(`${this.base}/${id}`);
+  }
+
+  /** US08 : salles libres sur le créneau pour ce nombre de personnes (liste éventuellement vide ; 400 par champ). */
+  rechercherDisponibles(criteres: RechercheDisponibilite): Observable<Salle[]> {
+    const params = new HttpParams()
+      .set('date', criteres.date)
+      .set('heureDebut', criteres.heureDebut)
+      .set('heureFin', criteres.heureFin)
+      .set('nombrePersonnes', criteres.nombrePersonnes);
+    return this.http.get<Salle[]>(`${this.base}/disponibles`, { params });
   }
 }
