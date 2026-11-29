@@ -138,7 +138,7 @@ public class SalleConsultationServiceImpl implements SalleConsultationService {
             errors.add(new FieldError("heureFin", "L'heure de fin doit être postérieure à l'heure de début"));
         }
 
-        LocalDateTime maintenant = clock.instant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        LocalDateTime maintenant = LocalDateTime.now(clock.withZone(ZoneId.systemDefault()));
         if (date != null) {
             if (date.isBefore(maintenant.toLocalDate())) {
                 errors.add(new FieldError("date", "La date ne peut pas être dans le passé"));
