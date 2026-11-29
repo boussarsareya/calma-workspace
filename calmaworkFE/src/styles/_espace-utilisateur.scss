@@ -1,0 +1,120 @@
+@use 'breakpoints' as bp;
+
+// Pages de l'espace utilisateur (accueil, catalogue, fiche salle, recherche) au design de l'espace gérant :
+// fond gris très clair, cartes blanches à bordure fine, tuiles d'icônes pastel, libellés en petites capitales.
+// À combiner avec .theme-light (tokens) : comme l'espace gérant, ces pages restent en palette claire.
+// Uniquement des tokens.
+
+.cw-page {
+  display: block;
+  min-height: 100%;
+  background: var(--c-admin-bg);
+  color: var(--c-text);
+}
+
+.cw-page__wrap {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-2) var(--space-5);
+
+  @include bp.up(bp.$md) {
+    padding-inline: var(--space-4);
+  }
+}
+
+// Cartes statistiques : même grille que les pages du gérant
+.cw-stats {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+
+// Panneau blanc (carte)
+.cw-panel {
+  padding: var(--space-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+// Tuile d'icône : bleu pastel et icône marine (variante orange pour l'accent)
+.cw-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--space-5) + var(--space-0-5));
+  height: calc(var(--space-5) + var(--space-0-5));
+  border-radius: var(--radius-md);
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
+
+  &--orange {
+    background: var(--c-accent-container);
+    color: var(--c-accent);
+  }
+}
+
+// Libellé de champ ou de section, en petites capitales (filtres de la gestion des salles)
+.cw-label {
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cw-field-error {
+  color: var(--c-error);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+// Badges discrets (équipements, profil, rôle)
+.cw-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-0-5) / 2);
+  padding: calc(var(--space-0-5) / 2) var(--space-1);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  background: var(--c-admin-bg);
+  color: var(--c-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+
+  mat-icon {
+    width: var(--fs-sm);
+    height: var(--fs-sm);
+    font-size: var(--fs-sm);
+    color: var(--c-brand-navy);
+  }
+
+  &--navy {
+    border-color: transparent;
+    background: var(--c-pastel);
+    color: var(--c-brand-navy);
+  }
+
+  &--orange {
+    border-color: transparent;
+    background: var(--c-accent-container);
+    color: var(--c-on-accent-container);
+
+    mat-icon {
+      color: var(--c-accent);
+    }
+  }
+}

@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -12,13 +11,18 @@ import { SalleConsultationService } from '../../services/salle-consultation.serv
 import { Alert } from '../../shared/alert/alert';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { LoadingState } from '../../shared/loading-state/loading-state';
+import { PageHero } from '../../shared/page-hero/page-hero';
 
-/** Fiche d'une salle (US07) : capacité, type, équipements et règles de réservation applicables à son type. */
+/**
+ * Fiche d'une salle (US07) : capacité, type, équipements et règles de réservation applicables à son type.
+ * Design de l'espace gérant (bandeau, panneaux), toujours en palette claire.
+ */
 @Component({
   selector: 'app-salle-detail',
-  imports: [MatButtonModule, MatIconModule, RouterLink, Alert, EmptyState, LoadingState],
+  imports: [MatIconModule, RouterLink, Alert, EmptyState, LoadingState, PageHero],
   templateUrl: './salle-detail.html',
   styleUrl: './salle-detail.scss',
+  host: { class: 'theme-light cw-page' },
 })
 export class SalleDetail {
   private readonly consultation = inject(SalleConsultationService);

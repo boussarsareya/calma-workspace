@@ -1,46 +1,68 @@
 :host {
   display: block;
+  height: 100%;
 }
 
+// Carte de salle au style de la galerie de l'espace gérant : bandeau illustré, corps, action
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
   height: 100%;
-  padding: var(--space-3);
-  background: var(--c-surface);
+  overflow: hidden;
   border: 1px solid var(--c-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
   box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition);
+  transition: transform var(--transition), box-shadow var(--transition);
 
   &:hover,
   &:focus-within {
     box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
   }
 }
 
-.card__header {
+.card__visual {
+  display: grid;
+  place-items: center;
+  height: calc(var(--space-8) + var(--space-5));
+  background: linear-gradient(135deg, var(--c-brand-navy), var(--c-primary));
+  color: var(--c-on-primary);
+
+  mat-icon {
+    width: var(--space-6);
+    height: var(--space-6);
+    font-size: var(--space-6);
+  }
+
+  &--SALLE_FORMATION_GROUPE,
+  &--SALLE_REVISION {
+    background: linear-gradient(135deg, var(--c-accent), var(--c-cta));
+    color: var(--c-on-cta);
+  }
+}
+
+.card__body {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex: 1;
+  flex-direction: column;
   gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+
+.card__type {
+  margin: 0;
+  color: var(--c-accent);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .card__title {
   margin: 0;
+  color: var(--c-brand-navy);
   font-size: var(--fs-xl);
-}
-
-.card__type {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-0-5);
-  margin: 0;
-  color: var(--c-accent);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
 }
 
 .card__capacity {
@@ -48,20 +70,12 @@
   align-items: center;
   gap: var(--space-1);
   margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
 
   mat-icon {
-    color: var(--c-text-muted);
+    color: var(--c-chart-line);
   }
-}
-
-.card__features {
-  margin-block: var(--space-1);
-}
-
-.chip__icon {
-  width: 1rem;
-  height: 1rem;
-  font-size: 1rem;
 }
 
 .card__none {
@@ -70,24 +84,6 @@
   font-size: var(--fs-sm);
 }
 
-// L'action reste en bas de la carte quelle que soit la longueur du contenu
 .card__action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-0-5);
-  min-height: 44px;
-  margin-top: auto;
-  color: var(--c-primary);
-  font-weight: var(--fw-semibold);
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--c-focus);
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
-  }
+  margin: 0 var(--space-3) var(--space-3);
 }

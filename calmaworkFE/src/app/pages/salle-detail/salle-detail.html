@@ -1,4 +1,4 @@
-<div class="container page">
+<div class="cw-page__wrap">
   <a class="back" routerLink="/salles">
     <mat-icon aria-hidden="true">arrow_back</mat-icon> Retour au catalogue
   </a>
@@ -6,36 +6,43 @@
   @if (notFound()) {
     <app-empty-state icon="search_off" title="Salle introuvable"
                      message="Cette salle n'existe pas ou n'est plus proposée à la réservation.">
-      <a mat-stroked-button routerLink="/salles">Voir le catalogue des salles</a>
+      <a class="cw-btn cw-btn--ghost" routerLink="/salles">Voir le catalogue des salles</a>
     </app-empty-state>
   } @else if (error(); as message) {
     <app-alert type="error" testId="detail-error">{{ message }}</app-alert>
-    <button mat-stroked-button type="button" class="detail__retry" (click)="load()">Réessayer</button>
+    <button type="button" class="cw-btn cw-btn--ghost detail__retry" (click)="load()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
   } @else if (salle(); as s) {
-    <header class="page__header">
-      <p class="detail__type">{{ s.typeLibelle }}</p>
-      <h1>{{ s.nom }}</h1>
-    </header>
+    <app-page-hero [eyebrow]="s.typeLibelle" [eyebrowIcon]="typeIcons[s.type]" [title]="s.nom" image="images/IMG_2313.JPG"
+                   description="Caractéristiques de la salle et conditions de réservation applicables à son type.">
+      <a class="cw-btn cw-btn--cta" routerLink="/salles/recherche" data-testid="lien-recherche">
+        <mat-icon aria-hidden="true">event_available</mat-icon> Rechercher un créneau disponible
+      </a>
+    </app-page-hero>
 
     <div class="detail">
-      <section class="detail__panel" aria-labelledby="caracteristiques-title">
-        <h2 id="caracteristiques-title" class="detail__title">Caractéristiques</h2>
+      <section class="cw-panel" aria-labelledby="caracteristiques-title">
+        <header class="detail__header">
+          <span class="cw-tile" aria-hidden="true"><mat-icon>{{ typeIcons[s.type] }}</mat-icon></span>
+          <h2 id="caracteristiques-title" class="detail__title">Caractéristiques</h2>
+        </header>
         <dl class="facts">
           <div class="facts__row">
             <dt><mat-icon aria-hidden="true">groups</mat-icon> Capacité</dt>
             <dd data-testid="detail-capacite">{{ s.capacite }} {{ s.capacite > 1 ? 'personnes' : 'personne' }}</dd>
           </div>
           <div class="facts__row">
-            <dt><mat-icon aria-hidden="true">{{ typeIcons[s.type] }}</mat-icon> Type</dt>
+            <dt><mat-icon aria-hidden="true">category</mat-icon> Type</dt>
             <dd data-testid="detail-type">{{ s.typeLibelle }}</dd>
           </div>
         </dl>
 
-        <h3 class="detail__subtitle">Équipements</h3>
+        <h3 class="cw-label detail__subtitle">Équipements</h3>
         @if (s.equipements.length > 0) {
-          <ul class="chip-list" aria-label="Équipements" data-testid="detail-equipements">
+          <ul class="cw-badges" aria-label="Équipements" data-testid="detail-equipements">
             @for (equipement of s.equipements; track equipement.id) {
-              <li class="chip"><mat-icon class="chip__icon" aria-hidden="true">{{ icon(equipement.nom) }}</mat-icon> {{ equipement.nom }}</li>
+              <li class="cw-badge"><mat-icon aria-hidden="true">{{ icon(equipement.nom) }}</mat-icon>{{ equipement.nom }}</li>
             }
           </ul>
         } @else {
@@ -43,8 +50,11 @@
         }
       </section>
 
-      <section class="detail__panel" aria-labelledby="regles-title">
-        <h2 id="regles-title" class="detail__title">Conditions de réservation</h2>
+      <section class="cw-panel" aria-labelledby="regles-title">
+        <header class="detail__header">
+          <span class="cw-tile cw-tile--orange" aria-hidden="true"><mat-icon>rule</mat-icon></span>
+          <h2 id="regles-title" class="detail__title">Conditions de réservation</h2>
+        </header>
         <p class="detail__muted">Règles applicables aux salles de type « {{ s.typeLibelle }} ».</p>
         <dl class="facts" data-testid="detail-regles">
           <div class="facts__row">
@@ -66,13 +76,6 @@
             </dd>
           </div>
         </dl>
-
-        <div class="detail__actions">
-          <a mat-flat-button color="primary" routerLink="/salles/recherche" data-testid="lien-recherche">
-            <mat-icon aria-hidden="true">event_available</mat-icon>
-            Rechercher un créneau disponible
-          </a>
-        </div>
       </section>
     </div>
   } @else {
