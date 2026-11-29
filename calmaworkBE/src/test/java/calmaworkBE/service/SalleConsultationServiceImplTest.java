@@ -1,5 +1,6 @@
 package calmaworkBE.service;
 
+import calmaworkBE.dao.ReservationRepository;
 import calmaworkBE.dao.SalleRepository;
 import calmaworkBE.dto.RegleReservationResponse;
 import calmaworkBE.dto.SalleDetailResponse;
@@ -19,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -39,6 +41,8 @@ class SalleConsultationServiceImplTest {
     @Mock
     private SalleRepository salleRepository;
     @Mock
+    private ReservationRepository reservationRepository;
+    @Mock
     private RegleReservationService regleReservationService;
 
     private SalleConsultationServiceImpl service;
@@ -46,7 +50,8 @@ class SalleConsultationServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new SalleConsultationServiceImpl(salleRepository, regleReservationService, new SalleMapper());
+        service = new SalleConsultationServiceImpl(salleRepository, reservationRepository, regleReservationService,
+                new SalleMapper(), Clock.systemUTC());
         atlas = Salle.builder().id(10L).nom("Salle Atlas").capacite(12).type(TypeSalle.SALLE_REUNION)
                 .equipements(new HashSet<>(Set.of(Equipement.builder().id(1L).nom("Projecteur").build())))
                 .actif(true).dateCreation(LocalDateTime.now()).build();
