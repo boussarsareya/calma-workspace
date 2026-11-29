@@ -1,0 +1,71 @@
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-2);
+}
+
+.head__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+// Tuile d'icône (cw-tile) et badges d'équipements (cw-badge) : styles/_espace-utilisateur.scss
+.head__id {
+  flex: 1;
+  min-width: 0;
+}
+
+.head__name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--c-brand-navy);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.head__type {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.head__info {
+  flex: none;
+}
+
+.head__cap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin: 0;
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+
+  mat-icon {
+    width: var(--space-3);
+    height: var(--space-3);
+    font-size: var(--space-3);
+    color: var(--c-chart-line);
+  }
+}
+
+.head__more {
+  font-weight: var(--fw-semibold);
+}
+
+.head__none {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}

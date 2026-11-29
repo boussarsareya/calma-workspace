@@ -1,52 +1,92 @@
 @use 'breakpoints' as bp;
 
-:host {
-  display: block;
+// Design de l'espace gérant : cw-page, cw-panel, cw-tile, cw-badge (styles/_espace-utilisateur.scss)
+
+// Compte à gauche, accès rapides à droite dès 960 px
+.home {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
 }
 
-.profile {
-  max-width: 36rem;
-  padding: var(--space-3);
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+.account__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
-.profile__title {
+.account__title {
+  margin: 0;
+  color: var(--c-brand-navy);
   font-size: var(--fs-xl);
 }
 
-.profile__list {
+.account__list {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
   margin: 0;
-
-  @include bp.up(bp.$sm) {
-    flex-direction: row;
-    gap: var(--space-4);
-  }
 }
 
-.profile__item {
+.account__item {
   display: flex;
   flex-direction: column;
-  gap: var(--space-0-5);
-
-  dt {
-    font-size: var(--fs-sm);
-    color: var(--c-text-muted);
-  }
+  gap: var(--space-1);
 
   dd {
     margin: 0;
   }
 }
 
-// Icônes des puces : alignées sur le texte
-.chip mat-icon {
-  width: 18px;
-  height: 18px;
-  font-size: 18px;
+.shortcuts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+// Carte cliquable : même survol que les cartes de l'espace gérant
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--c-text);
+  text-decoration: none;
+  transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition);
+
+  &:hover {
+    border-color: var(--c-primary-container);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+}
+
+.shortcut__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-0-5);
+
+  strong {
+    color: var(--c-brand-navy);
+    font-size: var(--fs-lg);
+  }
+
+  span {
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+  }
+}
+
+.shortcut__arrow {
+  color: var(--c-chart-line);
 }

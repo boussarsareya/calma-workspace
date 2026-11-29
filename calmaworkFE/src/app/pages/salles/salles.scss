@@ -1,0 +1,72 @@
+@use 'breakpoints' as bp;
+
+// Design de l'espace gérant : cw-page, cw-stats, cw-panel, cw-label (styles/_espace-utilisateur.scss)
+
+// Barre de filtres en carte : recherche, type, compteur
+.filtres {
+  display: grid;
+  gap: var(--space-2);
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-2) var(--space-3);
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) auto;
+  }
+}
+
+.filtres__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+
+  .cw-field {
+    width: 100%;
+  }
+}
+
+.filtres__search {
+  position: relative;
+  display: block;
+
+  mat-icon {
+    position: absolute;
+    top: 50%;
+    left: var(--space-1);
+    color: var(--c-text-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .cw-field {
+    padding-left: calc(var(--space-4) + var(--space-0-5));
+  }
+}
+
+.filtres__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filtres__count {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+
+.salles__retry {
+  justify-self: start;
+}
+
+// Grille de cartes : même disposition que la galerie de la gestion des salles
+.grille {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  list-style: none;
+}

@@ -1,0 +1,237 @@
+@use '../planning-states' as states;
+
+// --pas (hauteur d'une demi-heure) est fixé par le composant depuis HAUTEUR_PAS_PX : grille et blocs restent alignés
+:host {
+  display: block;
+  --axe-largeur: calc(var(--space-8) + var(--space-1));
+  --colonne-min: calc(var(--space-8) * 3.75);
+}
+
+// --- Grille (bureau) : carte blanche, comme les panneaux de l'espace gérant ---------
+.cal {
+  max-height: 72vh;
+  overflow: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+}
+
+.cal__grid {
+  display: grid;
+  min-width: min-content;
+}
+
+// En-têtes collants, séparés du planning par une ligne et une ombre douce
+.cal__corner,
+.cal__head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid var(--c-border);
+  border-left: 1px solid var(--c-border);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.cal__corner {
+  left: 0;
+  z-index: 4;
+  display: grid;
+  place-items: end center;
+  padding-bottom: var(--space-1);
+  border-left: 0;
+  background: var(--c-admin-bg);
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cal__axis {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  border-right: 1px solid var(--c-border);
+  background: var(--c-admin-bg);
+}
+
+.cal__tick {
+  position: absolute;
+  right: var(--space-1);
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+
+  &--hour {
+    color: var(--c-brand-navy);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+  }
+}
+
+.cal__now-label {
+  position: absolute;
+  right: var(--space-0-5);
+  z-index: 1;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--c-cta);
+  color: var(--c-on-cta);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  transform: translateY(-50%);
+}
+
+// Colonne : trait fin à l'heure, plus léger à la demi-heure
+.cal__col {
+  position: relative;
+  border-left: 1px solid var(--c-border);
+  background-image:
+    repeating-linear-gradient(to bottom, var(--c-border) 0 1px, transparent 1px calc(var(--pas) * 2)),
+    repeating-linear-gradient(to bottom, var(--c-surface-2) 0 1px, transparent 1px var(--pas));
+}
+
+.cal__selection {
+  position: absolute;
+  right: var(--space-0-5);
+  left: var(--space-0-5);
+  border: 2px solid var(--c-brand-navy);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+.cal__now {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--c-cta);
+  pointer-events: none;
+
+  &::before {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--space-0-5) * -1);
+    width: var(--space-1);
+    height: var(--space-1);
+    border-radius: 50%;
+    background: var(--c-cta);
+    content: '';
+    transform: translateY(-50%);
+  }
+}
+
+// --- Accordéon (mobile / tablette) -------------------------------------------------
+.acc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.acc__item {
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.acc__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 48px;
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+  }
+}
+
+.acc__chevron {
+  color: var(--c-text-muted);
+  transition: transform var(--transition);
+}
+
+.acc__item[open] .acc__chevron {
+  transform: rotate(180deg);
+}
+
+.acc__name {
+  color: var(--c-brand-navy);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.acc__count {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-0-5);
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.acc__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  list-style: none;
+}
+
+.acc__chip {
+  @include states.libre;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: background-color var(--transition);
+
+  &:hover {
+    background: color-mix(in srgb, var(--c-success) 14%, var(--c-success-bg));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+}
+
+.acc__none,
+.acc__busy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+// prefers-reduced-motion : transitions neutralisées globalement (styles/_base.scss)

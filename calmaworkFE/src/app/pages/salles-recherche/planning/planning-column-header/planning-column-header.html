@@ -1,0 +1,34 @@
+<div class="head" [attr.data-testid]="'col-head-' + salle().id">
+  <div class="head__top">
+    <span class="cw-tile" aria-hidden="true">
+      <mat-icon>{{ typeIcons[salle().type] }}</mat-icon>
+    </span>
+    <div class="head__id">
+      <h3 class="head__name" [id]="'col-' + salle().id" [title]="salle().nom">{{ salle().nom }}</h3>
+      <p class="head__type">{{ salle().typeLibelle }}</p>
+    </div>
+    <a class="cw-icon-btn head__info" [routerLink]="['/salles', salle().id]" [attr.aria-label]="'Voir la fiche de ' + salle().nom">
+      <mat-icon aria-hidden="true">info</mat-icon>
+    </a>
+  </div>
+
+  <p class="head__cap">
+    <mat-icon aria-hidden="true">groups</mat-icon>
+    Jusqu'à {{ salle().capacite }} {{ salle().capacite > 1 ? 'personnes' : 'personne' }}
+  </p>
+
+  @if (salle().equipements.length > 0) {
+    <ul class="cw-badges" [attr.aria-label]="'Équipements de ' + salle().nom">
+      @for (e of visibles(); track e.id) {
+        <li class="cw-badge"><mat-icon aria-hidden="true">{{ icon(e.nom) }}</mat-icon>{{ e.nom }}</li>
+      }
+      @if (autres().length > 0) {
+        <li class="cw-badge head__more" [title]="autresLibelle()">
+          +{{ autres().length }}<span class="visually-hidden"> : {{ autresLibelle() }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="head__none">Aucun équipement</p>
+  }
+</div>

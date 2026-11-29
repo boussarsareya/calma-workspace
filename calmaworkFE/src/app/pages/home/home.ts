@@ -1,17 +1,22 @@
 import { Component, DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 
 import { PROFIL_OPTIONS, ROLE_LABELS } from '../../models/auth.models';
 import { AuthService } from '../../services/auth.service';
+import { PageHero } from '../../shared/page-hero/page-hero';
 
-/** Page protégée (authGuard) : première page visible après la connexion. */
+/**
+ * Page protégée (authGuard) : première page visible après la connexion, au design de l'espace gérant
+ * (bandeau, carte du compte, accès rapides aux salles).
+ */
 @Component({
   selector: 'app-home',
-  imports: [MatIconModule],
+  imports: [MatIconModule, RouterLink, PageHero],
   templateUrl: './home.html',
   styleUrl: './home.scss',
+  host: { class: 'theme-light cw-page' },
 })
 export class Home {
   private readonly authService = inject(AuthService);

@@ -1,0 +1,30 @@
+<article class="card" [attr.aria-labelledby]="'salle-' + salle().id" [attr.data-testid]="'salle-card-' + salle().id">
+  <!-- Pas de photo enregistrée pour les salles : visuel illustré par type, comme la galerie du gérant -->
+  <div class="card__visual" [class]="'card__visual card__visual--' + salle().type" aria-hidden="true">
+    <mat-icon>{{ typeIcons[salle().type] }}</mat-icon>
+  </div>
+
+  <div class="card__body">
+    <p class="card__type">{{ salle().typeLibelle }}</p>
+    <h2 class="card__title" [id]="'salle-' + salle().id">{{ salle().nom }}</h2>
+    <p class="card__capacity">
+      <mat-icon aria-hidden="true">groups</mat-icon>
+      Jusqu'à {{ salle().capacite }} {{ salle().capacite > 1 ? 'personnes' : 'personne' }}
+    </p>
+
+    @if (salle().equipements.length > 0) {
+      <ul class="cw-badges" aria-label="Équipements">
+        @for (equipement of salle().equipements; track equipement.id) {
+          <li class="cw-badge"><mat-icon aria-hidden="true">{{ icon(equipement.nom) }}</mat-icon>{{ equipement.nom }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="card__none">Aucun équipement particulier</p>
+    }
+  </div>
+
+  <a class="cw-btn cw-btn--ghost card__action" [routerLink]="['/salles', salle().id]">
+    Voir la fiche<span class="visually-hidden"> de {{ salle().nom }}</span>
+    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+  </a>
+</article>

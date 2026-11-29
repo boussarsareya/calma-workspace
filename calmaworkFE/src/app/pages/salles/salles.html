@@ -1,0 +1,71 @@
+<div class="cw-page__wrap">
+  <app-page-hero eyebrow="Catalogue" eyebrowIcon="grid_view" title="Catalogue des salles" image="images/IMG_2314.JPG"
+                 description="Comparez les salles proposées : capacité, type et équipements.">
+    <a class="cw-btn cw-btn--cta" routerLink="/salles/recherche">
+      <mat-icon aria-hidden="true">event_available</mat-icon> Voir les disponibilités
+    </a>
+  </app-page-hero>
+
+  <section class="cw-stats" aria-label="Chiffres du catalogue">
+    <app-stat-card icon="meeting_room" label="Salles proposées" [value]="stats()?.salles ?? null" detail="Salles actives" tone="navy" />
+    <app-stat-card icon="category" label="Types de salles" [value]="stats()?.types ?? null" detail="Individuelle, réunion…" tone="navy" />
+    <app-stat-card icon="groups" label="Capacité maximale" [value]="stats()?.capacite ?? null" detail="Personnes dans une salle" tone="orange" />
+    <app-stat-card icon="devices" label="Équipements" [value]="stats()?.equipements ?? null" detail="Différents dans le catalogue" tone="orange" />
+  </section>
+
+  @if (error(); as message) {
+    <app-alert type="error" testId="salles-error">{{ message }}</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost salles__retry" (click)="load()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
+  } @else if (salles() === null) {
+    <app-loading-state label="Chargement des salles…" />
+  } @else if (salles()!.length === 0) {
+    <app-empty-state icon="meeting_room" title="Aucune salle disponible pour le moment"
+                     message="Le catalogue est vide. Revenez plus tard." />
+  } @else {
+    <section class="cw-panel filtres" aria-label="Filtrer les salles">
+      <div class="filtres__field filtres__field--texte">
+        <label class="cw-label" for="filtre-texte">Rechercher</label>
+        <span class="filtres__search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input id="filtre-texte" class="cw-field" type="search" autocomplete="off" placeholder="Nom de salle ou équipement"
+                 [value]="texte()" (input)="onTexte($event)" />
+        </span>
+      </div>
+      <div class="filtres__field">
+        <label class="cw-label" for="filtre-type">Type de salle</label>
+        <select id="filtre-type" class="cw-field" [value]="type()" (change)="onType($event)">
+          <option value="">Tous les types</option>
+          @for (option of types; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="filtres__end">
+        <p class="filtres__count" role="status" data-testid="salles-count">
+          {{ filtrees().length }} {{ filtrees().length > 1 ? 'salles' : 'salle' }}
+          {{ filtresActifs() ? 'sur ' + salles()!.length : '' }}
+        </p>
+        @if (filtresActifs()) {
+          <button type="button" class="cw-btn cw-btn--ghost" (click)="resetFiltres()">
+            <mat-icon aria-hidden="true">restart_alt</mat-icon> Réinitialiser
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (filtrees().length === 0) {
+      <app-empty-state icon="search_off" title="Aucune salle ne correspond à vos filtres"
+                       message="Modifiez le texte recherché ou le type de salle.">
+        <button type="button" class="cw-btn cw-btn--ghost" (click)="resetFiltres()">Réinitialiser les filtres</button>
+      </app-empty-state>
+    } @else {
+      <ul class="grille" data-testid="salles-list">
+        @for (salle of filtrees(); track salle.id) {
+          <li><app-salle-card [salle]="salle" /></li>
+        }
+      </ul>
+    }
+  }
+</div>

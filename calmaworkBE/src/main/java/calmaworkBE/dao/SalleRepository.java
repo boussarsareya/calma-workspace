@@ -20,6 +20,14 @@ public interface SalleRepository extends JpaRepository<Salle, Long> {
     @EntityGraph(attributePaths = "equipements")
     Optional<Salle> findWithEquipementsById(Long id);
 
+    /** US07 / US08 : salles proposées aux utilisateurs (actives uniquement), avec leurs équipements, en une requête. */
+    @EntityGraph(attributePaths = "equipements")
+    List<Salle> findAllByActifTrue(Sort sort);
+
+    /** US07 : détail d'une salle, vide si elle n'existe pas ou est désactivée. */
+    @EntityGraph(attributePaths = "equipements")
+    Optional<Salle> findWithEquipementsByIdAndActifTrue(Long id);
+
     boolean existsByNomIgnoreCase(String nom);
 
     boolean existsByNomIgnoreCaseAndIdNot(String nom, Long id);

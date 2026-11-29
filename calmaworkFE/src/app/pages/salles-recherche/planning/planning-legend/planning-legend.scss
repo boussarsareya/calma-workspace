@@ -1,0 +1,52 @@
+@use '../planning-states' as states;
+
+:host {
+  display: block;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Badges en pilule, comme les étiquettes de l'espace gérant
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-1);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+
+  mat-icon {
+    width: var(--space-2);
+    height: var(--space-2);
+    font-size: var(--space-2);
+  }
+
+  &--libre {
+    @include states.libre;
+  }
+
+  &--occupe {
+    @include states.occupe;
+  }
+
+  &--attente {
+    @include states.attente;
+  }
+
+  &--ferme {
+    @include states.ferme;
+    border: 1px solid var(--c-border);
+  }
+
+  &--battement {
+    @include states.battement;
+  }
+}

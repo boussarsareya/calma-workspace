@@ -1,0 +1,87 @@
+@use 'breakpoints' as bp;
+
+// Page au design de l'espace gérant : classes partagées cw-page, cw-stats, cw-panel, cw-label
+// (styles/_espace-utilisateur.scss) et palette claire (.theme-light)
+
+// --- Barre du calendrier (carte cw-panel) --------------------------------------------
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.bar__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.bar__date {
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--space-1);
+}
+
+.bar__title {
+  margin: 0;
+  color: var(--c-brand-navy);
+  font-size: var(--fs-xl);
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.bar__fields {
+  display: grid;
+  flex: 1 1 26rem;
+  gap: var(--space-1) var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.7fr) minmax(0, 1.2fr);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+
+  .cw-field {
+    width: 100%;
+  }
+
+  [aria-invalid='true'] {
+    border-color: var(--c-error);
+  }
+}
+
+.retry {
+  justify-self: start;
+}
+
+// Récapitulatif à droite du calendrier sur grand écran, en dessous sinon
+.layout {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+
+  &.has-panel {
+    @include bp.up(bp.$lg) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+      align-items: start;
+    }
+  }
+}
+
+.layout__panel {
+  @include bp.up(bp.$lg) {
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-2));
+  }
+}

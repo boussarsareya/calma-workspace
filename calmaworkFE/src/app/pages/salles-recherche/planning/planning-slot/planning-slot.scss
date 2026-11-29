@@ -1,0 +1,108 @@
+@use '../planning-states' as states;
+
+// Positionné par le calendrier (top / height en ligne), en retrait des lignes de la grille pour respirer
+:host {
+  position: absolute;
+  right: var(--space-1);
+  left: var(--space-1);
+  padding-block: calc(var(--space-0-5) * 0.75);
+}
+
+.slot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  text-align: left;
+
+  &.is-compact {
+    align-items: center;
+    padding-block: 0;
+  }
+
+  &--occupe {
+    @include states.occupe;
+  }
+
+  &--attente {
+    @include states.attente;
+  }
+
+  &--battement {
+    @include states.battement;
+  }
+
+  &--ferme {
+    @include states.ferme;
+    justify-content: center;
+    align-items: center;
+    opacity: 0.85;
+  }
+
+  &--libre {
+    @include states.libre;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color var(--transition), box-shadow var(--transition), transform var(--transition);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--c-success) 14%, var(--c-success-bg));
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c-focus);
+      outline-offset: 1px;
+    }
+
+    // Créneau choisi : marine plein, comme les éléments actifs de l'espace gérant
+    &.is-selected {
+      border-color: var(--c-brand-navy);
+      background: var(--c-brand-navy);
+      color: var(--c-on-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    // Créneau passé : estompé et non sélectionnable (bouton désactivé)
+    &.is-past {
+      opacity: 0.5;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+  }
+}
+
+.slot__icon {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  font-size: var(--space-2);
+}
+
+.slot__text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-0-5) / 2);
+  min-width: 0;
+}
+
+.slot__label {
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.slot__time {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}

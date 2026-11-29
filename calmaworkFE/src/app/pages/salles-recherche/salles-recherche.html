@@ -1,0 +1,96 @@
+<div class="cw-page__wrap">
+  <app-page-hero eyebrow="Réservation" eyebrowIcon="event_available" title="Rechercher une salle" image="images/IMG_2316.JPG"
+                 description="Consultez les disponibilités salle par salle et choisissez le créneau qui vous convient." />
+
+  <section class="cw-stats" aria-label="Chiffres du jour affiché">
+    <app-stat-card icon="meeting_room" label="Salles proposées" [value]="stats()?.salles ?? null"
+                   detail="Actives et assez grandes" tone="navy" />
+    <app-stat-card icon="event_available" label="Plages libres" [value]="stats()?.libres ?? null"
+                   detail="Créneaux réservables" tone="navy" />
+    <app-stat-card icon="event_busy" label="Réservations" [value]="stats()?.occupations ?? null"
+                   detail="Sur la journée" tone="orange" />
+    <app-stat-card icon="groups" label="Capacité maximale" [value]="stats()?.capacite ?? null"
+                   detail="Personnes dans une salle" tone="orange" />
+  </section>
+
+  <!-- Barre du calendrier : navigation par jour et filtres -->
+  <section class="bar cw-panel" aria-labelledby="planning-titre">
+    <div class="bar__nav">
+      <button type="button" class="cw-icon-btn" aria-label="Jour précédent" data-testid="jour-precedent"
+              [disabled]="estAujourdhui() || loading()" (click)="decalerJour(-1)">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>
+      </button>
+      <button type="button" class="cw-btn cw-btn--cta" data-testid="aujourdhui" [disabled]="loading()"
+              (click)="allerAujourdhui()">
+        <mat-icon aria-hidden="true">today</mat-icon> Aujourd'hui
+      </button>
+      <button type="button" class="cw-icon-btn" aria-label="Jour suivant" data-testid="jour-suivant"
+              [disabled]="loading()" (click)="decalerJour(1)">
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <div class="bar__date">
+        <span class="cw-label">Disponibilités du</span>
+        <h2 class="bar__title" id="planning-titre" data-testid="planning-titre">{{ dateLongue() }}</h2>
+      </div>
+    </div>
+
+    <div class="bar__fields">
+      <div class="field">
+        <label class="cw-label" for="planning-date">Date</label>
+        <input id="planning-date" class="cw-field" type="date" [min]="minDate" [formControl]="form.controls.date"
+               [attr.aria-invalid]="!!fieldError('date')" aria-describedby="planning-date-error" (change)="charger()" />
+        @if (fieldError('date'); as msg) {
+          <span class="cw-field-error" id="planning-date-error" data-testid="planning-date-error">{{ msg }}</span>
+        }
+      </div>
+      <div class="field">
+        <label class="cw-label" for="planning-personnes">Personnes</label>
+        <input id="planning-personnes" class="cw-field" type="number" min="1" max="9999" step="1" inputmode="numeric"
+               [formControl]="form.controls.nombrePersonnes" [attr.aria-invalid]="!!fieldError('nombrePersonnes')"
+               aria-describedby="planning-personnes-error" (change)="charger()" />
+        @if (fieldError('nombrePersonnes'); as msg) {
+          <span class="cw-field-error" id="planning-personnes-error" data-testid="planning-personnes-error">{{ msg }}</span>
+        }
+      </div>
+      <div class="field">
+        <label class="cw-label" for="planning-type">Type de salle</label>
+        <select id="planning-type" class="cw-field" [value]="typeFiltre()" (change)="onTypeFiltre($event)">
+          <option value="">Tous les types</option>
+          @for (t of types; track t.value) {
+            <option [value]="t.value">{{ t.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <app-planning-legend />
+
+  @if (loading()) {
+    <app-loading-state label="Chargement du calendrier…" />
+  } @else if (error(); as message) {
+    <app-alert type="error" testId="planning-error">{{ message }}</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost retry" (click)="charger()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
+  } @else if (planning(); as p) {
+    @if (p.salles.length === 0) {
+      <app-empty-state icon="event_busy" title="Aucune salle disponible sur cette date"
+                       message="Aucune salle active ne peut accueillir ce nombre de personnes. Réduisez le nombre de personnes, changez de type de salle ou choisissez un autre jour." />
+    } @else {
+      @if (aucunLibre()) {
+        <app-alert type="info" testId="planning-complet">
+          Toutes les salles sont complètes ce jour-là. Essayez le jour suivant.
+        </app-alert>
+      }
+      <div class="layout" [class.has-panel]="selection() !== null">
+        <app-planning-calendar [planning]="p" [maintenant]="maintenant()" [selection]="selection()"
+                               (choisir)="selection.set($event)" />
+        @if (selection(); as s) {
+          <app-slot-summary-panel class="layout__panel" [selection]="s" [pasAvant]="pasAvant()"
+                                  (changer)="selection.set($event)" (fermer)="selection.set(null)" />
+        }
+      </div>
+    }
+  }
+</div>

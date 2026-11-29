@@ -1,28 +1,58 @@
-<section class="container page">
-  <header class="page__header">
-    <h1>Bienvenue{{ user() ? ', ' + user()!.nom : '' }} !</h1>
-    <p>Vous êtes connecté à Calma WorkSpace.</p>
-  </header>
+<div class="cw-page__wrap">
+  <app-page-hero eyebrow="Mon espace" eyebrowIcon="waving_hand" image="images/1.JPG"
+                 [title]="'Bienvenue' + (user() ? ', ' + user()!.nom : '') + ' !'"
+                 description="Vous êtes connecté à Calma WorkSpace. Trouvez la salle adaptée à votre besoin et consultez ses disponibilités.">
+    <a class="cw-btn cw-btn--cta" routerLink="/salles/recherche" data-testid="cta-recherche">
+      <mat-icon aria-hidden="true">event_available</mat-icon> Rechercher une salle
+    </a>
+    <a class="cw-btn cw-btn--ghost" routerLink="/salles">
+      <mat-icon aria-hidden="true">grid_view</mat-icon> Catalogue des salles
+    </a>
+  </app-page-hero>
 
-  <article class="profile" aria-labelledby="profile-title">
-    <h2 id="profile-title" class="profile__title">Votre compte</h2>
-    <dl class="profile__list">
-      <div class="profile__item">
-        <dt>Profil</dt>
-        <dd>
-          <span class="chip" data-testid="profil">
-            <mat-icon aria-hidden="true">badge</mat-icon>{{ profilLabel() }}
-          </span>
-        </dd>
-      </div>
-      <div class="profile__item">
-        <dt>Rôle</dt>
-        <dd>
-          <span class="chip chip--accent" data-testid="role">
-            <mat-icon aria-hidden="true">verified_user</mat-icon>{{ roleLabel() }}
-          </span>
-        </dd>
-      </div>
-    </dl>
-  </article>
-</section>
+  <div class="home">
+    <article class="cw-panel account" aria-labelledby="profile-title">
+      <header class="account__header">
+        <span class="cw-tile" aria-hidden="true"><mat-icon>account_circle</mat-icon></span>
+        <h2 id="profile-title" class="account__title">Votre compte</h2>
+      </header>
+      <dl class="account__list">
+        <div class="account__item">
+          <dt class="cw-label">Profil</dt>
+          <dd>
+            <span class="cw-badge cw-badge--navy" data-testid="profil">
+              <mat-icon aria-hidden="true">badge</mat-icon>{{ profilLabel() }}
+            </span>
+          </dd>
+        </div>
+        <div class="account__item">
+          <dt class="cw-label">Rôle</dt>
+          <dd>
+            <span class="cw-badge cw-badge--orange" data-testid="role">
+              <mat-icon aria-hidden="true">verified_user</mat-icon>{{ roleLabel() }}
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </article>
+
+    <nav class="shortcuts" aria-label="Accès rapides">
+      <a class="cw-panel shortcut" routerLink="/salles/recherche">
+        <span class="cw-tile cw-tile--orange" aria-hidden="true"><mat-icon>event_available</mat-icon></span>
+        <span class="shortcut__text">
+          <strong>Rechercher une salle</strong>
+          <span>Disponibilités du jour, salle par salle, dans le calendrier.</span>
+        </span>
+        <mat-icon class="shortcut__arrow" aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+      <a class="cw-panel shortcut" routerLink="/salles">
+        <span class="cw-tile" aria-hidden="true"><mat-icon>grid_view</mat-icon></span>
+        <span class="shortcut__text">
+          <strong>Catalogue des salles</strong>
+          <span>Comparez les salles : capacité, type et équipements.</span>
+        </span>
+        <mat-icon class="shortcut__arrow" aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </nav>
+  </div>
+</div>

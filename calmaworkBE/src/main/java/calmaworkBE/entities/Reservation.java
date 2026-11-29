@@ -21,8 +21,9 @@ import java.time.LocalDateTime;
 /**
  * Réservation d'une salle — socle minimal posé par US05 pour contrôler la suppression des salles.
  * <p>
- * Seul le lien vers la salle et le créneau existent pour l'instant ; les US de réservation (US08, US13...)
- * ajouteront le réservant, le statut, etc. par une nouvelle migration. La clé étrangère vers {@code salles}
+ * Seul le lien vers la salle et le créneau existent pour l'instant ; ils suffisent à la recherche de disponibilités
+ * (US08), qui ne crée pas de réservation. Les US de réservation (US13...) ajouteront le réservant, le statut, etc.
+ * par une nouvelle migration. La clé étrangère vers {@code salles}
  * n'a pas de ON DELETE CASCADE : la base refuse elle aussi de supprimer une salle réservée.
  */
 @Entity

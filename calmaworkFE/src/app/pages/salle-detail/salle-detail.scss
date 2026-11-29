@@ -1,0 +1,96 @@
+@use 'breakpoints' as bp;
+
+// Design de l'espace gérant : cw-page, cw-panel, cw-tile, cw-badge, cw-label (styles/_espace-utilisateur.scss)
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-0-5);
+  min-height: 44px;
+  color: var(--c-brand-navy);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+// Panneaux empilés sur mobile, côte à côte dès 960 px
+.detail {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.detail__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.detail__title {
+  margin: 0;
+  color: var(--c-brand-navy);
+  font-size: var(--fs-xl);
+}
+
+.detail__subtitle {
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.detail__muted {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.detail__retry {
+  justify-self: start;
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--c-surface-2);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  dt {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--c-text-muted);
+    font-weight: var(--fw-semibold);
+
+    mat-icon {
+      color: var(--c-chart-line);
+    }
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--fw-semibold);
+  }
+}

@@ -1,0 +1,59 @@
+<section class="panel" aria-labelledby="recap-titre" data-testid="slot-summary">
+  <header class="panel__header">
+    <span class="panel__tile" aria-hidden="true"><mat-icon>event_available</mat-icon></span>
+    <h2 class="panel__title" id="recap-titre" tabindex="-1" #titre>Créneau choisi</h2>
+    <button type="button" class="cw-icon-btn" aria-label="Fermer le récapitulatif" (click)="fermer.emit()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <dl class="facts">
+    <div class="facts__row">
+      <dt><mat-icon aria-hidden="true">meeting_room</mat-icon> Salle</dt>
+      <dd data-testid="recap-salle">
+        <a [routerLink]="['/salles', selection().salle.id]">{{ selection().salle.nom }}</a>
+        <span class="facts__muted">{{ selection().salle.typeLibelle }}</span>
+      </dd>
+    </div>
+    <div class="facts__row">
+      <dt><mat-icon aria-hidden="true">calendar_today</mat-icon> Date</dt>
+      <dd class="facts__cap" data-testid="recap-date">{{ dateLongue() }}</dd>
+    </div>
+    <div class="facts__row">
+      <dt><mat-icon aria-hidden="true">groups</mat-icon> Capacité</dt>
+      <dd>Jusqu'à {{ selection().salle.capacite }} {{ selection().salle.capacite > 1 ? 'personnes' : 'personne' }}</dd>
+    </div>
+  </dl>
+
+  <div class="panel__times">
+    <div class="field">
+      <label class="cw-label" for="recap-debut">Début</label>
+      <select id="recap-debut" class="cw-field" [value]="selection().debut" (change)="onDebut($event)">
+        @for (d of debuts(); track d) {
+          <option [value]="d">{{ d }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label class="cw-label" for="recap-fin">Fin</label>
+      <select id="recap-fin" class="cw-field" [value]="selection().fin" (change)="onFin($event)" aria-describedby="recap-max">
+        @for (f of fins(); track f) {
+          <option [value]="f">{{ f }}</option>
+        }
+      </select>
+    </div>
+    <p class="panel__hint" id="recap-max">Durée maximale : {{ dureeMax() }}</p>
+  </div>
+
+  <p class="panel__summary" role="status" data-testid="recap-resume">
+    <mat-icon aria-hidden="true">schedule</mat-icon>
+    {{ selection().debut }} – {{ selection().fin }} · <strong>{{ duree() }}</strong>
+  </p>
+
+  <!-- Réservation : US ultérieure. Le bouton est présent mais désactivé (aucune réservation n'est créée). -->
+  <button type="button" class="cw-btn cw-btn--cta panel__cta" disabled data-testid="recap-reserver"
+          aria-describedby="recap-bientot">
+    <mat-icon aria-hidden="true">lock_clock</mat-icon> Réserver
+  </button>
+  <p class="panel__soon" id="recap-bientot">Bientôt disponible : la réservation en ligne arrive dans une prochaine version.</p>
+</section>
