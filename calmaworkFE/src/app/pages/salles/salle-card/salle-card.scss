@@ -1,0 +1,84 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition);
+
+  &:hover,
+  &:focus-within {
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.card__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.card__type {
+  margin: 0;
+  color: var(--c-accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.card__capacity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+
+  mat-icon {
+    color: var(--c-text-muted);
+  }
+}
+
+.card__features {
+  margin-block: var(--space-1);
+}
+
+.card__none {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+// L'action reste en bas de la carte quelle que soit la longueur du contenu
+.card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  min-height: 44px;
+  margin-top: auto;
+  color: var(--c-primary);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}

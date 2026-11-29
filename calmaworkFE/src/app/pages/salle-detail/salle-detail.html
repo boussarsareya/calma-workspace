@@ -1,0 +1,74 @@
+<div class="container page">
+  <a class="back" routerLink="/salles">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon> Retour au catalogue
+  </a>
+
+  @if (notFound()) {
+    <app-empty-state icon="search_off" title="Salle introuvable"
+                     message="Cette salle n'existe pas ou n'est plus proposée à la réservation.">
+      <a mat-stroked-button routerLink="/salles">Voir le catalogue des salles</a>
+    </app-empty-state>
+  } @else if (error(); as message) {
+    <app-alert type="error" testId="detail-error">{{ message }}</app-alert>
+    <button mat-stroked-button type="button" class="detail__retry" (click)="load()">Réessayer</button>
+  } @else if (salle(); as s) {
+    <header class="page__header">
+      <p class="detail__type">{{ s.typeLibelle }}</p>
+      <h1>{{ s.nom }}</h1>
+    </header>
+
+    <div class="detail">
+      <section class="detail__panel" aria-labelledby="caracteristiques-title">
+        <h2 id="caracteristiques-title" class="detail__title">Caractéristiques</h2>
+        <dl class="facts">
+          <div class="facts__row">
+            <dt><mat-icon aria-hidden="true">groups</mat-icon> Capacité</dt>
+            <dd data-testid="detail-capacite">{{ s.capacite }} {{ s.capacite > 1 ? 'personnes' : 'personne' }}</dd>
+          </div>
+          <div class="facts__row">
+            <dt><mat-icon aria-hidden="true">category</mat-icon> Type</dt>
+            <dd data-testid="detail-type">{{ s.typeLibelle }}</dd>
+          </div>
+        </dl>
+
+        <h3 class="detail__subtitle">Équipements</h3>
+        @if (s.equipements.length > 0) {
+          <ul class="chip-list" aria-label="Équipements" data-testid="detail-equipements">
+            @for (equipement of s.equipements; track equipement.id) {
+              <li class="chip">{{ equipement.nom }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="detail__muted">Aucun équipement particulier.</p>
+        }
+      </section>
+
+      <section class="detail__panel" aria-labelledby="regles-title">
+        <h2 id="regles-title" class="detail__title">Conditions de réservation</h2>
+        <p class="detail__muted">Règles applicables aux salles de type « {{ s.typeLibelle }} ».</p>
+        <dl class="facts" data-testid="detail-regles">
+          <div class="facts__row">
+            <dt><mat-icon aria-hidden="true">schedule</mat-icon> Horaires</dt>
+            <dd>De {{ s.regleReservation.heureOuverture }} à {{ s.regleReservation.heureFermeture }}</dd>
+          </div>
+          <div class="facts__row">
+            <dt><mat-icon aria-hidden="true">timer</mat-icon> Durée maximale</dt>
+            <dd>{{ formatDuree(s.regleReservation.dureeMaxMinutes) }} par réservation</dd>
+          </div>
+          <div class="facts__row">
+            <dt><mat-icon aria-hidden="true">hourglass_empty</mat-icon> Battement</dt>
+            <dd>
+              @if (s.regleReservation.tempsBattementMinutes > 0) {
+                {{ formatDuree(s.regleReservation.tempsBattementMinutes) }} entre deux réservations
+              } @else {
+                Aucun
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  } @else {
+    <app-loading-state label="Chargement de la salle…" />
+  }
+</div>

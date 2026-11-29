@@ -5,6 +5,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'accueil', renderMode: RenderMode.Client },
   { path: 'gerant', renderMode: RenderMode.Client },
   { path: 'gerant/**', renderMode: RenderMode.Client },
+  // US07 / US08 : catalogue, fiche et recherche de salles (pages protégées)
+  { path: 'salles', renderMode: RenderMode.Client },
+  { path: 'salles/**', renderMode: RenderMode.Client },
   {
     path: '**',
     renderMode: RenderMode.Prerender

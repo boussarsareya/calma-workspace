@@ -1,0 +1,26 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+// Filtres empilés sur mobile, côte à côte dès 600 px
+.filtres {
+  display: grid;
+  gap: var(--space-1) var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.salles__count {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.salles__retry {
+  margin-top: var(--space-2);
+}

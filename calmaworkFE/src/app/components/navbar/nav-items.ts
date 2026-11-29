@@ -18,5 +18,7 @@ export interface NavItem {
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Accueil', route: '/accueil', icon: 'home' },
+  // US07 : tout utilisateur connecté (la gestion du parc reste dans l'espace gérant, « Gestion des salles »)
+  { label: 'Catalogue des salles', route: '/salles', icon: 'grid_view' },
   { label: 'Espace gérant', route: '/gerant/dashboard', icon: 'space_dashboard', roles: ['GERANT'] },
 ];

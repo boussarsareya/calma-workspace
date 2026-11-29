@@ -1,0 +1,53 @@
+<div class="container page">
+  <header class="page__header">
+    <h1>Catalogue des salles</h1>
+    <p>Comparez les salles proposées : capacité, type et équipements.</p>
+  </header>
+
+  @if (error(); as message) {
+    <app-alert type="error" testId="salles-error">{{ message }}</app-alert>
+    <button mat-stroked-button type="button" class="salles__retry" (click)="load()">Réessayer</button>
+  } @else if (salles() === null) {
+    <app-loading-state label="Chargement des salles…" />
+  } @else if (salles()!.length === 0) {
+    <app-empty-state icon="meeting_room" title="Aucune salle disponible pour le moment"
+                     message="Le catalogue est vide. Revenez plus tard." />
+  } @else {
+    <section class="filtres" aria-label="Filtrer les salles">
+      <mat-form-field class="filtres__texte">
+        <mat-label>Rechercher</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput id="filtre-texte" type="search" autocomplete="off" [value]="texte()" (input)="onTexte($event)" />
+        <mat-hint>Nom de salle ou équipement</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field class="filtres__type">
+        <mat-label>Type de salle</mat-label>
+        <select matNativeControl id="filtre-type" [value]="type()" (change)="onType($event)">
+          <option value="">Tous les types</option>
+          @for (option of types; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </mat-form-field>
+    </section>
+
+    <p class="salles__count" role="status" data-testid="salles-count">
+      {{ filtrees().length }} {{ filtrees().length > 1 ? 'salles' : 'salle' }}
+      {{ filtresActifs() ? 'sur ' + salles()!.length : '' }}
+    </p>
+
+    @if (filtrees().length === 0) {
+      <app-empty-state icon="search_off" title="Aucune salle ne correspond à vos filtres"
+                       message="Modifiez le texte recherché ou le type de salle.">
+        <button mat-stroked-button type="button" (click)="resetFiltres()">Réinitialiser les filtres</button>
+      </app-empty-state>
+    } @else {
+      <div class="card-grid" data-testid="salles-list">
+        @for (salle of filtrees(); track salle.id) {
+          <app-salle-card [salle]="salle" />
+        }
+      </div>
+    }
+  }
+</div>

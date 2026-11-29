@@ -30,6 +30,19 @@ export const routes: Routes = [
     canActivate: [authGuard],
     title: 'Accueil - Calma WorkSpace',
   },
+  // US07 : consultation des salles, ouverte à tout utilisateur connecté
+  {
+    path: 'salles',
+    loadComponent: () => import('./pages/salles/salles').then((m) => m.Salles),
+    canActivate: [authGuard],
+    title: 'Catalogue des salles - Calma WorkSpace',
+  },
+  {
+    path: 'salles/:id',
+    loadComponent: () => import('./pages/salle-detail/salle-detail').then((m) => m.SalleDetail),
+    canActivate: [authGuard],
+    title: 'Fiche de la salle - Calma WorkSpace',
+  },
   // Espace gérant : menu latéral (data.adminLayout), réservé au rôle GERANT (roleGuard + data.roles)
   {
     path: 'gerant',
