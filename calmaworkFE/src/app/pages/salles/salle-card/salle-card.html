@@ -1,9 +1,6 @@
 <article class="card" [attr.aria-labelledby]="'salle-' + salle().id" [attr.data-testid]="'salle-card-' + salle().id">
   <header class="card__header">
     <h2 class="card__title" [id]="'salle-' + salle().id">{{ salle().nom }}</h2>
-    @if (disponible()) {
-      <app-status-badge status="LIBRE" />
-    }
   </header>
 
   <p class="card__type"><mat-icon aria-hidden="true">{{ typeIcons[salle().type] }}</mat-icon> {{ salle().typeLibelle }}</p>
