@@ -1,50 +1,145 @@
-<section class="auth">
-  <div class="auth__card">
-    <div class="auth__head">
-      <h1>Connexion</h1>
-      <p>Accédez à votre compte Calma WorkSpace.</p>
+<div class="login">
+  <!-- Photo d'ambiance : fond de toute la page, estompée côté texte et côté formulaire -->
+  <div class="login__media" aria-hidden="true">
+    <img ngSrc="images/1.JPG" alt="" fill priority sizes="(min-width: 960px) 70vw, 100vw" />
+  </div>
+  <svg class="login__wave" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="login__wave-fill" d="M0 70C260 150 520 190 820 170c240-16 440-70 620-150V220H0Z" />
+    <path class="login__wave-line" d="M0 52C260 132 520 172 820 152c240-16 440-70 620-150" />
+  </svg>
+
+  <!-- Partie gauche : présentation -->
+  <section class="intro" aria-labelledby="login-intro-title">
+    <a class="intro__logo" routerLink="/" aria-label="Calma WorkSpace, retour à l'accueil">
+      <app-logo />
+    </a>
+
+    <div class="intro__body">
+      <p class="intro__badge">
+        <span class="intro__badge-dot" aria-hidden="true"></span>
+        Bienvenue sur Calma WorkSpace
+      </p>
+
+      <p class="intro__title" id="login-intro-title">
+        <span class="nowrap">Votre espace</span>{{ ' ' }}<span class="nowrap">de travail</span>
+        <span class="intro__title-accent">commence <em>ici.<svg class="intro__swoosh" viewBox="0 0 220 24"
+          aria-hidden="true" focusable="false"><path d="M4 18C60 4 150 2 216 14" /></svg></em></span>
+      </p>
+
+      <p class="intro__text">
+        Un espace de coworking moderne pour travailler, collaborer et donner vie à vos idées.
+      </p>
+
+      <ul class="intro__features">
+        @for (feature of features; track feature.icon) {
+          <li class="feature">
+            <span class="feature__icon"><mat-icon aria-hidden="true">{{ feature.icon }}</mat-icon></span>
+            <span class="feature__label">{{ feature.label }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Partie droite : formulaire de connexion -->
+  <section class="panel" aria-labelledby="login-title">
+    <div class="card">
+      <div class="card__emblem" aria-hidden="true"><app-logo markOnly /></div>
+
+      <div class="card__head">
+        <h1 id="login-title">Bienvenue chez Calma</h1>
+        <p>Connectez-vous pour accéder à votre espace de travail.</p>
+      </div>
+
+      <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        @if (successMessage(); as message) {
+          <app-alert type="success" testId="success-message">{{ message }}</app-alert>
+        }
+        @if (errorMessage(); as message) {
+          <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+        }
+
+        <div class="field" [class.field--invalid]="showError('email')">
+          <label class="field__label" for="email">Adresse e-mail</label>
+          <div class="field__control">
+            <mat-icon class="field__icon" aria-hidden="true">mail_outline</mat-icon>
+            <input id="email" type="email" formControlName="email" autocomplete="email" inputmode="email"
+                   placeholder="nom@exemple.com" [attr.aria-invalid]="showError('email')"
+                   [attr.aria-describedby]="showError('email') ? 'email-error' : null" />
+          </div>
+          @if (showError('email')) {
+            <p class="field__error" id="email-error" data-testid="email-error">
+              @if (hasError('email', 'required')) { L'email est obligatoire. }
+              @else { L'email n'est pas valide. }
+            </p>
+          }
+        </div>
+
+        <div class="field" [class.field--invalid]="showError('motDePasse')">
+          <div class="field__row">
+            <label class="field__label" for="motDePasse">Mot de passe</label>
+            <button type="button" class="link-btn" (click)="showForgotHelp.set(!showForgotHelp())"
+                    [attr.aria-expanded]="showForgotHelp()" aria-controls="forgot-help">
+              Mot de passe oublié ?
+            </button>
+          </div>
+          <div class="field__control">
+            <mat-icon class="field__icon" aria-hidden="true">lock_outline</mat-icon>
+            <input id="motDePasse" [type]="hidePassword() ? 'password' : 'text'" formControlName="motDePasse"
+                   autocomplete="current-password" placeholder="Votre mot de passe"
+                   [attr.aria-invalid]="showError('motDePasse')"
+                   [attr.aria-describedby]="showError('motDePasse') ? 'motDePasse-error' : null" />
+            <button type="button" class="field__toggle" (click)="hidePassword.set(!hidePassword())"
+                    [attr.aria-label]="hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+                    [attr.aria-pressed]="!hidePassword()">
+              <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+          </div>
+          @if (showError('motDePasse')) {
+            <p class="field__error" id="motDePasse-error" data-testid="motDePasse-error">Le mot de passe est obligatoire.</p>
+          }
+        </div>
+
+        @if (showForgotHelp()) {
+          <div class="forgot" id="forgot-help" role="note">
+            <mat-icon aria-hidden="true">support_agent</mat-icon>
+            <p>
+              Pour réinitialiser votre mot de passe, contactez l'accueil Calma WorkSpace :
+              <a [href]="'mailto:' + contact.email">{{ contact.email }}</a> ou
+              <a [href]="contact.phoneHref">{{ contact.phone }}</a>.
+            </p>
+          </div>
+        }
+
+        <button type="submit" class="btn-primary" [disabled]="submitting()" [attr.aria-busy]="submitting()">
+          @if (submitting()) {
+            <mat-progress-spinner class="btn-primary__spinner" mode="indeterminate" [diameter]="20" aria-hidden="true" />
+            <span>Connexion en cours…</span>
+          } @else {
+            <mat-icon class="btn-primary__lead" aria-hidden="true">login</mat-icon>
+            <span>Se connecter</span>
+            <span class="btn-primary__arrow" aria-hidden="true"><mat-icon>arrow_forward</mat-icon></span>
+          }
+        </button>
+      </form>
+
+      <div class="divider" aria-hidden="true"><span>ou</span></div>
+
+      <p class="card__switch">Vous n'avez pas encore de compte ?</p>
+      <a class="btn-secondary" routerLink="/register">
+        <mat-icon aria-hidden="true">person_add_alt</mat-icon>
+        Demander un accès
+      </a>
+
+      <p class="card__secure">
+        <mat-icon aria-hidden="true">verified_user</mat-icon>
+        Vos données sont protégées et sécurisées.
+      </p>
     </div>
 
-    <form class="auth__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      @if (successMessage(); as message) {
-        <app-alert type="success" testId="success-message">{{ message }}</app-alert>
-      }
-      @if (errorMessage(); as message) {
-        <app-alert type="error" testId="error-message">{{ message }}</app-alert>
-      }
-
-      <mat-form-field>
-        <mat-label>Email</mat-label>
-        <input matInput id="email" type="email" formControlName="email" autocomplete="email" inputmode="email" />
-        <mat-error data-testid="email-error">
-          @if (hasError('email', 'required')) { L'email est obligatoire. }
-          @else { L'email n'est pas valide. }
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field>
-        <mat-label>Mot de passe</mat-label>
-        <input matInput id="motDePasse" [type]="hidePassword() ? 'password' : 'text'"
-               formControlName="motDePasse" autocomplete="current-password" />
-        <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())"
-                [attr.aria-label]="hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
-                [attr.aria-pressed]="!hidePassword()">
-          <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
-        </button>
-        <mat-error data-testid="motDePasse-error">Le mot de passe est obligatoire.</mat-error>
-      </mat-form-field>
-
-      <button mat-flat-button type="submit" class="auth__submit" [disabled]="submitting()"
-              [attr.aria-busy]="submitting()">
-        @if (submitting()) {
-          <mat-progress-spinner class="auth__spinner" mode="indeterminate" [diameter]="18" aria-hidden="true" />
-          Connexion en cours…
-        } @else {
-          Se connecter
-        }
-      </button>
-    </form>
-
-    <p class="auth__switch">Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
-  </div>
-</section>
+    <a class="panel__back" routerLink="/">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      Retour à l'accueil
+    </a>
+  </section>
+</div>

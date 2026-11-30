@@ -1,22 +1,22 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { ApiError } from '../../models/auth.models';
 import { AuthService } from '../../services/auth.service';
 import { Alert } from '../../shared/alert/alert';
+import { Logo } from '../../shared/logo/logo';
+import { CONTACT } from '../landing/landing.data';
 
 type FieldName = 'email' | 'motDePasse';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, Alert],
+  imports: [ReactiveFormsModule, RouterLink, NgOptimizedImage, MatIconModule, MatProgressSpinnerModule, Alert, Logo],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -35,6 +35,16 @@ export class Login {
   /** Affichage du mot de passe en clair (bouton œil). */
   protected readonly hidePassword = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
+  /** Aide « Mot de passe oublié ? » : pas de réinitialisation en ligne, on oriente vers l'accueil. */
+  protected readonly showForgotHelp = signal(false);
+  protected readonly contact = CONTACT;
+
+  /** Atouts affichés sous la présentation (partie gauche). */
+  protected readonly features = [
+    { icon: 'meeting_room', label: 'Des espaces adaptés à vos besoins' },
+    { icon: 'event_available', label: 'Une réservation simple et rapide' },
+    { icon: 'groups', label: 'Un environnement collaboratif' },
+  ] as const;
 
   /** Affiché quand on arrive depuis la page d'inscription (?registered=1). */
   protected readonly successMessage = signal<string | null>(

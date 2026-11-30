@@ -16,6 +16,8 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    // Page plein écran (présentation + formulaire) : pas de barre de navigation ni de pied de page génériques
+    data: { publicLayout: true },
     title: 'Connexion - Calma WorkSpace',
   },
   {
