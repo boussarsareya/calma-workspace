@@ -1,0 +1,243 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.state {
+  display: grid;
+  place-items: center;
+  padding: var(--space-5) 0;
+}
+
+.retry {
+  margin-top: var(--space-2);
+}
+
+// Onglets
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--c-border);
+  margin-bottom: var(--space-3);
+}
+
+.tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: -1px;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--c-text-muted);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--c-brand-navy);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    border-bottom-color: var(--c-brand-orange);
+    color: var(--c-brand-navy);
+  }
+}
+
+.tabs__count {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--c-surface-2);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+// Carte de réservation
+.resa {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: auto 1fr auto;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  &--annulee {
+    opacity: 0.75;
+
+    .resa__salle {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.resa__date {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
+  line-height: 1.1;
+}
+
+.resa__jour {
+  font-size: 1.5rem;
+  font-weight: var(--fw-semibold);
+}
+
+.resa__mois {
+  font-size: var(--fs-sm);
+  text-transform: capitalize;
+}
+
+.resa__salle {
+  margin: 0;
+  font-size: var(--fs-lg);
+
+  small {
+    margin-left: 0.4rem;
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-regular);
+  }
+}
+
+.resa__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0.35rem 0 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.resa__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+
+  @include bp.up(bp.$md) {
+    flex-direction: column;
+    align-items: flex-end;
+    grid-column: auto;
+  }
+}
+
+// Badges : couleur + icône + libellé (jamais la couleur seule)
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem 0.25rem 0.4rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &--CONFIRMEE {
+    background: var(--c-info-bg);
+    color: var(--c-info);
+  }
+
+  &--TERMINEE {
+    background: var(--c-neutral-bg);
+    color: var(--c-neutral);
+  }
+
+  &--ANNULEE {
+    background: var(--c-error-bg);
+    color: var(--c-error);
+  }
+
+  &--EN_ATTENTE {
+    background: var(--c-warning-bg);
+    color: var(--c-warning);
+  }
+
+  &--PAYE {
+    background: var(--c-success-bg);
+    color: var(--c-success);
+  }
+}
+
+// État vide
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-2);
+  border: 1px dashed var(--c-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    font-size: var(--fs-lg);
+  }
+
+  p {
+    margin: 0 0 var(--space-1);
+    color: var(--c-text-muted);
+  }
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
+}

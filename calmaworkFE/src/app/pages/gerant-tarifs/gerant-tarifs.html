@@ -1,0 +1,116 @@
+<div class="page-wrap">
+  <app-page-hero eyebrow="Tarification" eyebrowIcon="sell" title="Tarifs des salles" image="images/IMG_2315.JPG"
+                 description="Définissez le tarif horaire et le tarif journalier de chaque type de salle pour piloter la facturation." />
+
+  <aside class="info" aria-label="Comment les tarifs sont appliqués">
+    <mat-icon aria-hidden="true">lightbulb</mat-icon>
+    <p>
+      Une réservation est facturée au <strong>tarif horaire</strong>, au prorata de sa durée, sans jamais dépasser le
+      <strong>tarif journalier</strong> : le montant le plus avantageux pour le client est retenu. Les nouveaux tarifs
+      s'appliquent aux <strong>nouvelles réservations</strong> ; les réservations déjà enregistrées gardent leur montant.
+    </p>
+  </aside>
+
+  @if (loadError(); as message) {
+    <app-alert type="error" testId="load-error">{{ message }}</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost retry" (click)="load()">Réessayer</button>
+  } @else if (cartes() === null) {
+    <app-loading-state label="Chargement des tarifs…" />
+  } @else {
+    <p class="status" data-testid="nb-configures">
+      <mat-icon aria-hidden="true">{{ nbConfigures() === cartes()!.length ? 'task_alt' : 'pending' }}</mat-icon>
+      {{ nbConfigures() }} / {{ cartes()!.length }} types de salle tarifés
+    </p>
+
+    @if (successMessage(); as message) {
+      <app-alert type="success" testId="success-message">{{ message }}</app-alert>
+    }
+
+    <div class="tarifs">
+      @for (carte of cartes()!; track carte.typeSalle) {
+        <section class="tarif" [class.is-dirty]="carte.form.dirty" [attr.aria-labelledby]="'titre-' + carte.typeSalle"
+                 [attr.data-testid]="'carte-' + carte.typeSalle">
+          <header class="tarif__header">
+            <span class="tarif__icon" aria-hidden="true"><mat-icon>{{ typeIcons[carte.typeSalle] }}</mat-icon></span>
+            <h2 class="tarif__title" [id]="'titre-' + carte.typeSalle">{{ carte.libelle }}</h2>
+            @if (carte.saved().configure) {
+              <span class="tag tag--ok"><mat-icon aria-hidden="true">check_circle</mat-icon> Tarifé</span>
+            } @else {
+              <span class="tag tag--todo" [attr.data-testid]="'non-configure-' + carte.typeSalle">
+                <mat-icon aria-hidden="true">info</mat-icon> Aucun tarif
+              </span>
+            }
+          </header>
+
+          <form class="tarif__form" [formGroup]="carte.form" (input)="onInput()" (ngSubmit)="saveAll()" novalidate>
+            @if (carte.error(); as message) {
+              <app-alert type="error" [testId]="'error-' + carte.typeSalle">{{ message }}</app-alert>
+            }
+
+            <mat-form-field>
+              <mat-label>Tarif horaire</mat-label>
+              <input matInput type="number" min="0.1" step="0.5" inputmode="decimal" formControlName="tarifHoraire"
+                     [id]="carte.typeSalle + '-horaire'" />
+              <span matTextSuffix>DT / h</span>
+              <mat-error [attr.data-testid]="'horaire-error-' + carte.typeSalle">
+                @if (serverError(carte, 'tarifHoraire'); as msg) { {{ msg }} }
+                @else if (hasError(carte, 'tarifHoraire', 'required')) { Le tarif horaire est obligatoire. }
+                @else if (hasError(carte, 'tarifHoraire', 'min')) { Le tarif horaire doit être d'au moins 0,1 DT. }
+                @else if (hasError(carte, 'tarifHoraire', 'max')) { Le tarif ne peut pas dépasser 100 000 DT. }
+                @else { Montant invalide (3 décimales au plus). }
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Tarif journalier</mat-label>
+              <input matInput type="number" min="0.1" step="0.5" inputmode="decimal" formControlName="tarifJournalier"
+                     [id]="carte.typeSalle + '-journalier'" />
+              <span matTextSuffix>DT / jour</span>
+              <mat-error [attr.data-testid]="'journalier-error-' + carte.typeSalle">
+                @if (serverError(carte, 'tarifJournalier'); as msg) { {{ msg }} }
+                @else if (hasError(carte, 'tarifJournalier', 'required')) { Le tarif journalier est obligatoire. }
+                @else if (hasError(carte, 'tarifJournalier', 'min')) { Le tarif journalier doit être d'au moins 0,1 DT. }
+                @else if (hasError(carte, 'tarifJournalier', 'max')) { Le tarif ne peut pas dépasser 100 000 DT. }
+                @else { Montant invalide (3 décimales au plus). }
+              </mat-error>
+            </mat-form-field>
+
+            @if (crossError(carte)) {
+              <p class="tarif__cross-error" role="alert" [attr.data-testid]="'cross-error-' + carte.typeSalle">
+                <mat-icon aria-hidden="true">error</mat-icon> Le tarif journalier doit être au moins égal au tarif horaire.
+              </p>
+            }
+
+            @if (apercu(carte); as a) {
+              <div class="apercu" [attr.data-testid]="'apercu-' + carte.typeSalle">
+                <dl><div><dt>Réservation de {{ dureeExemple }}</dt><dd>{{ a.exemple }}</dd></div></dl>
+                <p class="apercu__seuil">{{ a.seuil }}</p>
+              </div>
+            }
+          </form>
+        </section>
+      }
+    </div>
+
+    <div class="actions" [class.is-visible]="nbModifiees() > 0">
+      <span class="actions__info" role="status">
+        @if (nbModifiees() > 0) {
+          {{ nbModifiees() }} type{{ nbModifiees() > 1 ? 's' : '' }} de salle modifié{{ nbModifiees() > 1 ? 's' : '' }}
+        } @else {
+          Aucune modification en cours
+        }
+      </span>
+      @if (nbModifiees() > 0) {
+        <button type="button" class="cw-btn cw-btn--ghost" (click)="cancel()" [disabled]="saving()">Annuler</button>
+      }
+      <button type="button" class="cw-btn cw-btn--cta" data-testid="save-all" (click)="saveAll()"
+              [disabled]="saving() || nbModifiees() === 0" [attr.aria-busy]="saving()">
+        @if (saving()) {
+          <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Enregistrement…
+        } @else {
+          <mat-icon aria-hidden="true">save</mat-icon> Enregistrer les tarifs
+        }
+      </button>
+    </div>
+  }
+</div>

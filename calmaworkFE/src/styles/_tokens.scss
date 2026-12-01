@@ -46,6 +46,8 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
   --c-on-cta: #13283d;
   // Tracés de graphiques : orange assombri pour 3:1 sur blanc (#ff8400 n'atteint que 2,46:1)
   --c-chart-line: #e07000;
+  // Barres (une série) : bleu de la famille navy, validé (luminosité, chroma, contraste 3:1 sur blanc)
+  --c-chart-bar: #2f6fa8;
 
   // Sémantiques : texte / fond
   --c-success: #1e6b3e;
@@ -103,6 +105,7 @@ $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Ar
   --c-cta-hover: #ffa040;
   --c-on-cta: #13283d;
   --c-chart-line: #ffa64d;
+  --c-chart-bar: #5a9be0;
 
   --c-success: #7fd3a0;
   --c-success-bg: #17301f;

@@ -13,6 +13,8 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { label: 'Gestion des salles', route: '/gerant/salles', icon: 'meeting_room' },
   { label: 'Réservations', route: '/gerant/reservations', icon: 'event_note', soon: true },
   { label: 'Règles de réservation', route: '/gerant/regles', icon: 'rule' },
+  { label: 'Tarification', route: '/gerant/tarifs', icon: 'sell' },
   { label: 'Rapports', route: '/gerant/rapports', icon: 'insert_chart', soon: true },
+  { label: 'Mon profil', route: '/gerant/profil', icon: 'account_circle' },
   { label: 'Paramètres', route: '/gerant/parametres', icon: 'settings', soon: true },
 ];

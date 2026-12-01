@@ -1,0 +1,94 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.state {
+  display: grid;
+  place-items: center;
+  padding: var(--space-5) 0;
+}
+
+.retry {
+  margin-top: var(--space-2);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-3);
+  align-items: start;
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: var(--space-1);
+}
+
+.card__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
+}
+
+.card__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.card__sub {
+  margin: 0.25rem 0 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.card__eye {
+  margin-left: auto;
+}
+
+.row {
+  display: grid;
+  gap: var(--space-1);
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.field-error {
+  margin: -0.5rem 0 0;
+  color: var(--c-error);
+  font-size: var(--fs-sm);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-1);
+}

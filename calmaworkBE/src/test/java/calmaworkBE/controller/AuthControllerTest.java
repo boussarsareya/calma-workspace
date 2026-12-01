@@ -192,7 +192,7 @@ class AuthControllerTest {
     @DisplayName("US02 CA1 - identifiants valides : 200 avec JWT et infos minimales, sans mot de passe")
     void login_withValidCredentials_returns200WithToken() throws Exception {
         when(authService.login(any())).thenReturn(new LoginResponse("jwt-xyz", "Bearer", 3600,
-                new UserSummary(7L, "Ben Salah", Profil.DEVELOPPEUR, Role.INSCRIT)));
+                new UserSummary(7L, "Ben Salah", "Sami", Profil.DEVELOPPEUR, Role.INSCRIT)));
 
         mockMvc.perform(post(LOGIN).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"amine@example.com\",\"motDePasse\":\"motdepasse123\"}"))
@@ -288,7 +288,7 @@ class AuthControllerTest {
     @Test
     @DisplayName("US02 CA4 - avec un token valide, un endpoint protégé est accessible")
     void protectedEndpoint_withValidToken_returns200() throws Exception {
-        when(authService.currentUser(any())).thenReturn(new UserSummary(7L, "Ben Salah", Profil.ETUDIANT, Role.INSCRIT));
+        when(authService.currentUser(any())).thenReturn(new UserSummary(7L, "Ben Salah", "Sami", Profil.ETUDIANT, Role.INSCRIT));
 
         mockMvc.perform(get(ME).header("Authorization", bearer(Role.INSCRIT)))
                 .andExpect(status().isOk())

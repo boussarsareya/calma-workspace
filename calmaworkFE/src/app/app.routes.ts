@@ -32,6 +32,29 @@ export const routes: Routes = [
     canActivate: [authGuard],
     title: 'Accueil - Calma WorkSpace',
   },
+  // Extension 10 : profil de l'utilisateur connecté, tous rôles confondus
+  {
+    path: 'profil',
+    loadComponent: () => import('./pages/profil/profil').then((m) => m.ProfilPage),
+    canActivate: [authGuard],
+    title: 'Mon profil - Calma WorkSpace',
+  },
+  // US09 : réservation d'une salle, réservée aux inscrits (le serveur renvoie aussi 403 aux autres rôles)
+  {
+    path: 'reserver',
+    loadComponent: () => import('./pages/reserver/reserver').then((m) => m.Reserver),
+    canActivate: [roleGuard],
+    data: { roles: ['INSCRIT'] },
+    title: 'Réserver une salle - Calma WorkSpace',
+  },
+  // US12 : suivi de ses réservations (à venir / passées), réservé aux inscrits
+  {
+    path: 'mes-reservations',
+    loadComponent: () => import('./pages/mes-reservations/mes-reservations').then((m) => m.MesReservationsPage),
+    canActivate: [roleGuard],
+    data: { roles: ['INSCRIT'] },
+    title: 'Mes réservations - Calma WorkSpace',
+  },
   // Espace gérant : menu latéral (data.adminLayout), réservé au rôle GERANT (roleGuard + data.roles)
   {
     path: 'gerant',
@@ -58,6 +81,17 @@ export const routes: Routes = [
         path: 'regles',
         loadComponent: () => import('./pages/gerant-regles/gerant-regles').then((m) => m.GerantRegles),
         title: 'Règles de réservation - Calma WorkSpace',
+      },
+      {
+        path: 'tarifs',
+        loadComponent: () => import('./pages/gerant-tarifs/gerant-tarifs').then((m) => m.GerantTarifs),
+        title: 'Tarification - Calma WorkSpace',
+      },
+      // Même page « Mon profil », dans la mise en page de l'espace gérant
+      {
+        path: 'profil',
+        loadComponent: () => import('./pages/profil/profil').then((m) => m.ProfilPage),
+        title: 'Mon profil - Calma WorkSpace',
       },
       // Fonctionnalités pas encore développées : page « Bientôt disponible »
       ...(['reservations', 'rapports', 'parametres'] as const).map((path) => ({

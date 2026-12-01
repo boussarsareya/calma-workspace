@@ -17,6 +17,11 @@ export class RegleReservationService {
     return this.http.get<RegleReservation[]>(this.base);
   }
 
+  /** Règles d'un type de salle (valeurs par défaut s'il n'est pas paramétré). */
+  get(typeSalle: TypeSalle): Observable<RegleReservation> {
+    return this.http.get<RegleReservation>(`${this.base}/${typeSalle}`);
+  }
+
   /** Crée ou met à jour les règles d'un type (400 si invalide). */
   save(typeSalle: TypeSalle, request: RegleReservationRequest): Observable<RegleReservation> {
     return this.http.put<RegleReservation>(`${this.base}/${typeSalle}`, request);

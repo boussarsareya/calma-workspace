@@ -5,6 +5,7 @@ import calmaworkBE.dao.SalleRepository;
 import calmaworkBE.dao.UserRepository;
 import calmaworkBE.dto.ConformiteReservation;
 import calmaworkBE.dto.CreateReservationRequest;
+import calmaworkBE.dto.MesReservationsResponse;
 import calmaworkBE.dto.RegleReservationResponse;
 import calmaworkBE.dto.ReservationCreatedResponse;
 import calmaworkBE.entities.Reservation;
@@ -166,5 +167,32 @@ class ReservationServiceImplTest {
                 .isInstanceOf(BusinessValidationException.class)
                 .satisfies(e -> assertThat(((BusinessValidationException) e).getFieldErrors().getFirst().field())
                         .isEqualTo("date"));
+    }
+
+    @Test
+    @DisplayName("US12 : répartition à venir / passées selon l'heure de fin, tri et statut TERMINEE calculé")
+    void mesReservations() {
+        // Horloge fixée au 01/01/2030 00:00
+        LocalDate demain = LocalDate.of(2030, 1, 2);
+        LocalDate hier = LocalDate.of(2029, 12, 31);
+        Reservation futureLoin = Reservation.builder().id(1L).user(inscrit).salle(salle)
+                .dateDebut(demain.plusDays(5).atTime(10, 0)).dateFin(demain.plusDays(5).atTime(11, 0)).build();
+        Reservation futureProche = Reservation.builder().id(2L).user(inscrit).salle(salle)
+                .dateDebut(demain.atTime(10, 0)).dateFin(demain.atTime(11, 0)).build();
+        Reservation finieHier = Reservation.builder().id(3L).user(inscrit).salle(salle)
+                .dateDebut(hier.atTime(10, 0)).dateFin(hier.atTime(11, 0)).build();
+        Reservation annuleeFuture = Reservation.builder().id(4L).user(inscrit).salle(salle).statut(StatutReservation.ANNULEE)
+                .dateDebut(demain.atTime(15, 0)).dateFin(demain.atTime(16, 0)).build();
+        when(reservationRepository.findByUserIdWithSalle(1L))
+                .thenReturn(List.of(finieHier, futureProche, annuleeFuture, futureLoin)); // triées par début
+
+        MesReservationsResponse res = service.mesReservations("inscrit@calma.tn");
+
+        assertThat(res.aVenir()).extracting(r -> r.id()).containsExactly(2L, 1L);
+        assertThat(res.passees()).extracting(r -> r.id()).containsExactly(4L, 3L);
+        assertThat(res.passees()).extracting(r -> r.statut())
+                .containsExactly(StatutReservation.ANNULEE, StatutReservation.TERMINEE);
+        // Le statut calculé n'est pas écrit en base
+        assertThat(finieHier.getStatut()).isEqualTo(StatutReservation.CONFIRMEE);
     }
 }

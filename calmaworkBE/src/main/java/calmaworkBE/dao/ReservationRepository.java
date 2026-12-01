@@ -41,4 +41,14 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                                          @Param("debut") LocalDateTime debut,
                                          @Param("fin") LocalDateTime fin,
                                          @Param("exclu") StatutReservation exclu);
+
+    /** US12 : réservations d'un utilisateur avec leur salle (une seule requête), de la plus ancienne à la plus récente. */
+    @Query("select r from Reservation r join fetch r.salle where r.user.id = :userId order by r.dateDebut asc, r.id asc")
+    List<Reservation> findByUserIdWithSalle(@Param("userId") Long userId);
+
+    /** US08 : réservations non annulées, toutes salles, qui chevauchent [debut, fin[ (une requête pour la frise du jour). */
+    @Query("select r from Reservation r join fetch r.salle where r.statut <> :exclu "
+            + "and r.dateDebut < :fin and r.dateFin > :debut")
+    List<Reservation> findActivesEntre(@Param("debut") LocalDateTime debut, @Param("fin") LocalDateTime fin,
+                                       @Param("exclu") StatutReservation exclu);
 }

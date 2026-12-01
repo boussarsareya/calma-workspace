@@ -1,0 +1,262 @@
+:host {
+  display: block;
+  overflow-x: auto;
+}
+
+// Couleurs des états : jamais la couleur seule (texture sur occupé / indisponible, légende, info-bulle)
+$libre: #cfeadb;
+$libre-bord: #5fae80;
+$occupe: #ffd9ad;
+$occupe-bord: #e07000;
+$indispo: #eceae6;
+$selection: #2f6fa8;
+
+.tl {
+  --label-w: 15.5rem;
+
+  position: relative;
+  min-width: 38rem;
+  user-select: none;
+}
+
+.tl__row {
+  display: grid;
+  grid-template-columns: var(--label-w) 1fr;
+  align-items: stretch;
+  min-height: 3.6rem;
+
+  & + & {
+    border-top: 1px solid var(--c-border);
+  }
+
+  &--head {
+    min-height: 2rem;
+    border-bottom: 1px solid var(--c-border);
+  }
+}
+
+.tl__label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.45rem 0.75rem 0.45rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+
+  &--head {
+    cursor: default;
+    color: var(--c-text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+.tl__thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.tl__name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+
+  strong {
+    overflow: hidden;
+    color: var(--c-brand-navy);
+    font-size: var(--fs-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    overflow: hidden;
+    color: var(--c-text-muted);
+    font-size: var(--fs-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.tl__status {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--c-text-muted);
+  font-size: 20px;
+  opacity: 0.6;
+}
+
+.tl__row.is-libre .tl__status {
+  color: var(--c-success);
+  opacity: 1;
+}
+
+.tl__row:not(.is-libre):not(.tl__row--head) .tl__name {
+  opacity: 0.7;
+}
+
+// ---------------------------------------------------------------- Axe
+.tl__axis {
+  position: relative;
+  container-type: inline-size;
+}
+
+// Frise étroite : une heure sur deux pour éviter que les libellés se chevauchent
+@container (max-width: 40rem) {
+  .tl__hour--odd {
+    display: none;
+  }
+}
+
+.tl__hour {
+  position: absolute;
+  bottom: 0.4rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+
+  &--first {
+    transform: none;
+  }
+
+  &--last {
+    transform: translateX(-100%);
+  }
+}
+
+// ---------------------------------------------------------------- Pistes
+.tl__body {
+  position: relative;
+}
+
+.tl__track {
+  position: relative;
+  margin-block: 0.55rem;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 6px;
+  // 2px d'espace entre segments voisins
+  margin-inline: 1px;
+
+  &--libre {
+    border: 1px solid $libre-bord;
+    background: $libre;
+  }
+
+  &--occupe {
+    border: 1px solid $occupe-bord;
+    background: repeating-linear-gradient(135deg, $occupe 0 6px, #ffc78a 6px 9px);
+  }
+
+  &--indisponible {
+    background: repeating-linear-gradient(45deg, $indispo 0 5px, #e2dfd9 5px 7px);
+  }
+}
+
+.tl__gridline {
+  position: absolute;
+  top: -0.55rem;
+  bottom: -0.55rem;
+  width: 1px;
+  background: rgb(255 255 255 / 70%);
+  pointer-events: none;
+}
+
+.tl__empty {
+  margin: 0;
+  padding: 1.5rem 0;
+  color: var(--c-text-muted);
+  text-align: center;
+}
+
+// ---------------------------------------------------------------- Sélection
+.sel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--label-w) + (100% - var(--label-w)) * var(--sel-start) / 100);
+  width: calc((100% - var(--label-w)) * var(--sel-width) / 100);
+  pointer-events: none;
+}
+
+// La bande couvre toutes les lignes ; les poignées dépassent au-dessus de l'axe
+.sel__band {
+  position: absolute;
+  inset: 0;
+  border-inline: 2px solid $selection;
+  background: rgb(47 111 168 / 16%);
+  cursor: grab;
+  pointer-events: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+}
+
+.tl.is-dragging .sel__band {
+  cursor: grabbing;
+}
+
+.sel__handle {
+  position: absolute;
+  top: -2.1rem;
+  bottom: 0;
+  width: 18px;
+  cursor: ew-resize;
+  pointer-events: auto;
+
+  &--start {
+    left: -9px;
+  }
+
+  &--end {
+    right: -9px;
+  }
+
+  &:focus-visible .sel__flag {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+}
+
+.sel__flag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: $selection;
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}

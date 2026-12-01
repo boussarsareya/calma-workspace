@@ -73,6 +73,21 @@ export class AuthService {
     );
   }
 
+  /**
+   * Après modification du profil : si le serveur a émis un nouveau token (email changé), il remplace la session ;
+   * sinon seules les informations affichées (nom, profil) sont rafraîchies.
+   */
+  applyProfilUpdate(user: UserResponse, session: LoginResponse | null): void {
+    if (session) {
+      this.startSession(session);
+      return;
+    }
+    const current = this.session();
+    if (current) {
+      this.persist({ ...current, user: { ...current.user, nom: user.nom, prenom: user.prenom, profil: user.profil } });
+    }
+  }
+
   /** Token à envoyer au serveur, ou null s'il n'y a pas de session valide (expirée = supprimée). */
   getToken(): string | null {
     return this.hasValidSession() ? this.session()!.token : null;

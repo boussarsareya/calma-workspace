@@ -20,13 +20,24 @@
 
     <div class="topbar__actions">
       @if (isAuthenticated()) {
-        <div class="userinfo">
-          <span class="userinfo__name" data-testid="user-name">{{ user()?.nom }}</span>
-          <span class="userinfo__role">{{ roleLabel() }}</span>
-        </div>
-        <button mat-stroked-button type="button" data-testid="logout-button" (click)="logout()">
-          <mat-icon aria-hidden="true">logout</mat-icon>
-          Se déconnecter
+        @if (isInscrit()) {
+          <a class="iconbtn" routerLink="/reserver" aria-label="Rechercher une salle" title="Rechercher une salle"
+             data-testid="search-button">
+            <mat-icon aria-hidden="true">search</mat-icon>
+          </a>
+          <button type="button" class="iconbtn" [matMenuTriggerFor]="notifMenu" (menuOpened)="loadNotifications()"
+                  aria-label="Notifications" data-testid="notifications-button">
+            <mat-icon aria-hidden="true">notifications</mat-icon>
+          </button>
+        }
+        <button type="button" class="userinfo" [matMenuTriggerFor]="accountMenu" aria-label="Menu du compte"
+                data-testid="account-button">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="userinfo__text">
+            <span class="userinfo__name" data-testid="user-name">{{ displayName() }}</span>
+            <span class="userinfo__role">{{ roleLabel() }}</span>
+          </span>
+          <mat-icon class="userinfo__chevron" aria-hidden="true">expand_more</mat-icon>
         </button>
       } @else {
         <a mat-button routerLink="/login">Connexion</a>
@@ -42,10 +53,45 @@
   </div>
 </header>
 
+<mat-menu #accountMenu="matMenu" xPosition="before">
+  <a mat-menu-item routerLink="/profil">
+    <mat-icon aria-hidden="true">account_circle</mat-icon><span>Mon profil</span>
+  </a>
+  @if (isInscrit()) {
+    <a mat-menu-item routerLink="/mes-reservations">
+      <mat-icon aria-hidden="true">event_note</mat-icon><span>Mes réservations</span>
+    </a>
+  }
+  <button mat-menu-item type="button" data-testid="logout-button" (click)="logout()">
+    <mat-icon aria-hidden="true">logout</mat-icon><span>Se déconnecter</span>
+  </button>
+</mat-menu>
+
+<mat-menu #notifMenu="matMenu" xPosition="before" class="notif-menu">
+  <p class="notif-menu__title">Notifications</p>
+  @if (notifications(); as list) {
+    @for (n of list; track n.message) {
+      <div class="notif-item">
+        <mat-icon aria-hidden="true">{{ n.icon }}</mat-icon>
+        <span><strong>{{ n.message }}</strong><small>{{ n.detail }}</small></span>
+      </div>
+    } @empty {
+      <p class="notif-menu__empty">
+        {{ notificationsError() ? 'Impossible de charger vos notifications.' : 'Aucune notification pour le moment.' }}
+      </p>
+    }
+    <a mat-menu-item routerLink="/mes-reservations">
+      <mat-icon aria-hidden="true">event_note</mat-icon><span>Voir mes réservations</span>
+    </a>
+  } @else {
+    <p class="notif-menu__empty">Chargement…</p>
+  }
+</mat-menu>
+
 <mat-menu #mobileMenu="matMenu" xPosition="before">
   @if (isAuthenticated()) {
     <div class="menu-user">
-      <strong>{{ user()?.nom }}</strong>
+      <strong>{{ displayName() }}</strong>
       <span>{{ roleLabel() }}</span>
     </div>
     @for (item of items(); track item.route) {

@@ -1,0 +1,197 @@
+:host {
+  display: block;
+}
+
+.chart__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.chart__total {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+
+  strong {
+    color: var(--c-text);
+    font-size: var(--fs-lg);
+  }
+}
+
+.chart__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+}
+
+// --- Tracé ---
+$plot-h: 180px;
+$label-h: 1.6rem;
+
+.plot {
+  position: relative;
+  height: calc(#{$plot-h} + #{$label-h});
+  padding-left: 1.75rem;
+}
+
+// Grille recessive : traits fins, une teinte au-dessus de la surface
+.plot__grid {
+  position: absolute;
+  inset: 0 0 $label-h 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.plot__tick {
+  position: relative;
+  border-top: 1px solid var(--c-surface-3);
+
+  span {
+    position: absolute;
+    top: -0.55rem;
+    left: 0;
+    color: var(--c-text-muted);
+    font-size: var(--fs-xs);
+    line-height: 1;
+  }
+}
+
+.plot__cols {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: 100%;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+  cursor: default;
+
+  &:focus-visible .col__track {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+// Zone de survol pleine hauteur (plus grande que la barre)
+.col__track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: $plot-h;
+}
+
+.col__bar {
+  width: min(24px, 45%);
+  min-height: 0;
+  border-radius: 4px 4px 0 0; // arrondi côté valeur, carré sur la ligne de base
+  background: var(--c-chart-bar);
+  transition: height 0.4s ease, opacity 0.15s ease;
+}
+
+.col.is-active .col__bar {
+  opacity: 0.85;
+}
+
+.col__value {
+  position: absolute;
+  left: 50%;
+  margin-bottom: 0.3rem;
+  transform: translateX(-50%);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.col__label {
+  height: $label-h;
+  padding-top: 0.4rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  text-transform: capitalize;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% - 0.5rem);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 9rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  box-shadow: 0 6px 18px rgb(19 40 61 / 14%);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  strong {
+    text-transform: capitalize;
+  }
+
+  span {
+    color: var(--c-text-muted);
+  }
+}
+
+// --- Tableau ---
+.chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+
+  th,
+  td {
+    padding: 0.45rem 0.25rem;
+    border-bottom: 1px solid var(--c-border);
+    text-align: left;
+  }
+
+  td {
+    text-align: right;
+  }
+
+  tbody th {
+    font-weight: var(--fw-medium);
+    text-transform: capitalize;
+  }
+
+  thead th:not(:first-child) {
+    text-align: right;
+  }
+}

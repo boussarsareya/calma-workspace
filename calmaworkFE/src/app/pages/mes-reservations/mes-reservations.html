@@ -1,0 +1,79 @@
+<section class="container page">
+  <header class="page__header head">
+    <div>
+      <h1>Mes réservations</h1>
+      <p>Suivez vos activités à venir et retrouvez votre historique.</p>
+    </div>
+    <a class="cw-btn cw-btn--cta" routerLink="/reserver">
+      <mat-icon aria-hidden="true">add</mat-icon> Nouvelle réservation
+    </a>
+  </header>
+
+  @if (loading()) {
+    <div class="state"><mat-progress-spinner mode="indeterminate" [diameter]="36" aria-label="Chargement de vos réservations" /></div>
+  } @else if (loadError()) {
+    <app-alert type="error">Impossible de charger vos réservations.</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost retry" (click)="load()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
+  } @else {
+    <div class="tabs" role="tablist" aria-label="Période">
+      <button type="button" role="tab" id="tab-aVenir" class="tabs__tab" aria-controls="panel"
+              [class.is-active]="onglet() === 'aVenir'" [attr.aria-selected]="onglet() === 'aVenir'"
+              [attr.tabindex]="onglet() === 'aVenir' ? 0 : -1" data-testid="tab-aVenir"
+              (click)="select('aVenir')" (keydown)="onTabKeydown($event)">
+        À venir <span class="tabs__count">{{ nbAVenir() }}</span>
+      </button>
+      <button type="button" role="tab" id="tab-passees" class="tabs__tab" aria-controls="panel"
+              [class.is-active]="onglet() === 'passees'" [attr.aria-selected]="onglet() === 'passees'"
+              [attr.tabindex]="onglet() === 'passees' ? 0 : -1" data-testid="tab-passees"
+              (click)="select('passees')" (keydown)="onTabKeydown($event)">
+        Passées <span class="tabs__count">{{ nbPassees() }}</span>
+      </button>
+    </div>
+
+    <div id="panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + onglet()" class="panel">
+      @for (r of liste(); track r.id) {
+        <article class="resa" [class.resa--annulee]="r.statut === 'ANNULEE'" [attr.data-testid]="'reservation-' + r.id">
+          <div class="resa__date" aria-hidden="true">
+            <span class="resa__jour">{{ r.date.slice(8, 10) }}</span>
+            <span class="resa__mois">{{ moisCourt(r.date) }}</span>
+          </div>
+
+          <div class="resa__body">
+            <h2 class="resa__salle">{{ r.salleNom }} <small>{{ r.salleTypeLibelle }}</small></h2>
+            <p class="resa__meta">
+              <span><mat-icon aria-hidden="true">calendar_today</mat-icon>{{ formatDate(r.date) }}</span>
+              <span data-testid="creneau"><mat-icon aria-hidden="true">schedule</mat-icon>{{ r.heureDebut }} – {{ r.heureFin }}</span>
+              <span data-testid="type">
+                <mat-icon aria-hidden="true">{{ r.typeReservation === 'GROUPE' ? 'groups' : 'person' }}</mat-icon>{{ typeLabel(r) }}
+              </span>
+            </p>
+          </div>
+
+          <div class="resa__badges">
+            <span class="badge" [class]="'badge badge--' + r.statut" data-testid="statut">
+              <mat-icon aria-hidden="true">{{ statutLabels[r.statut].icon }}</mat-icon>{{ statutLabels[r.statut].label }}
+            </span>
+            <span class="badge" [class]="'badge badge--' + r.statutPaiement" data-testid="paiement">
+              <mat-icon aria-hidden="true">{{ paiementLabels[r.statutPaiement].icon }}</mat-icon>{{ paiementLabels[r.statutPaiement].label }}
+            </span>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty" data-testid="empty-state">
+          <span class="empty__icon" aria-hidden="true"><mat-icon>{{ onglet() === 'aVenir' ? 'event_available' : 'history' }}</mat-icon></span>
+          <h2>{{ onglet() === 'aVenir' ? 'Aucune réservation à venir' : 'Aucune réservation passée' }}</h2>
+          <p>
+            {{ onglet() === 'aVenir'
+              ? 'Trouvez une salle adaptée à votre activité, seul ou en groupe.'
+              : 'Vos réservations terminées ou annulées apparaîtront ici.' }}
+          </p>
+          <a class="cw-btn cw-btn--cta" routerLink="/reserver" data-testid="empty-cta">
+            <mat-icon aria-hidden="true">search</mat-icon> Rechercher une salle
+          </a>
+        </div>
+      }
+    </div>
+  }
+</section>

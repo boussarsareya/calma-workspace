@@ -65,6 +65,8 @@ export interface LoginRequest {
 export interface UserSummary {
   id: number;
   nom: string;
+  /** Absent des sessions ouvertes avant son ajout : utiliser `nom` à défaut. */
+  prenom?: string;
   profil: Profil;
   role: Role;
 }

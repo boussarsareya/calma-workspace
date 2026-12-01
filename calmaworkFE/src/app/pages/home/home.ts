@@ -5,11 +5,12 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { PROFIL_OPTIONS, ROLE_LABELS } from '../../models/auth.models';
 import { AuthService } from '../../services/auth.service';
+import { StudentDashboard } from '../student-dashboard/student-dashboard';
 
-/** Page protégée (authGuard) : première page visible après la connexion. */
+/** Page protégée (authGuard) : première page après la connexion. Tableau de bord pour un inscrit, compte pour un agent. */
 @Component({
   selector: 'app-home',
-  imports: [MatIconModule],
+  imports: [MatIconModule, StudentDashboard],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
