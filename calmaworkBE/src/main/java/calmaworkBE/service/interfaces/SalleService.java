@@ -12,6 +12,9 @@ public interface SalleService {
     /** Toutes les salles, actives ou non, de la plus récente à la plus ancienne. */
     List<SalleResponse> listSalles();
 
+    /** Salles actives (proposées à la réservation), par ordre alphabétique : catalogue des inscrits (US09). */
+    List<SalleResponse> listSallesActives();
+
     /**
      * @throws calmaworkBE.exception.SalleNomAlreadyUsedException si le nom est déjà pris
      * @throws calmaworkBE.exception.BusinessValidationException  si un équipement sélectionné n'existe pas

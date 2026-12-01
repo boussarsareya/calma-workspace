@@ -1,6 +1,7 @@
 package calmaworkBE.dao;
 
 import calmaworkBE.entities.Reservation;
+import calmaworkBE.entities.enums.StatutReservation;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,4 +30,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     @Query("select r from Reservation r join fetch r.salle order by r.dateCreation desc")
     List<calmaworkBE.entities.Reservation> findRecentes(Pageable pageable);
+
+    /**
+     * US09 : réservations non annulées de la salle qui chevauchent [debut, fin[ (bornes déjà élargies du temps de
+     * battement par l'appelant). Deux créneaux qui se touchent exactement ne se chevauchent pas.
+     */
+    @Query("select r from Reservation r where r.salle.id = :salleId and r.statut <> :exclu "
+            + "and r.dateDebut < :fin and r.dateFin > :debut order by r.dateDebut")
+    List<Reservation> findChevauchements(@Param("salleId") Long salleId,
+                                         @Param("debut") LocalDateTime debut,
+                                         @Param("fin") LocalDateTime fin,
+                                         @Param("exclu") StatutReservation exclu);
 }

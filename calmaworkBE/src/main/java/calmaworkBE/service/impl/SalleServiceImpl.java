@@ -47,6 +47,14 @@ public class SalleServiceImpl implements SalleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<SalleResponse> listSallesActives() {
+        return salleRepository.findAllByActifTrue(Sort.by("nom", "id")).stream()
+                .map(salleMapper::toResponse)
+                .toList();
+    }
+
+    @Override
     @Transactional
     public SalleResponse createSalle(SalleRequest request) {
         String nom = SalleMapper.normalizeNom(request.nom());

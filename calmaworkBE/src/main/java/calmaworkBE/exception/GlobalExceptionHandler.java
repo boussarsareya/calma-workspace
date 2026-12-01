@@ -64,6 +64,12 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request, List.of());
     }
 
+    /** 409 : créneau déjà réservé (chevauchement ou temps de battement non respecté, US09). */
+    @ExceptionHandler(ReservationConflictException.class)
+    public ResponseEntity<ApiError> handleReservationConflict(ReservationConflictException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request, List.of());
+    }
+
     /** 400 : règle métier non respectée, avec les erreurs par champ. */
     @ExceptionHandler(BusinessValidationException.class)
     public ResponseEntity<ApiError> handleBusinessValidation(BusinessValidationException ex, HttpServletRequest request) {

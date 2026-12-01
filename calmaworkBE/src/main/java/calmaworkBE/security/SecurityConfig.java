@@ -57,6 +57,9 @@ public class SecurityConfig {
                         // US06 : règles de réservation lisibles par tout utilisateur connecté, modifiables par le gérant
                         .requestMatchers(HttpMethod.GET, "/api/regles-reservation/**").authenticated()
                         .requestMatchers("/api/regles-reservation/**").hasRole(Role.GERANT.name())
+                        // US09 : seule une personne inscrite réserve ; le catalogue des salles est lisible par tous les connectés
+                        .requestMatchers("/api/reservations/**").hasRole(Role.INSCRIT.name())
+                        .requestMatchers(HttpMethod.GET, "/api/salles/**").authenticated()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, blacklist, userRepository),
                         UsernamePasswordAuthenticationFilter.class);
