@@ -1,0 +1,52 @@
+<div class="chart">
+  <div class="chart__head">
+    <p class="chart__total"><strong>{{ total() }}</strong> réservation{{ total() > 1 ? 's' : '' }} sur 6 mois</p>
+    <button type="button" class="chart__toggle" (click)="showTable.set(!showTable())" [attr.aria-pressed]="showTable()"
+            data-testid="chart-toggle">
+      <mat-icon aria-hidden="true">{{ showTable() ? 'bar_chart' : 'table_rows' }}</mat-icon>
+      {{ showTable() ? 'Graphique' : 'Tableau' }}
+    </button>
+  </div>
+
+  @if (showTable()) {
+    <table class="chart__table" data-testid="chart-table">
+      <caption class="visually-hidden">Réservations par mois</caption>
+      <thead><tr><th scope="col">Mois</th><th scope="col">Réservations</th><th scope="col">Durée</th></tr></thead>
+      <tbody>
+        @for (p of points(); track p.labelLong) {
+          <tr><th scope="row">{{ p.labelLong }}</th><td>{{ p.reservations }}</td><td>{{ p.minutes ? formatDuree(p.minutes) : '—' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <div class="plot" role="img" [attr.aria-label]="'Réservations par mois : ' + total() + ' au total sur 6 mois. Détail dans la vue tableau.'">
+      <div class="plot__grid" aria-hidden="true">
+        @for (t of ticks(); track t) {
+          <div class="plot__tick"><span>{{ t }}</span></div>
+        }
+      </div>
+      <div class="plot__cols">
+        @for (p of points(); track p.labelLong; let i = $index) {
+          <div class="col" [class.is-active]="active() === i" tabindex="0" [attr.data-testid]="'col-' + i"
+               [attr.aria-label]="p.labelLong + ' : ' + p.reservations + ' réservation(s)'"
+               (mouseenter)="active.set(i)" (mouseleave)="active.set(null)" (focus)="active.set(i)" (blur)="active.set(null)">
+            <div class="col__track">
+              @if (p.courant && p.reservations > 0) {
+                <span class="col__value" [style.bottom.%]="hauteur(p)" aria-hidden="true">{{ p.reservations }}</span>
+              }
+              <span class="col__bar" [style.height.%]="hauteur(p)"></span>
+              @if (active() === i) {
+                <div class="tip" role="tooltip" [attr.data-testid]="'tip-' + i">
+                  <strong>{{ p.labelLong }}</strong>
+                  <span>{{ p.reservations }} réservation{{ p.reservations > 1 ? 's' : '' }}</span>
+                  @if (p.minutes) { <span>{{ formatDuree(p.minutes) }} réservées</span> }
+                </div>
+              }
+            </div>
+            <span class="col__label" aria-hidden="true">{{ p.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

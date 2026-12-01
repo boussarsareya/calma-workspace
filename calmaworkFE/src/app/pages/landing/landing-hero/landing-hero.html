@@ -1,0 +1,72 @@
+<section class="hero" id="accueil" aria-labelledby="hero-title">
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>Coworking &amp; salles de réunion · Tunis</p>
+
+      <h1 class="hero__title" id="hero-title">Calma <span class="hero__title-accent">WorkSpace</span></h1>
+
+      <p class="hero__tagline">
+        Travaillez. Collaborez. <span class="hero__swoosh">Inspirez-vous.</span>
+      </p>
+
+      <p class="hero__lead">
+        Un espace de coworking moderne au cœur de Tunis : des salles lumineuses et équipées, réservables en
+        quelques clics, pour avancer sereinement sur vos idées.
+      </p>
+
+      <div class="hero__ctas">
+        <a class="btn btn--cta btn--lg" [routerLink]="reserveLink()">
+          <mat-icon aria-hidden="true">calendar_month</mat-icon> Réserver une salle
+        </a>
+        <a class="btn btn--outline btn--lg" routerLink="/" fragment="a-propos">
+          <span class="btn__play" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span> Découvrir Calma
+        </a>
+      </div>
+
+      <div class="proof">
+        <ul class="proof__avatars" aria-hidden="true">
+          <li>SB</li><li>AM</li><li>YK</li><li>+</li>
+        </ul>
+        <p class="proof__text">
+          <span class="proof__stars" role="img" aria-label="Note de 5 sur 5">★★★★★</span>
+          <span><strong>+10k</strong> membres satisfaits</span>
+        </p>
+      </div>
+    </div>
+
+    <figure class="hero__visual">
+      <svg class="hero__defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="hero-frame" clipPathUnits="objectBoundingBox">
+            <path [attr.d]="framePath" />
+          </clipPath>
+        </defs>
+      </svg>
+
+      <svg class="hero__outline" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path [attr.d]="framePath" vector-effect="non-scaling-stroke" />
+      </svg>
+      <span class="hero__blob" aria-hidden="true"></span>
+
+      <div class="hero__photo">
+        <img ngSrc="images/1.JPG" alt="Espace de coworking Calma : salon vitré, fauteuils bleu marine et mur végétal"
+             fill priority sizes="(min-width: 960px) 55vw, 100vw" />
+      </div>
+
+      <div class="hero__chip hero__chip--status" aria-live="polite">
+        <span class="hero__pulse" [class.is-closed]="isOpenNow() === false" aria-hidden="true"></span>
+        @switch (isOpenNow()) {
+          @case (true) { Ouvert maintenant · jusqu'à {{ pad(opening.close) }} }
+          @case (false) { Fermé · ouverture à {{ pad(opening.open) }} }
+          @default { Ouvert de {{ pad(opening.open) }} à {{ pad(opening.close) }} }
+        }
+        <mat-icon aria-hidden="true">event_available</mat-icon>
+      </div>
+
+      <figcaption class="hero__chip hero__chip--card">
+        <span class="hero__chip-icon" aria-hidden="true"><mat-icon>meeting_room</mat-icon></span>
+        <span><strong>3 types de salles</strong><br />de 8 à 50 places</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>

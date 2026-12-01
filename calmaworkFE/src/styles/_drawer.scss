@@ -1,0 +1,136 @@
+// Mise en page commune des panneaux latéraux de l'espace gérant (agents, salles).
+// À inclure dans le SCSS d'un composant avec @use 'drawer'; (styles encapsulés dans le composant).
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.drawer__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.5rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.drawer__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
+}
+
+.drawer__title {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--c-brand-navy);
+  font-size: var(--fs-xl) !important;
+}
+
+.drawer__sub {
+  margin: 0.2rem 0 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.drawer__close {
+  margin-left: auto;
+}
+
+.drawer__body {
+  flex: 1;
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: none !important;
+  padding: 1.25rem 1.5rem !important;
+}
+
+.drawer__section {
+  margin: 0.5rem 0 0.35rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.drawer__row {
+  display: grid;
+  gap: 0 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.drawer__eye {
+  display: inline-grid;
+  place-items: center;
+  margin-right: 0.4rem;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--c-brand-navy);
+  cursor: pointer;
+}
+
+.drawer__error {
+  margin: 0.25rem 0 0;
+  color: var(--c-error);
+  font-size: var(--fs-xs);
+}
+
+.drawer__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--c-border);
+  background: var(--c-admin-bg);
+}
+
+// Rôle : deux cartes radio
+.roles {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.roles__option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 1.5px solid var(--c-border);
+  border-radius: 14px;
+  color: var(--c-brand-navy);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: var(--c-admin-bg);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  &.is-selected {
+    border-color: var(--c-brand-orange);
+    background: #fff6ec;
+  }
+}

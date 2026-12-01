@@ -1,0 +1,298 @@
+<div class="container finder">
+  <!-- En-tête -->
+  <section class="hero" aria-labelledby="finder-title">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>Recherche de salles</p>
+      <h1 class="hero__title" id="finder-title">Trouvez la salle parfaite <span class="hero__accent">pour votre session</span></h1>
+      <p class="hero__lead">
+        Choisissez votre créneau, indiquez le nombre de personnes et découvrez les salles disponibles en un instant.
+      </p>
+    </div>
+    <figure class="hero__visual">
+      <span class="hero__outline" aria-hidden="true"></span>
+      <div class="hero__photo">
+        <img ngSrc="images/1.JPG" fill priority sizes="(min-width: 960px) 34vw, 100vw"
+             alt="Espace de coworking Calma : salon vitré, fauteuils bleu marine et mur végétal" />
+      </div>
+    </figure>
+  </section>
+
+  <div class="layout">
+    <!-- Filtres -->
+    <aside class="filters" aria-labelledby="filters-title">
+      <div class="filters__head">
+        <h2 class="filters__title" id="filters-title"><mat-icon aria-hidden="true">tune</mat-icon> Votre besoin</h2>
+        @if (typesChoisis().length || equipementsChoisis().length || participants() > 1) {
+          <button type="button" class="link" (click)="reinitialiser()">Réinitialiser</button>
+        }
+      </div>
+
+      <label class="field">
+        <span class="field__label">Date</span>
+        <span class="field__control">
+          <mat-icon aria-hidden="true">calendar_today</mat-icon>
+          <input type="date" id="f-date" [value]="date()" [min]="today" (change)="setDate($any($event.target).value)" />
+        </span>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Début</span>
+          <span class="field__control">
+            <select id="f-debut" [value]="hhmm(selection().debut)" (change)="setDebut($any($event.target).value)">
+              @for (h of heuresDebut(); track h) {
+                <option [value]="h" [selected]="h === hhmm(selection().debut)">{{ h }}</option>
+              }
+            </select>
+          </span>
+        </label>
+        <label class="field">
+          <span class="field__label">Fin</span>
+          <span class="field__control">
+            <select id="f-fin" [value]="hhmm(selection().fin)" (change)="setFin($any($event.target).value)">
+              @for (h of heuresFin(); track h) {
+                <option [value]="h" [selected]="h === hhmm(selection().fin)">{{ h }}</option>
+              }
+            </select>
+          </span>
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field__label">Durée</span>
+        <span class="field__control">
+          <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+          <select id="f-duree" (change)="setDuree($any($event.target).value)">
+            @for (d of durees(); track d) {
+              <option [value]="d" [selected]="d === duree()">{{ formatDuree(d) }}</option>
+            }
+          </select>
+        </span>
+      </label>
+
+      <div class="field">
+        <span class="field__label" id="participants-label">Nombre de personnes</span>
+        <div class="stepper" role="group" aria-labelledby="participants-label">
+          <button type="button" (click)="setParticipants(participants() - 1)" [disabled]="participants() <= 1" aria-label="Une personne de moins">
+            <mat-icon aria-hidden="true">remove</mat-icon>
+          </button>
+          <input type="number" id="f-participants" min="1" [max]="participantsMax" inputmode="numeric"
+                 [value]="participants()" (change)="setParticipants($any($event.target).value)" aria-labelledby="participants-label" />
+          <button type="button" (click)="setParticipants(participants() + 1)" [disabled]="participants() >= participantsMax" aria-label="Une personne de plus">
+            <mat-icon aria-hidden="true">add</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend class="field__label">Type de salle</legend>
+        <div class="chips">
+          @for (t of types; track t.value) {
+            <button type="button" class="chip-toggle" [class.is-on]="typesChoisis().includes(t.value)"
+                    [attr.aria-pressed]="typesChoisis().includes(t.value)" (click)="toggleType(t.value)"
+                    [attr.data-testid]="'type-' + t.value">
+              <mat-icon aria-hidden="true">{{ typeIcons[t.value] }}</mat-icon>{{ t.label }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      @if (equipementsDisponibles().length) {
+        <fieldset class="field">
+          <legend class="field__label">Équipements</legend>
+          <div class="chips">
+            @for (e of equipementsDisponibles(); track e) {
+              <button type="button" class="chip-toggle" [class.is-on]="equipementsChoisis().includes(e)"
+                      [attr.aria-pressed]="equipementsChoisis().includes(e)" (click)="toggleEquipement(e)"
+                      [attr.data-testid]="'equipement-' + e">
+                <mat-icon aria-hidden="true">{{ equipementIcon(e) }}</mat-icon>{{ e }}
+              </button>
+            }
+          </div>
+        </fieldset>
+      }
+
+      <button type="button" class="cw-btn cw-btn--navy filters__submit" (click)="rechercher()" data-testid="rechercher">
+        <mat-icon aria-hidden="true">search</mat-icon> Rechercher les salles
+      </button>
+    </aside>
+
+    <!-- Disponibilités et résultats -->
+    <div class="main">
+      <section class="card timeline-card" id="disponibilites" aria-labelledby="dispo-title">
+        <header class="card__head">
+          <div>
+            <h2 class="card__title" id="dispo-title">Disponibilités</h2>
+            <p class="card__sub">
+              {{ dateLongue(date()) }} · tracez ou faites glisser la zone bleue pour choisir votre créneau
+            </p>
+          </div>
+          <ul class="legend" aria-label="Légende">
+            <li><span class="key key--libre" aria-hidden="true"></span>Disponible</li>
+            <li><span class="key key--occupe" aria-hidden="true"></span>Occupé</li>
+            <li><span class="key key--indisponible" aria-hidden="true"></span>Indisponible</li>
+            <li><span class="key key--selection" aria-hidden="true"></span>Votre créneau</li>
+          </ul>
+        </header>
+
+        @if (loadError(); as message) {
+          <app-alert type="error">{{ message }}</app-alert>
+          <button type="button" class="cw-btn cw-btn--ghost" (click)="load()">Réessayer</button>
+        } @else if (dispo() === null || loading()) {
+          <div class="state"><mat-progress-spinner mode="indeterminate" [diameter]="32" aria-label="Chargement des disponibilités" /></div>
+        } @else {
+          <app-availability-timeline [salles]="lignes()" [heureMin]="heureMin()" [heureMax]="heureMax()"
+                                     [selection]="selection()" [libres]="libres()"
+                                     (selectionChange)="choisir($event)" (salleClick)="onSalleClick($event)" />
+          @if (masquees() > 0) {
+            <p class="timeline-card__note">
+              {{ masquees() }} salle{{ masquees() > 1 ? 's' : '' }} masquée{{ masquees() > 1 ? 's' : '' }} par vos critères.
+              <button type="button" class="link" (click)="reinitialiser()">Tout afficher</button>
+            </p>
+          }
+        }
+      </section>
+
+      @if (dispo() && !loading()) {
+        <section aria-labelledby="results-title">
+          <header class="results-head">
+            <div>
+              <h2 class="section-title" id="results-title">Salles disponibles</h2>
+              <p class="section-sub" aria-live="polite" data-testid="results-count">
+                {{ resultats().length }} salle{{ resultats().length > 1 ? 's' : '' }} libre{{ resultats().length > 1 ? 's' : '' }}
+                de {{ hhmm(selection().debut) }} à {{ hhmm(selection().fin) }} ({{ formatDuree(duree()) }})
+                pour {{ participants() }} personne{{ participants() > 1 ? 's' : '' }}
+              </p>
+            </div>
+            <label class="sort">
+              <span>Trier par</span>
+              <select id="f-tri" (change)="tri.set($any($event.target).value)">
+                @for (o of triOptions; track o.value) {
+                  <option [value]="o.value" [selected]="o.value === tri()">{{ o.label }}</option>
+                }
+              </select>
+            </label>
+          </header>
+
+          <div class="rooms">
+            @for (d of resultats(); track d.salle.id) {
+              @let best = d.salle.id === meilleurId();
+              <article class="room" [class.room--best]="best" [id]="'salle-' + d.salle.id" [attr.data-testid]="'room-' + d.salle.id">
+                <div class="room__photo">
+                  <img [ngSrc]="images[d.salle.type].src" [alt]="images[d.salle.type].alt" fill sizes="(min-width: 1200px) 24vw, (min-width: 600px) 45vw, 100vw" />
+                  @if (best) {
+                    <span class="room__best" data-testid="meilleur-choix"><mat-icon aria-hidden="true">auto_awesome</mat-icon> Meilleur choix</span>
+                  }
+                  <span class="room__avail"><mat-icon aria-hidden="true">check_circle</mat-icon> Libre sur votre créneau</span>
+                </div>
+                <div class="room__body">
+                  <p class="room__type">{{ d.salle.typeLibelle }}</p>
+                  <h3 class="room__name">{{ d.salle.nom }}</h3>
+                  <p class="room__cap"><mat-icon aria-hidden="true">groups</mat-icon> Jusqu'à {{ d.salle.capacite }} personne{{ d.salle.capacite > 1 ? 's' : '' }}</p>
+
+                  @if (d.salle.equipements.length) {
+                    <ul class="room__equip" aria-label="Équipements">
+                      @for (e of d.salle.equipements; track e.id) {
+                        <li [attr.title]="e.nom"><mat-icon aria-hidden="true">{{ equipementIcon(e.nom) }}</mat-icon><span class="visually-hidden">{{ e.nom }}</span></li>
+                      }
+                    </ul>
+                  }
+
+                  <div class="room__slots">
+                    <span class="room__slots-label">Créneaux libres</span>
+                    <ul>
+                      @for (p of d.plagesLibres.slice(0, 3); track p.heureDebut) {
+                        <li>{{ p.heureDebut }} – {{ p.heureFin }}</li>
+                      }
+                      @if (d.plagesLibres.length > 3) {
+                        <li>+{{ d.plagesLibres.length - 3 }}</li>
+                      }
+                    </ul>
+                  </div>
+
+                  @if (details().has(d.salle.id)) {
+                    <dl class="room__details" [attr.data-testid]="'details-' + d.salle.id">
+                      <div><dt>Horaires</dt><dd>{{ d.regles.heureOuverture }} – {{ d.regles.heureFermeture }}</dd></div>
+                      <div><dt>Durée max</dt><dd>{{ formatDuree(d.regles.dureeMaxMinutes) }}</dd></div>
+                      <div><dt>Battement</dt><dd>{{ formatDuree(d.regles.tempsBattementMinutes) }}</dd></div>
+                      @if (tarifs(d); as t) {
+                        <div><dt>Tarifs</dt><dd>{{ t }}</dd></div>
+                      }
+                      <div><dt>Équipements</dt><dd>{{ listeEquipements(d) }}</dd></div>
+                    </dl>
+                  }
+
+                  <div class="room__foot">
+                    <div class="room__price" [attr.data-testid]="'prix-' + d.salle.id">
+                      @if (prix(d); as p) {
+                        <strong>{{ p }}</strong><small>estimé pour {{ formatDuree(duree()) }}</small>
+                      } @else {
+                        <small>Tarif communiqué à la réservation</small>
+                      }
+                    </div>
+                    <div class="room__actions">
+                      <button type="button" class="link" (click)="toggleDetails(d.salle.id)" [attr.aria-expanded]="details().has(d.salle.id)">
+                        {{ details().has(d.salle.id) ? 'Moins' : 'Détails' }}
+                      </button>
+                      <button type="button" class="cw-btn cw-btn--cta" (click)="reserver(d)" [attr.data-testid]="'reserver-' + d.salle.id">Réserver</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+
+          <!-- Suggestions -->
+          @if (suggestions(); as sg) {
+            @if (!resultats().length || sg.alternatives.length) {
+              <aside class="card reco" aria-labelledby="reco-title" data-testid="suggestions">
+                <h2 class="reco__title" id="reco-title">
+                  <mat-icon aria-hidden="true">lightbulb</mat-icon>
+                  {{ resultats().length ? 'D\'autres possibilités' : 'Aucune salle disponible sur ce créneau ?' }}
+                </h2>
+                <div class="reco__grid">
+                  @if (sg.prochaine; as p) {
+                    <div class="reco__block">
+                      <p class="reco__label">Prochaine disponibilité</p>
+                      <button type="button" class="reco__next" (click)="appliquerAlternative(p)" data-testid="prochaine-dispo">
+                        <strong>{{ hhmm(p.selection.debut) }}</strong>
+                        <span>{{ p.salle.salle.nom }} · jusqu'à {{ hhmm(p.selection.fin) }}</span>
+                      </button>
+                    </div>
+                  }
+                  @if (sg.alternatives.length) {
+                    <div class="reco__block">
+                      <p class="reco__label">Autres créneaux de {{ formatDuree(duree()) }}</p>
+                      <div class="chips">
+                        @for (a of sg.alternatives; track a.selection.debut) {
+                          <button type="button" class="chip-toggle" (click)="appliquerAlternative(a)" data-testid="alternative">
+                            {{ hhmm(a.selection.debut) }} – {{ hhmm(a.selection.fin) }}<small>{{ a.salle.salle.nom }}</small>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @if (sg.proches.length) {
+                    <div class="reco__block">
+                      <p class="reco__label">Libres sur ce créneau, hors de vos filtres</p>
+                      <div class="chips">
+                        @for (d of sg.proches; track d.salle.id) {
+                          <button type="button" class="chip-toggle" (click)="reserver(d)" data-testid="salle-proche">
+                            {{ d.salle.nom }}<small>{{ d.salle.capacite }} places · {{ d.salle.typeLibelle }}</small>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @if (!sg.prochaine && !sg.proches.length) {
+                    <p class="reco__empty">Aucune salle n'est libre ce jour-là pour cette durée. Essayez une autre date ou une durée plus courte.</p>
+                  }
+                </div>
+              </aside>
+            }
+          }
+        </section>
+      }
+    </div>
+  </div>
+</div>

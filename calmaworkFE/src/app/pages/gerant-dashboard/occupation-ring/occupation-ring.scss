@@ -1,0 +1,146 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--c-border);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--c-brand-navy);
+  font-family: var(--font-body);
+  font-size: var(--fs-lg);
+
+  mat-icon {
+    color: var(--c-chart-line);
+  }
+}
+
+.card__sub {
+  margin: 0.35rem 0 1rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.ring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem 1.5rem;
+  flex: 1;
+}
+
+.ring__chart {
+  position: relative;
+  width: 150px;
+  height: 150px;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+  }
+}
+
+.ring__track,
+.ring__value {
+  fill: none;
+  stroke-width: 12;
+}
+
+.ring__track {
+  stroke: var(--c-surface-3);
+}
+
+.ring__value {
+  stroke: var(--c-chart-line);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.8s ease;
+}
+
+.ring__center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--c-brand-navy);
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: var(--fw-bold);
+}
+
+.ring__legend {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+
+  div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--c-text);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--c-brand-navy);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: var(--c-text-muted);
+    font-weight: var(--fw-regular);
+  }
+}
+
+.ring__key {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c-surface-3);
+
+  &--busy {
+    background: var(--c-chart-line);
+  }
+}
+
+.ring__note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: var(--c-accent-container);
+  color: var(--c-on-accent-container);
+  font-size: var(--fs-sm);
+
+  mat-icon {
+    color: #b85c00;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring__value {
+    transition: none;
+  }
+}

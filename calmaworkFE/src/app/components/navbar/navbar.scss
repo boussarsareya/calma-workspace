@@ -31,33 +31,9 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  color: var(--c-primary);
+  font-size: 0.78rem; // le logo est dimensionné en em
   text-decoration: none;
-
-  &:hover {
-    color: var(--c-primary-hover);
-  }
-}
-
-.brand__name {
-  font-family: var(--font-heading);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  line-height: 1;
-  color: var(--c-text);
-}
-
-.brand__sub {
-  display: none;
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  color: var(--c-text-muted);
-
-  @include bp.up(bp.$sm) {
-    display: inline;
-  }
+  border-radius: var(--radius-sm);
 }
 
 // Éléments de bureau : cachés sous 960 px
@@ -96,10 +72,74 @@
 
 .userinfo {
   display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: var(--space-1);
+  padding: 0.25rem 0.4rem 0.25rem 0.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--c-border);
+    background: var(--c-surface-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+}
+
+.userinfo__chevron {
+  color: var(--c-text-muted);
+}
+
+.userinfo__text {
+  display: flex;
   flex-direction: column;
-  align-items: flex-end;
   line-height: 1.2;
-  margin-right: var(--space-1);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--c-brand-navy);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.02em;
+}
+
+.iconbtn {
+  display: grid;
+  text-decoration: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  color: var(--c-brand-navy);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: var(--c-surface-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
 }
 
 .userinfo__name {
@@ -129,5 +169,50 @@
   span {
     font-size: var(--fs-sm);
     color: var(--c-text-muted);
+  }
+}
+
+// Menu des notifications (overlay : styles globaux via ::ng-deep)
+::ng-deep .notif-menu {
+  min-width: 300px;
+  max-width: 340px !important;
+
+  .notif-menu__title {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    color: var(--c-text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .notif-menu__empty {
+    margin: 0;
+    padding: 0.5rem 1rem 0.75rem;
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .notif-item {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--c-border);
+
+    mat-icon {
+      flex: none;
+      color: var(--c-chart-line);
+    }
+
+    span {
+      display: flex;
+      flex-direction: column;
+      font-size: var(--fs-sm);
+    }
+
+    small {
+      color: var(--c-text-muted);
+    }
   }
 }

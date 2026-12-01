@@ -1,3 +1,6 @@
+@if (user()?.role === 'INSCRIT') {
+  <app-student-dashboard />
+} @else {
 <section class="container page">
   <header class="page__header">
     <h1>Bienvenue{{ user() ? ', ' + user()!.nom : '' }} !</h1>
@@ -26,3 +29,4 @@
     </dl>
   </article>
 </section>
+}

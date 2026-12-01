@@ -5,10 +5,19 @@ import { roleGuard } from './guards/role.guard';
 
 // Pages chargées à la demande (lazy) : le bundle initial reste léger malgré Angular Material.
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'accueil' },
+  // Page d'accueil publique (vitrine) : elle a son propre en-tête et pied de page (data.publicLayout)
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./pages/landing/landing').then((m) => m.Landing),
+    data: { publicLayout: true },
+    title: 'Calma WorkSpace - Coworking et salles de réunion à Tunis',
+  },
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    // Page plein écran (présentation + formulaire) : pas de barre de navigation ni de pied de page génériques
+    data: { publicLayout: true },
     title: 'Connexion - Calma WorkSpace',
   },
   {
@@ -23,20 +32,75 @@ export const routes: Routes = [
     canActivate: [authGuard],
     title: 'Accueil - Calma WorkSpace',
   },
-  // Réservé au gérant : roleGuard lit les rôles autorisés dans data.roles (réutilisable pour les autres rôles)
+  // Extension 10 : profil de l'utilisateur connecté, tous rôles confondus
   {
-    path: 'gerant/agents',
-    loadComponent: () => import('./pages/gerant-agents/gerant-agents').then((m) => m.GerantAgents),
-    canActivate: [roleGuard],
-    data: { roles: ['GERANT'] },
-    title: 'Gestion des agents - Calma WorkSpace',
+    path: 'profil',
+    loadComponent: () => import('./pages/profil/profil').then((m) => m.ProfilPage),
+    canActivate: [authGuard],
+    title: 'Mon profil - Calma WorkSpace',
   },
+  // US09 : réservation d'une salle, réservée aux inscrits (le serveur renvoie aussi 403 aux autres rôles)
   {
-    path: 'gerant/salles',
-    loadComponent: () => import('./pages/gerant-salles/gerant-salles').then((m) => m.GerantSalles),
+    path: 'reserver',
+    loadComponent: () => import('./pages/reserver/reserver').then((m) => m.Reserver),
     canActivate: [roleGuard],
-    data: { roles: ['GERANT'] },
-    title: 'Ajouter une salle - Calma WorkSpace',
+    data: { roles: ['INSCRIT'] },
+    title: 'Réserver une salle - Calma WorkSpace',
+  },
+  // US12 : suivi de ses réservations (à venir / passées), réservé aux inscrits
+  {
+    path: 'mes-reservations',
+    loadComponent: () => import('./pages/mes-reservations/mes-reservations').then((m) => m.MesReservationsPage),
+    canActivate: [roleGuard],
+    data: { roles: ['INSCRIT'] },
+    title: 'Mes réservations - Calma WorkSpace',
+  },
+  // Espace gérant : menu latéral (data.adminLayout), réservé au rôle GERANT (roleGuard + data.roles)
+  {
+    path: 'gerant',
+    canActivate: [roleGuard],
+    data: { roles: ['GERANT'], adminLayout: true },
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/gerant-dashboard/gerant-dashboard').then((m) => m.GerantDashboard),
+        title: 'Dashboard - Calma WorkSpace',
+      },
+      {
+        path: 'agents',
+        loadComponent: () => import('./pages/gerant-agents/gerant-agents').then((m) => m.GerantAgents),
+        title: 'Gestion des agents - Calma WorkSpace',
+      },
+      {
+        path: 'salles',
+        loadComponent: () => import('./pages/gerant-salles/gerant-salles').then((m) => m.GerantSalles),
+        title: 'Gestion des salles - Calma WorkSpace',
+      },
+      {
+        path: 'regles',
+        loadComponent: () => import('./pages/gerant-regles/gerant-regles').then((m) => m.GerantRegles),
+        title: 'Règles de réservation - Calma WorkSpace',
+      },
+      {
+        path: 'tarifs',
+        loadComponent: () => import('./pages/gerant-tarifs/gerant-tarifs').then((m) => m.GerantTarifs),
+        title: 'Tarification - Calma WorkSpace',
+      },
+      // Même page « Mon profil », dans la mise en page de l'espace gérant
+      {
+        path: 'profil',
+        loadComponent: () => import('./pages/profil/profil').then((m) => m.ProfilPage),
+        title: 'Mon profil - Calma WorkSpace',
+      },
+      // Fonctionnalités pas encore développées : page « Bientôt disponible »
+      ...(['reservations', 'rapports', 'parametres'] as const).map((path) => ({
+        path,
+        loadComponent: () => import('./pages/gerant-a-venir/gerant-a-venir').then((m) => m.GerantAVenir),
+        data: { feature: path },
+        title: 'Bientôt disponible - Calma WorkSpace',
+      })),
+    ],
   },
   {
     path: 'acces-refuse',

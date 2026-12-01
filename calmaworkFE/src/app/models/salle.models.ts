@@ -39,3 +39,11 @@ export interface CreateSalleRequest {
   /** Noms d'équipements à créer à la volée (réutilisés s'ils existent déjà, casse ignorée). */
   nouveauxEquipements: string[];
 }
+
+/** Corps de PUT /gerant/salles/{id} (US05) : mêmes champs que la création ; les équipements remplacent les anciens. */
+export type UpdateSalleRequest = CreateSalleRequest;
+
+/** Libellé d'un type de salle (pour les écrans qui n'ont pas de typeLibelle serveur). */
+export function typeSalleLabel(type: TypeSalle): string {
+  return TYPE_SALLE_OPTIONS.find((o) => o.value === type)?.label ?? type;
+}

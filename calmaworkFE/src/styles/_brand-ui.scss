@@ -1,0 +1,256 @@
+// Éléments de marque partagés par les pages publiques (accueil) : sur-titre et boutons pilule.
+// Portée limitée à .brand-ui pour ne pas interférer avec les boutons Material des autres pages.
+.brand-ui {
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 var(--space-2);
+    color: var(--c-brand-navy);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    &--center {
+      justify-content: center;
+    }
+  }
+
+  .eyebrow__line {
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--c-brand-orange);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 48px;
+    padding: 0 1.4rem;
+    border-radius: var(--radius-pill);
+    font-weight: var(--fw-bold);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+    mat-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 20px;
+    }
+
+    &--lg {
+      min-height: 56px;
+      padding: 0 1.75rem;
+    }
+
+    &--cta {
+      background: var(--c-cta);
+      color: var(--c-on-cta);
+      box-shadow: 0 10px 24px rgb(255 132 0 / 28%);
+
+      &:hover {
+        background: var(--c-cta-hover);
+        transform: translateY(-2px);
+      }
+    }
+
+    &--outline {
+      border: 1.5px solid var(--c-brand-navy);
+      color: var(--c-brand-navy);
+
+      &:hover {
+        background: var(--c-brand-navy);
+        color: #fff;
+      }
+
+      &:hover .btn__play {
+        background: var(--c-brand-orange);
+        color: var(--c-on-cta);
+      }
+    }
+  }
+
+  .btn__play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--c-brand-navy);
+    color: #fff;
+    transition: background-color 0.2s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-ui .btn {
+    transition: none;
+  }
+
+  .brand-ui .btn:hover {
+    transform: none;
+  }
+}
+
+// Panneau latéral (formulaires de l'espace gérant) : dialogue Material collé à droite, pleine hauteur.
+.calma-drawer {
+  .mat-mdc-dialog-surface {
+    border-radius: 24px 0 0 24px !important;
+  }
+
+  .mat-mdc-dialog-container {
+    height: 100dvh;
+  }
+
+  .mat-mdc-dialog-inner-container {
+    animation: calma-drawer-in 0.28s ease;
+  }
+}
+
+@keyframes calma-drawer-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calma-drawer .mat-mdc-dialog-inner-container {
+    animation: none;
+  }
+}
+
+// Boutons de l'espace gérant (utilisables partout, sans dépendre d'un composant)
+.cw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &--cta {
+    background: var(--c-cta);
+    color: var(--c-on-cta);
+    box-shadow: 0 8px 20px rgb(255 132 0 / 28%);
+
+    &:hover:not(:disabled) {
+      background: var(--c-cta-hover);
+      transform: translateY(-1px);
+    }
+  }
+
+  &--navy {
+    background: var(--c-brand-navy);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: var(--c-primary-hover);
+    }
+  }
+
+  &--ghost {
+    border: 1px solid var(--c-border);
+    background: #fff;
+    color: var(--c-brand-navy);
+
+    &:hover:not(:disabled) {
+      background: var(--c-pastel);
+    }
+  }
+}
+
+// Bouton icône rond (actions de ligne / carte)
+.cw-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #dbe5ef;
+  }
+
+  &--danger {
+    background: var(--c-error-bg);
+    color: var(--c-error);
+
+    &:hover:not(:disabled) {
+      background: #f8d7d4;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+// Champs simples (recherche, filtres) de l'espace gérant
+.cw-field {
+  height: 42px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+
+  &:focus {
+    outline: none;
+    border-color: var(--c-brand-navy);
+    box-shadow: 0 0 0 3px rgb(33 70 105 / 14%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-btn,
+  .cw-icon-btn {
+    transition: none;
+  }
+
+  .cw-btn:hover,
+  .cw-icon-btn:hover {
+    transform: none;
+  }
+}

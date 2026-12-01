@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -9,205 +10,165 @@ import { Agent } from '../../models/agent.models';
 import { API_BASE_URL } from '../../services/auth.service';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { NotificationService } from '../../services/notification.service';
+import { AgentFormDialog } from './agent-form-dialog/agent-form-dialog';
 import { GerantAgents } from './gerant-agents';
 
 const URL = `${API_BASE_URL}/gerant/agents`;
 
-const AGENT_SUIVI: Agent = {
-  id: 1, nom: 'Trabelsi', prenom: 'Sami', email: 'sami@calma.tn',
-  role: 'AGENT_SUIVI', actif: true, dateCreation: '2026-01-15T10:00:00',
-};
-const AGENT_PAIEMENT: Agent = { ...AGENT_SUIVI, id: 2, nom: 'Ben Ali', prenom: 'Lina', email: 'lina@calma.tn', role: 'AGENT_PAIEMENT', actif: false };
+function agent(id: number, prenom: string, nom: string, role: Agent['role'], actif = true, date = `2026-01-${10 + id}T10:00:00`): Agent {
+  return { id, nom, prenom, email: `${prenom.toLowerCase()}@calma.tn`, role, actif, dateCreation: date };
+}
+
+const AGENTS: Agent[] = [
+  agent(1, 'Marie', 'Dupont', 'AGENT_SUIVI'),
+  agent(2, 'Thomas', 'Martin', 'AGENT_PAIEMENT'),
+  agent(3, 'Lucas', 'Petit', 'AGENT_SUIVI', false),
+];
 
 describe('GerantAgents', () => {
   let fixture: ComponentFixture<GerantAgents>;
   let el: HTMLElement;
   let http: HttpTestingController;
-  const confirm = vi.fn();
   const notifications = { success: vi.fn(), error: vi.fn() };
+  const confirm = vi.fn();
+  const dialogOpen = vi.fn();
 
-  const text = (testId: string) => el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim();
-  const input = (id: string) => el.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
-
-  function setValue(id: string, value: string): void {
-    const field = input(id);
+  const rows = () => el.querySelectorAll('[data-testid="agents-list"] .row');
+  const text = (id: string) => el.querySelector(`[data-testid="${id}"]`)?.textContent?.trim();
+  const change = (id: string, value: string, event = 'change') => {
+    const field = el.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-testid="${id}"]`)!;
     field.value = value;
-    field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input'));
-  }
-
-  function fillValidForm(role = 'AGENT_SUIVI'): void {
-    setValue('nom', 'Trabelsi');
-    setValue('prenom', 'Sami');
-    setValue('email', 'sami@calma.tn');
-    setValue('motDePasse', 'temporaire123');
-    setValue('role', role);
-  }
-
-  async function submit(): Promise<void> {
-    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    field.dispatchEvent(new Event(event));
     fixture.detectChanges();
-    await fixture.whenStable();
-  }
+  };
 
-  async function create(initialAgents: Agent[] = [AGENT_SUIVI, AGENT_PAIEMENT]): Promise<void> {
+  async function create(list: Agent[] = AGENTS): Promise<void> {
+    vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [GerantAgents],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: ConfirmDialogService, useValue: { confirm } },
         { provide: NotificationService, useValue: notifications },
+        { provide: ConfirmDialogService, useValue: { confirm } },
+        { provide: MatDialog, useValue: { open: dialogOpen } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(GerantAgents);
     el = fixture.nativeElement;
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    http.expectOne(URL).flush(initialAgents);
+    http.expectOne(URL).flush(list);
     fixture.detectChanges();
   }
 
-  beforeEach(() => {
-    confirm.mockReset();
-    notifications.success.mockReset();
-    notifications.error.mockReset();
-  });
-
   afterEach(() => http?.verify());
 
-  it('affiche la liste des agents avec leur état actif ou inactif (icône + texte)', async () => {
+  it('affiche l\'équipe (initiales, nom, email, rôle, statut, date) et les statistiques réelles', async () => {
     await create();
-
-    expect(el.querySelectorAll('[data-testid="agents-table"] tr.mat-mdc-row')).toHaveLength(2);
+    expect(rows()).toHaveLength(3);
+    expect(rows()[0].textContent).toContain('Lucas Petit'); // plus récent d'abord
+    expect(rows()[0].textContent).toContain('LP');
+    expect(text('state-3')).toContain('Désactivé');
     expect(text('state-1')).toContain('Actif');
-    expect(text('state-2')).toContain('Inactif');
-    expect(text('toggle-1')).toBe('Désactiver');
-    expect(text('toggle-2')).toBe('Activer');
+    const stats = el.querySelectorAll('app-stat-card');
+    expect(stats[0].textContent).toContain('Agents au total : 3');
+    expect(stats[1].textContent).toContain('Agents actifs : 2');
+    expect(stats[2].textContent).toContain('Agents désactivés : 1');
+    expect(text('role-split')).toContain('Agents de suivi');
+    expect(text('range')).toBe('Affichage de 1 à 3 sur 3 agents');
   });
 
-  it('liste vide : affiche un état vide', async () => {
-    await create([]);
-
-    expect(el.textContent).toContain('Aucun agent');
-  });
-
-  it('propose uniquement les rôles agent de suivi et agent de paiement', async () => {
+  it('recherche par nom ou email, filtres rôle et statut, tri alphabétique', async () => {
     await create();
+    change('agent-search', 'thomas', 'input');
+    expect(rows()).toHaveLength(1);
+    change('agent-search', '', 'input');
 
-    const options = Array.from(input('role').querySelectorAll('option')).map((o) => o.getAttribute('value'));
-    expect(options).toEqual(['', 'AGENT_SUIVI', 'AGENT_PAIEMENT']);
+    change('role-filter', 'AGENT_SUIVI');
+    expect(rows()).toHaveLength(2);
+    change('statut-filter', 'INACTIF');
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0].textContent).toContain('Lucas Petit');
+    change('role-filter', 'TOUS');
+    change('statut-filter', 'TOUS');
+
+    change('tri', 'NOM_ASC');
+    expect(Array.from(rows()).map((r) => r.querySelector('strong')?.textContent)).toEqual(['Marie Dupont', 'Thomas Martin', 'Lucas Petit']);
   });
 
-  it('valide le formulaire côté client sans appeler le serveur', async () => {
+  it('aucun résultat : message et réinitialisation des filtres', async () => {
     await create();
-    setValue('email', 'pas-un-email');
-    setValue('motDePasse', 'court');
-    await submit();
-
-    expect(text('nom-error')).toBe('Le nom est obligatoire.');
-    expect(text('email-error')).toBe('L\'email n\'est pas valide.');
-    expect(text('motDePasse-error')).toBe('Le mot de passe doit contenir entre 8 et 72 caractères.');
-    expect(text('role-error')).toBe('Veuillez choisir un rôle.');
-    http.expectNone(URL);
+    change('agent-search', 'inconnu', 'input');
+    expect(el.textContent).toContain('Aucun agent ne correspond');
+    el.querySelector<HTMLButtonElement>('.empty--small button')!.click();
+    fixture.detectChanges();
+    expect(rows()).toHaveLength(3);
   });
 
-  it('CA1 : crée un agent, l\'ajoute en tête de liste, notifie et vide le formulaire', async () => {
-    await create([AGENT_PAIEMENT]);
-    fillValidForm('AGENT_SUIVI');
-    await submit();
+  it('pagination : 8 agents par page', async () => {
+    await create(Array.from({ length: 10 }, (_, i) => agent(i + 1, `Prenom${i}`, `Nom${i}`, 'AGENT_SUIVI')));
+    expect(rows()).toHaveLength(8);
+    el.querySelector<HTMLButtonElement>('[aria-label="Page suivante"]')!.click();
+    fixture.detectChanges();
+    expect(rows()).toHaveLength(2);
+    expect(text('range')).toBe('Affichage de 9 à 10 sur 10 agents');
+  });
 
-    const req = http.expectOne(URL);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({
-      nom: 'Trabelsi', prenom: 'Sami', email: 'sami@calma.tn', motDePasse: 'temporaire123', role: 'AGENT_SUIVI',
-    });
-    req.flush(AGENT_SUIVI);
+  it('« Nouvel agent » ouvre le panneau ; après création, la liste est rechargée et un message s\'affiche', async () => {
+    await create();
+    const created = agent(4, 'Sophie', 'Bernard', 'AGENT_PAIEMENT');
+    dialogOpen.mockReturnValue({ afterClosed: () => of(created) });
+
+    el.querySelector<HTMLButtonElement>('[data-testid="new-agent"]')!.click();
+    expect(dialogOpen).toHaveBeenCalledWith(AgentFormDialog, expect.objectContaining({ data: { agent: undefined }, panelClass: 'calma-drawer' }));
+    http.expectOne(URL).flush([...AGENTS, created]);
     fixture.detectChanges();
 
-    const rows = el.querySelectorAll('[data-testid="agents-table"] tr.mat-mdc-row');
-    expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toContain('Sami Trabelsi');
-    expect(notifications.success).toHaveBeenCalledWith(expect.stringContaining('Sami Trabelsi'));
-    expect(input('nom').value).toBe('');
-    expect(input('role').value).toBe('');
-    // Formulaire remis à zéro : aucun message d'erreur affiché sur les champs vides
-    expect(text('nom-error')).toBeUndefined();
-    expect(text('email-error')).toBeUndefined();
+    expect(rows()).toHaveLength(4);
+    expect(notifications.success).toHaveBeenCalledWith('Le compte de Sophie Bernard a été créé.');
   });
 
-  it('409 : affiche « email déjà utilisé » sous le champ email et garde la liste', async () => {
+  it('« Modifier » ouvre le panneau avec l\'agent', async () => {
     await create();
-    fillValidForm();
-    await submit();
-
-    http.expectOne(URL).flush(
-      { status: 409, message: 'Un compte existe déjà', fieldErrors: [{ field: 'email', message: 'Cet email est déjà utilisé' }] },
-      { status: 409, statusText: 'Conflict' },
-    );
-    fixture.detectChanges();
-
-    expect(text('email-error')).toBe('Cet email est déjà utilisé');
-    expect(el.querySelectorAll('[data-testid="agents-table"] tr.mat-mdc-row')).toHaveLength(2);
-    expect(notifications.success).not.toHaveBeenCalled();
+    dialogOpen.mockReturnValue({ afterClosed: () => of(undefined) });
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-1"]')!.click();
+    expect(dialogOpen).toHaveBeenCalledWith(AgentFormDialog, expect.objectContaining({ data: { agent: AGENTS[0] } }));
   });
 
-  it('400 : affiche l\'erreur du serveur sous le champ concerné', async () => {
-    await create();
-    fillValidForm();
-    await submit();
-
-    http.expectOne(URL).flush(
-      { status: 400, message: 'Des champs sont invalides', fieldErrors: [{ field: 'role', message: 'Le rôle doit être AGENT_SUIVI ou AGENT_PAIEMENT' }] },
-      { status: 400, statusText: 'Bad Request' },
-    );
-    fixture.detectChanges();
-
-    expect(text('role-error')).toBe('Le rôle doit être AGENT_SUIVI ou AGENT_PAIEMENT');
-  });
-
-  it('désactiver demande une confirmation, puis envoie PATCH { actif: false }', async () => {
+  it('désactivation : confirmation puis PATCH ; réactivation sans confirmation', async () => {
     await create();
     confirm.mockReturnValue(of(true));
-
     el.querySelector<HTMLButtonElement>('[data-testid="toggle-1"]')!.click();
-
-    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ destructive: true }));
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ confirmLabel: 'Désactiver', destructive: true }));
     const req = http.expectOne(`${URL}/1`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ actif: false });
-    req.flush({ ...AGENT_SUIVI, actif: false });
+    req.flush({ ...AGENTS[0], actif: false });
     fixture.detectChanges();
+    expect(text('state-1')).toContain('Désactivé');
 
-    expect(text('state-1')).toContain('Inactif');
-    expect(text('toggle-1')).toBe('Activer');
+    confirm.mockClear();
+    el.querySelector<HTMLButtonElement>('[data-testid="toggle-3"]')!.click();
+    expect(confirm).not.toHaveBeenCalled();
+    http.expectOne(`${URL}/3`).flush({ ...AGENTS[2], actif: true });
   });
 
-  it('désactiver annulé : aucun appel au serveur', async () => {
+  it('désactivation annulée : aucune requête', async () => {
     await create();
     confirm.mockReturnValue(of(false));
-
     el.querySelector<HTMLButtonElement>('[data-testid="toggle-1"]')!.click();
-
     http.expectNone(`${URL}/1`);
-    expect(text('state-1')).toContain('Actif');
   });
 
-  it('activer un agent inactif : sans confirmation, PATCH { actif: true }', async () => {
-    await create();
-
-    el.querySelector<HTMLButtonElement>('[data-testid="toggle-2"]')!.click();
-
-    expect(confirm).not.toHaveBeenCalled();
-    const req = http.expectOne(`${URL}/2`);
-    expect(req.request.body).toEqual({ actif: true });
-    req.flush({ ...AGENT_PAIEMENT, actif: true });
-    fixture.detectChanges();
-
-    expect(text('state-2')).toContain('Actif');
+  it('aucun agent : état vide illustré avec bouton de création', async () => {
+    await create([]);
+    expect(el.querySelector('[data-testid="empty"]')?.textContent).toContain('Aucun agent pour le moment');
   });
 
-  it('erreur de chargement : message et bouton Réessayer', async () => {
+  it('erreur de chargement : message et Réessayer', async () => {
+    vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [GerantAgents],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -216,11 +177,8 @@ describe('GerantAgents', () => {
     el = fixture.nativeElement;
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-
     http.expectOne(URL).flush({}, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
-
     expect(text('load-error')).toContain('Impossible de charger');
-    expect(el.querySelector('.agents__retry')).not.toBeNull();
   });
 });

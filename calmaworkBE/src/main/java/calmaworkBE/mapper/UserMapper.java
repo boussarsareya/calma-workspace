@@ -57,7 +57,7 @@ public class UserMapper {
     }
 
     public UserSummary toSummary(User user) {
-        return new UserSummary(user.getId(), user.getNom(), user.getProfil(), user.getRole());
+        return new UserSummary(user.getId(), user.getNom(), user.getPrenom(), user.getProfil(), user.getRole());
     }
 
     public static String normalizeEmail(String email) {

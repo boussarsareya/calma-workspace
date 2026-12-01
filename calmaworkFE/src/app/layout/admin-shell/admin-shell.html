@@ -1,0 +1,19 @@
+<div class="admin" [class.is-collapsed]="collapsed()">
+  <app-admin-sidebar [collapsed]="collapsed()" [mobileOpen]="mobileOpen()"
+                     (toggleCollapse)="toggleCollapse()" (closeMobile)="mobileOpen.set(false)" (logout)="logout()" />
+
+  @if (mobileOpen()) {
+    <div class="admin__scrim" (click)="mobileOpen.set(false)" aria-hidden="true"></div>
+  }
+
+  <div class="admin__main">
+    <app-admin-topbar (openMenu)="mobileOpen.set(true)" (logout)="logout()" />
+    <main id="main-content" class="admin__content" tabindex="-1">
+      <ng-content />
+    </main>
+    <footer class="admin__footer">
+      <p><strong>Calma WorkSpace</strong> · Un espace calme pour travailler et réviser.</p>
+      <p>© {{ year }} Calma WorkSpace · Projet universitaire</p>
+    </footer>
+  </div>
+</div>

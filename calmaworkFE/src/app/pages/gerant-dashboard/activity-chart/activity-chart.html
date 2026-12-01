@@ -1,0 +1,100 @@
+<section class="card" aria-labelledby="activity-title">
+  <header class="card__head">
+    <h2 class="card__title" id="activity-title">
+      <mat-icon aria-hidden="true">bar_chart</mat-icon> Activité des réservations
+    </h2>
+    <div class="segmented" role="group" aria-label="Période">
+      @for (o of options; track o.value) {
+        <button type="button" [class.is-active]="o.value === periode()" [attr.aria-pressed]="o.value === periode()"
+                (click)="select(o.value)">{{ o.label }}</button>
+      }
+    </div>
+  </header>
+
+  <p class="card__sub">
+    {{ total() }} réservation{{ total() > 1 ? 's' : '' }} sur la période · par {{ periode() === '3M' ? 'semaine' : 'jour' }}, selon la date de début
+  </p>
+
+  <div class="plot" [class.is-loading]="loading()">
+    <ul class="plot__y" aria-hidden="true">
+      @for (t of ticks(); track t) {
+        <li>{{ t }}</li>
+      }
+    </ul>
+
+    <div class="plot__area">
+      <div class="plot__grid" aria-hidden="true">
+        @for (t of ticks(); track t) {
+          <span></span>
+        }
+      </div>
+
+      <svg class="plot__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="activity-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff8400" stop-opacity="0.28" />
+            <stop offset="1" stop-color="#ff8400" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path class="plot__fill" [attr.d]="paths().area" fill="url(#activity-fill)" />
+        <path class="plot__line" [attr.d]="paths().line" vector-effect="non-scaling-stroke" />
+        @if (active() !== null) {
+          <line class="plot__cross" [attr.x1]="coords()[active()!].x" [attr.x2]="coords()[active()!].x" y1="0" y2="100"
+                vector-effect="non-scaling-stroke" />
+        }
+      </svg>
+
+      @for (p of coords(); track p.debut; let i = $index) {
+        @if (points().length <= 31) {
+          <span class="plot__dot" [class.is-active]="active() === i" [style.left.%]="p.x" [style.top.%]="p.y" aria-hidden="true"></span>
+        }
+      }
+
+      <!-- Zones de survol / focus, plus larges que les points -->
+      <div class="plot__hits">
+        @for (p of coords(); track p.debut; let i = $index) {
+          <button type="button" class="plot__hit" (mouseenter)="active.set(i)" (focus)="active.set(i)"
+                  (mouseleave)="active.set(null)" (blur)="active.set(null)"
+                  [attr.aria-label]="p.libelle + ' : ' + p.reservations + ' réservation' + (p.reservations > 1 ? 's' : '')"></button>
+        }
+      </div>
+
+      @if (active() !== null) {
+        <div class="plot__tip" role="status"
+             [style.left.%]="coords()[active()!].x" [style.top.%]="coords()[active()!].y"
+             [class.is-left]="coords()[active()!].x > 75">
+          <strong>{{ coords()[active()!].reservations }}</strong> réservation{{ coords()[active()!].reservations > 1 ? 's' : '' }}
+          <small>{{ coords()[active()!].libelle }}</small>
+        </div>
+      }
+    </div>
+
+    <ul class="plot__x" aria-hidden="true">
+      @for (p of coords(); track p.debut; let i = $index) {
+        <li [style.left.%]="p.x">{{ i % labelStep() === 0 || i === coords().length - 1 ? p.libelle : '' }}</li>
+      }
+    </ul>
+  </div>
+
+  @if (total() === 0 && !loading()) {
+    <p class="card__empty">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      Aucune réservation sur cette période. La courbe se remplira dès que des réservations seront enregistrées.
+    </p>
+  }
+
+  <button type="button" class="card__table-toggle" (click)="showTable.update((v) => !v)" [attr.aria-expanded]="showTable()">
+    {{ showTable() ? 'Masquer' : 'Afficher' }} les données
+  </button>
+  @if (showTable()) {
+    <table class="card__table">
+      <caption class="visually-hidden">Réservations par période</caption>
+      <thead><tr><th scope="col">Période</th><th scope="col">Réservations</th></tr></thead>
+      <tbody>
+        @for (p of points(); track p.debut) {
+          <tr><th scope="row">{{ p.libelle }}</th><td>{{ p.reservations }}</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
