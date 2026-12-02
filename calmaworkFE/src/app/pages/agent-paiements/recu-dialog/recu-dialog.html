@@ -1,0 +1,83 @@
+<section class="receipt-dialog" aria-labelledby="receipt-dialog-title">
+  <header class="receipt-dialog__head">
+    <div>
+      <p class="receipt-dialog__eyebrow">Calma WorkSpace</p>
+      <h2 mat-dialog-title id="receipt-dialog-title">Aperçu du reçu</h2>
+    </div>
+    <button type="button" class="cw-icon-btn" aria-label="Fermer l'aperçu" (click)="fermer()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content class="receipt-dialog__content">
+    @if (loading()) {
+      <div class="receipt-dialog__loading" aria-busy="true">
+        <mat-progress-spinner mode="indeterminate" [diameter]="32" aria-label="Chargement du reçu" />
+      </div>
+    } @else if (errorMessage(); as message) {
+      <app-alert type="error" testId="receipt-error">{{ message }}</app-alert>
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="charger()">
+        <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+      </button>
+    } @else if (recu(); as item) {
+      <article class="receipt-paper receipt-print" data-testid="receipt-preview">
+        <header class="receipt-paper__brand">
+          <span class="receipt-paper__logo" aria-hidden="true"><mat-icon>meeting_room</mat-icon></span>
+          <p>Calma WorkSpace</p>
+          <h1>Reçu de paiement</h1>
+          <span class="receipt-paper__reference">{{ item.referenceRecu }}</span>
+          <time [attr.datetime]="item.datePaiement">{{ formatDate(item.datePaiement.slice(0, 10)) }}
+            à {{ item.datePaiement.slice(11, 16) }}</time>
+        </header>
+
+        <section class="receipt-section">
+          <h2>Inscrit</h2>
+          @if (item.client; as client) {
+            <p class="receipt-section__primary">{{ client.prenom }} {{ client.nom }}</p>
+            <p>{{ client.email }}</p>
+            <p>Profil : {{ client.profilLibelle ?? 'Non renseigné' }}</p>
+          } @else {
+            <p>Informations de l'inscrit indisponibles.</p>
+          }
+        </section>
+
+        <section class="receipt-section">
+          <h2>Réservation</h2>
+          <dl>
+            <div><dt>Salle</dt><dd>{{ item.reservation.salleNom }}</dd></div>
+            <div><dt>Date</dt><dd>{{ formatDate(item.reservation.date) }}</dd></div>
+            <div><dt>Horaire</dt><dd>{{ item.reservation.heureDebut }} – {{ item.reservation.heureFin }}</dd></div>
+            <div><dt>Type</dt><dd>{{ item.reservation.typeReservationLibelle }}</dd></div>
+            <div><dt>Participants</dt><dd>{{ item.reservation.nombreParticipants }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="receipt-section receipt-section--payment">
+          <h2>Détails du paiement</h2>
+          <dl>
+            <div><dt>Mode</dt><dd>{{ item.modePaiementLibelle }}</dd></div>
+            <div><dt>Agent encaisseur</dt><dd>{{ item.agentNomComplet }}</dd></div>
+          </dl>
+          <div class="receipt-total">
+            <span>Montant payé</span>
+            <strong>{{ formatMontant(item.montant, item.devise) }}</strong>
+          </div>
+        </section>
+
+        <footer class="receipt-paper__foot">Merci pour votre confiance.</footer>
+      </article>
+    }
+  </mat-dialog-content>
+
+  @if (recu()) {
+    <footer class="receipt-actions">
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="fermer()">Fermer</button>
+      <button type="button" class="cw-btn cw-btn--ghost" data-testid="receipt-print" (click)="imprimer()">
+        <mat-icon aria-hidden="true">print</mat-icon> Imprimer
+      </button>
+      <button type="button" class="cw-btn cw-btn--cta" data-testid="receipt-download" (click)="telechargerPdf()">
+        <mat-icon aria-hidden="true">download</mat-icon> Télécharger en PDF
+      </button>
+    </footer>
+  }
+</section>

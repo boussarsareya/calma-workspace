@@ -16,12 +16,16 @@ import {
   CreneauxValides,
   Reservation,
   ReservationCreated,
+  ReservationPreview,
   TYPE_RESERVATION_OPTIONS,
   TypeReservation,
+  formatDateFr,
 } from '../../models/reservation.models';
 import { Salle } from '../../models/salle.models';
+import { formatMontant } from '../../models/tarif.models';
 import { ReservationService } from '../../services/reservation.service';
 import { Alert } from '../alert/alert';
+import { ReservationRecap } from '../reservation-recap/reservation-recap';
 
 /**
  * Données d'ouverture. La salle est obligatoire ; date et heures pré-sélectionnent le créneau choisi dans les
@@ -50,7 +54,16 @@ type Validation = { etat: 'aucune' } | { etat: 'encours' } | { etat: 'ok'; messa
  */
 @Component({
   selector: 'app-reservation-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressSpinnerModule, Alert],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    Alert,
+    ReservationRecap,
+  ],
   templateUrl: './reservation-dialog.html',
   styleUrl: './reservation-dialog.scss',
 })
@@ -81,6 +94,8 @@ export class ReservationDialog {
   protected readonly heureFin = signal<string | null>(null);
   protected readonly validation = signal<Validation>({ etat: 'aucune' });
 
+  protected readonly previewLoading = signal(false);
+  protected readonly preview = signal<ReservationPreview | null>(null);
   protected readonly submitting = signal(false);
   protected readonly errorMessages = signal<string[]>([]);
   protected readonly conflictMessage = signal<string | null>(null);
@@ -122,7 +137,10 @@ export class ReservationDialog {
     return d !== null && f !== null ? formatDuree(f - d) : null;
   });
 
-  protected readonly peutConfirmer = computed(() => this.validation().etat === 'ok' && !this.submitting());
+  protected readonly peutPrevisualiser = computed(
+    () => this.validation().etat === 'ok' && !this.previewLoading() && !this.submitting(),
+  );
+  protected readonly formatMontant = formatMontant;
 
   private validationSub?: Subscription;
 
@@ -199,14 +217,41 @@ export class ReservationDialog {
     this.errorMessages.set([]);
     this.conflictMessage.set(null);
     const request = this.requete();
-    if (this.form.invalid || !request || !this.peutConfirmer()) {
+    if (this.form.invalid || !request || !this.peutPrevisualiser()) {
       this.form.markAllAsTouched();
+      return;
+    }
+    this.previewLoading.set(true);
+    this.reservationService.preview(request).subscribe({
+      next: (recap) => {
+        this.previewLoading.set(false);
+        this.preview.set(recap);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.previewLoading.set(false);
+        this.onError(error);
+      },
+    });
+  }
+
+  protected modifierRecap(): void {
+    this.preview.set(null);
+    this.errorMessages.set([]);
+    this.conflictMessage.set(null);
+  }
+
+  protected confirmerReservation(): void {
+    this.errorMessages.set([]);
+    this.conflictMessage.set(null);
+    const request = this.requete();
+    if (this.form.invalid || !request || this.submitting()) {
       return;
     }
     this.submitting.set(true);
     this.reservationService.create(request).subscribe({
       next: (created) => {
         this.submitting.set(false);
+        this.preview.set(null);
         this.confirmation.set(created);
       },
       error: (error: HttpErrorResponse) => this.onError(error),
@@ -221,16 +266,7 @@ export class ReservationDialog {
     return this.form.controls[name].hasError(error);
   }
 
-  protected formatDate(iso: string): string {
-    const [y, m, d] = iso.split('-').map(Number);
-    const label = new Date(y, m - 1, d).toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-    return label.charAt(0).toUpperCase() + label.slice(1);
-  }
+  protected readonly formatDate = formatDateFr;
 
   /** Date et participants à interroger, ou null tant qu'ils ne sont pas valides. */
   private criteres(): { date: string; participants: number } | null {
@@ -261,6 +297,7 @@ export class ReservationDialog {
 
   private reinitialiserCreneaux(chargement: boolean): void {
     this.validationSub?.unsubscribe();
+    this.preview.set(null);
     this.creneaux.set(null);
     this.creneauxError.set(null);
     this.creneauxLoading.set(chargement);
@@ -315,6 +352,7 @@ export class ReservationDialog {
     this.submitting.set(false);
     if (error.status === 409) {
       // Pris entre-temps : on l'annonce et on rafraîchit les créneaux
+      this.preview.set(null);
       this.conflictMessage.set(this.messageErreur(error, 'Ce créneau n\'est plus disponible.'));
       this.rechargerCreneaux();
     } else if (error.status !== 401 && error.status !== 403) {

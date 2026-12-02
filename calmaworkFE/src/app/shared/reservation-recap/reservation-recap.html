@@ -1,0 +1,77 @@
+@let p = preview();
+
+<div class="recap-wrap" data-testid="reservation-recap">
+  <dl class="recap">
+    <div class="recap__row">
+      <dt>Salle</dt>
+      <dd data-testid="recap-salle">{{ p.salleNom }} <small>· {{ p.salleTypeLibelle }}</small></dd>
+    </div>
+    <div class="recap__row">
+      <dt>Date</dt>
+      <dd data-testid="recap-date">{{ dateFormatee() }}</dd>
+    </div>
+    <div class="recap__row">
+      <dt>Créneau horaire</dt>
+      <dd data-testid="recap-creneau">{{ p.heureDebut }} – {{ p.heureFin }} <small>({{ dureeFormatee() }})</small></dd>
+    </div>
+    <div class="recap__row">
+      <dt>Type de réservation</dt>
+      <dd data-testid="recap-type">{{ typeLabel() }}</dd>
+    </div>
+    <div class="recap__row">
+      <dt>Participants</dt>
+      <dd data-testid="recap-participants">{{ participantsLabel() }}</dd>
+    </div>
+  </dl>
+
+  <section class="prix-card" aria-labelledby="prix-recap-title" data-testid="recap-prix">
+    <header class="prix-card__head">
+      <div>
+        <p class="prix-card__label" id="prix-recap-title">Montant à payer</p>
+        @if (p.tarifConfigure && montantTotalLabel(); as total) {
+          <p class="prix-card__total" data-testid="recap-montant">{{ total }}</p>
+        } @else {
+          <p class="prix-card__unconfigured" data-testid="recap-tarif-non-configure">
+            Tarif non configuré (communiqué sur place)
+          </p>
+        }
+      </div>
+
+      @if (p.tarifConfigure && p.tarifApplique) {
+        <span class="prix-badge"
+              [class.prix-badge--journalier]="p.tarifApplique === 'JOURNALIER'"
+              [class.prix-badge--horaire]="p.tarifApplique === 'HORAIRE'"
+              data-testid="recap-tarif-badge">
+          <mat-icon aria-hidden="true">{{ p.tarifApplique === 'JOURNALIER' ? 'savings' : 'schedule' }}</mat-icon>
+          {{ p.tarifApplique === 'JOURNALIER' ? 'Tarif journalier' : 'Tarif horaire' }}
+        </span>
+      }
+    </header>
+
+    @if (p.tarifConfigure) {
+      <div class="prix-card__details">
+        @if (p.tarifApplique === 'JOURNALIER') {
+          <p class="prix-avantage" role="status" data-testid="recap-avantage-journalier">
+            <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+            <span>
+              <strong>Tarif journalier avantageux appliqué automatiquement</strong>
+              @if (coutHoraireLabel(); as horaire) {
+                <small>
+                  Plafonné à {{ tarifJournalierLabel() }} au lieu de {{ horaire }} au tarif horaire ({{ dureeFormatee() }})
+                  @if (economieLabel(); as eco) { — économie de {{ eco }} }.
+                </small>
+              }
+            </span>
+          </p>
+        } @else {
+          <p class="prix-detail" data-testid="recap-detail-horaire">
+            Calculé au tarif horaire : {{ tarifHoraireLabel() }}/h × {{ dureeFormatee() }}
+            @if (tarifJournalierLabel(); as jour) {
+              <span>(plafond journalier : {{ jour }})</span>
+            }
+          </p>
+        }
+      </div>
+    }
+  </section>
+</div>

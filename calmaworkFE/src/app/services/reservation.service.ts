@@ -7,6 +7,7 @@ import {
   CreneauxValides,
   MesReservations,
   ReservationCreated,
+  ReservationPreview,
   ValidationCreneau,
 } from '../models/reservation.models';
 import { DisponibilitesJour } from '../models/room-finder.models';
@@ -42,6 +43,11 @@ export class ReservationService {
   /** US13 : pré-validation du créneau choisi, sans réservation (200, sinon 400 / 409). */
   validateSlot(request: CreateReservationRequest): Observable<ValidationCreneau> {
     return this.http.post<ValidationCreneau>(`${API_BASE_URL}/reservations/validate-slot`, request);
+  }
+
+  /** US15 : récapitulatif complet et calcul du meilleur tarif, sans aucune création en base. */
+  preview(request: CreateReservationRequest): Observable<ReservationPreview> {
+    return this.http.post<ReservationPreview>(`${API_BASE_URL}/reservations/preview`, request);
   }
 
   /** US12 : mes réservations, déjà réparties et triées par le serveur. */

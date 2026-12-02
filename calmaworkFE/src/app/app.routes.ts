@@ -55,6 +55,28 @@ export const routes: Routes = [
     data: { roles: ['INSCRIT'] },
     title: 'Mes réservations - Calma WorkSpace',
   },
+  {
+    path: 'agent-paiements',
+    loadComponent: () => import('./pages/agent-paiements/agent-paiements').then((m) => m.AgentPaiements),
+    canActivate: [roleGuard],
+    data: { roles: ['AGENT_PAIEMENT'] },
+    title: 'Encaissements - Calma WorkSpace',
+  },
+  {
+    path: 'agent-suivi/planning',
+    loadComponent: () => import('./pages/agent-suivi-planning/agent-suivi-planning').then((m) => m.AgentSuiviPlanning),
+    canActivate: [roleGuard],
+    data: { roles: ['AGENT_SUIVI', 'GERANT'] },
+    title: 'Planning du jour - Calma WorkSpace',
+  },
+  {
+    path: 'agent-suivi/occupation',
+    loadComponent: () => import('./pages/agent-suivi-occupation/agent-suivi-occupation')
+      .then((m) => m.AgentSuiviOccupation),
+    canActivate: [roleGuard],
+    data: { roles: ['AGENT_SUIVI', 'GERANT'] },
+    title: 'Occupation des salles - Calma WorkSpace',
+  },
   // Espace gérant : menu latéral (data.adminLayout), réservé au rôle GERANT (roleGuard + data.roles)
   {
     path: 'gerant',
@@ -87,6 +109,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/gerant-tarifs/gerant-tarifs').then((m) => m.GerantTarifs),
         title: 'Tarification - Calma WorkSpace',
       },
+      {
+        path: 'reservations',
+        loadComponent: () => import('./pages/gerant-reservations/gerant-reservations')
+          .then((m) => m.GerantReservations),
+        title: 'Supervision des réservations - Calma WorkSpace',
+      },
       // Même page « Mon profil », dans la mise en page de l'espace gérant
       {
         path: 'profil',
@@ -94,7 +122,7 @@ export const routes: Routes = [
         title: 'Mon profil - Calma WorkSpace',
       },
       // Fonctionnalités pas encore développées : page « Bientôt disponible »
-      ...(['reservations', 'rapports', 'parametres'] as const).map((path) => ({
+      ...(['rapports', 'parametres'] as const).map((path) => ({
         path,
         loadComponent: () => import('./pages/gerant-a-venir/gerant-a-venir').then((m) => m.GerantAVenir),
         data: { feature: path },

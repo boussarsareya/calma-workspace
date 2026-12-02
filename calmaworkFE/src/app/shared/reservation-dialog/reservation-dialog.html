@@ -27,6 +27,12 @@
           <dt>Participants</dt>
           <dd data-testid="recap-participants">{{ done.reservation.nombreParticipants }}</dd>
         </div>
+        @if (done.reservation.montantTotal !== null) {
+          <div class="recap__row">
+            <dt>Montant total</dt>
+            <dd data-testid="confirmation-montant">{{ formatMontant(done.reservation.montantTotal) }}</dd>
+          </div>
+        }
         <div class="recap__row"><dt>Paiement</dt><dd><span class="chip chip--accent">En attente</span></dd></div>
       </dl>
     </mat-dialog-content>
@@ -34,6 +40,46 @@
     <footer class="drawer__foot">
       <button type="button" class="cw-btn cw-btn--cta" (click)="close()" data-testid="confirmation-close">
         <mat-icon aria-hidden="true">check</mat-icon> Terminé
+      </button>
+    </footer>
+  </section>
+} @else if (preview(); as recap) {
+  <!-- US15 : récapitulatif et calcul du prix avant confirmation -->
+  <section class="drawer" data-testid="reservation-recap-step">
+    <header class="drawer__head">
+      <span class="drawer__icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+      <div>
+        <h2 mat-dialog-title class="drawer__title">Récapitulatif de la réservation</h2>
+        <p class="drawer__sub">Vérifiez les informations et le montant avant de confirmer.</p>
+      </div>
+      <button type="button" class="cw-icon-btn drawer__close" mat-dialog-close [disabled]="submitting()" aria-label="Fermer">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <mat-dialog-content class="drawer__body">
+      @if (conflictMessage(); as message) {
+        <app-alert type="warning" testId="conflict-message">{{ message }}</app-alert>
+      }
+      @for (message of errorMessages(); track message) {
+        <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+      }
+
+      <app-reservation-recap [preview]="recap" />
+    </mat-dialog-content>
+
+    <footer class="drawer__foot">
+      <button type="button" class="cw-btn cw-btn--ghost" data-testid="recap-modifier"
+              (click)="modifierRecap()" [disabled]="submitting()">
+        <mat-icon aria-hidden="true">edit</mat-icon> Annuler / Modifier
+      </button>
+      <button type="button" class="cw-btn cw-btn--cta" data-testid="reservation-submit"
+              (click)="confirmerReservation()" [disabled]="submitting()" [attr.aria-busy]="submitting()">
+        @if (submitting()) {
+          <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Confirmation…
+        } @else {
+          <mat-icon aria-hidden="true">event_available</mat-icon> Confirmer la réservation
+        }
       </button>
     </footer>
   </section>
@@ -175,13 +221,13 @@
     </mat-dialog-content>
 
     <footer class="drawer__foot">
-      <button type="button" class="cw-btn cw-btn--ghost" mat-dialog-close [disabled]="submitting()">Annuler</button>
-      <button type="submit" class="cw-btn cw-btn--cta" data-testid="reservation-submit" [disabled]="!peutConfirmer()"
-              [attr.aria-busy]="submitting()">
-        @if (submitting()) {
-          <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Réservation…
+      <button type="button" class="cw-btn cw-btn--ghost" mat-dialog-close [disabled]="previewLoading()">Annuler</button>
+      <button type="submit" class="cw-btn cw-btn--cta" data-testid="reservation-preview-btn" [disabled]="!peutPrevisualiser()"
+              [attr.aria-busy]="previewLoading()">
+        @if (previewLoading()) {
+          <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Calcul du prix…
         } @else {
-          <mat-icon aria-hidden="true">event_available</mat-icon> Confirmer la réservation
+          <mat-icon aria-hidden="true">receipt_long</mat-icon> Voir le récapitulatif
         }
       </button>
     </footer>

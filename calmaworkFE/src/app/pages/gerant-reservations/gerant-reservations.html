@@ -1,0 +1,139 @@
+<div class="page-wrap">
+  <app-page-hero eyebrow="Espace gérant" eyebrowIcon="event_note" title="Supervision des réservations"
+                 image="images/IMG_2317.JPG"
+                 description="Consultez l’activité du centre et filtrez les réservations par date, salle ou inscrit." />
+
+  <form class="filters" aria-label="Filtres des réservations" (ngSubmit)="appliquerFiltres()">
+    <label class="filter-field">
+      <span>Date</span>
+      <input class="cw-field" type="date" [value]="date()" (input)="date.set($any($event.target).value)" />
+    </label>
+    <label class="filter-field">
+      <span>Salle</span>
+      <select class="cw-field" [value]="salleId()" (change)="salleId.set($any($event.target).value)">
+        <option value="">Toutes les salles</option>
+        @for (salle of salles(); track salle.id) {
+          <option [value]="salle.id">{{ salle.nom }}{{ salle.actif ? '' : ' (inactive)' }}</option>
+        }
+      </select>
+    </label>
+    <label class="filter-field filter-field--search">
+      <span>Inscrit</span>
+      <input class="cw-field" type="search" placeholder="Nom, prénom ou adresse courriel"
+             [value]="inscrit()" (input)="inscrit.set($any($event.target).value)" />
+    </label>
+    <div class="filter-actions">
+      <button type="submit" class="cw-btn cw-btn--cta">
+        <mat-icon aria-hidden="true">filter_alt</mat-icon> Filtrer
+      </button>
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="reinitialiserFiltres()" [disabled]="!hasFilters()">
+        <mat-icon aria-hidden="true">filter_alt_off</mat-icon> Réinitialiser les filtres
+      </button>
+    </div>
+  </form>
+
+  @if (errorMessage(); as message) {
+    <app-alert type="error" testId="reservations-error">{{ message }}</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost retry" (click)="appliquerFiltres()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
+  }
+
+  <section class="reservations" aria-labelledby="reservations-title">
+    <header class="reservations__head">
+      <div>
+        <h2 id="reservations-title">Réservations</h2>
+        @if (reservations(); as rows) {
+          <p>{{ rows.length }} résultat{{ rows.length > 1 ? 's' : '' }}</p>
+        }
+      </div>
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="appliquerFiltres()" [disabled]="loading()">
+        <mat-icon aria-hidden="true">refresh</mat-icon> Actualiser
+      </button>
+    </header>
+
+    @if (loading()) {
+      <div class="loading" aria-busy="true">
+        <mat-progress-spinner mode="indeterminate" [diameter]="34" aria-label="Chargement des réservations" />
+      </div>
+    } @else if (reservations()?.length === 0) {
+      <div class="empty" data-testid="reservations-empty">
+        <span class="empty__icon" aria-hidden="true"><mat-icon>event_busy</mat-icon></span>
+        <h3>Aucune réservation trouvée</h3>
+        <p>Modifiez les filtres ou réinitialisez la recherche.</p>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="tbl" data-testid="reservations-table">
+          <caption class="visually-hidden">Réservations du centre</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Inscrit</th>
+              <th scope="col">Salle</th>
+              <th scope="col">Date &amp; horaire</th>
+              <th scope="col">Type / participants</th>
+              <th scope="col">Montant</th>
+              <th scope="col">Statut réservation</th>
+              <th scope="col">Statut paiement</th>
+              <th scope="col"><span class="visually-hidden">Détails</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reservation of reservations() ?? []; track reservation.id) {
+              <tr [attr.data-testid]="'reservation-' + reservation.id">
+                <td>#{{ reservation.id }}</td>
+                <td>
+                  @if (reservation.inscrit; as inscrit) {
+                    <span class="primary-text">{{ inscrit.prenom }} {{ inscrit.nom }}</span>
+                    <a class="email" [href]="'mailto:' + inscrit.email">{{ inscrit.email }}</a>
+                  } @else {
+                    <span class="muted">Inscrit non renseigné</span>
+                  }
+                </td>
+                <td>
+                  <span class="primary-text">{{ reservation.salle.nom }}</span>
+                  <small class="muted">{{ reservation.salle.typeLibelle }}</small>
+                </td>
+                <td>
+                  <span>{{ formatDate(reservation.date) }}</span>
+                  <small class="muted">{{ reservation.heureDebut }} – {{ reservation.heureFin }}</small>
+                </td>
+                <td>
+                  <span>{{ reservation.typeReservationLibelle }}</span>
+                  <small class="muted">{{ reservation.nombreParticipants }} participant{{ reservation.nombreParticipants > 1 ? 's' : '' }}</small>
+                </td>
+                <td class="amount">
+                  {{ reservation.montantTotal === null ? '—' : formatMontant(reservation.montantTotal, reservation.devise) }}
+                </td>
+                <td>
+                  <span class="status" [class]="'status status--reservation-' + reservation.statut">
+                    {{ reservation.statut === 'CONFIRMEE' ? 'Confirmée' : reservation.statut === 'ANNULEE' ? 'Annulée' : 'Terminée' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status" [class]="'status status--paiement-' + reservation.statutPaiement">
+                    {{ paiementLabels[reservation.statutPaiement].label }}
+                  </span>
+                </td>
+                <td class="action-cell">
+                  <button type="button" class="cw-btn cw-btn--ghost details-button"
+                          [disabled]="detailEnCours() === reservation.id"
+                          [attr.aria-label]="'Voir les détails de la réservation ' + reservation.id"
+                          (click)="voirDetails(reservation.id)">
+                    @if (detailEnCours() === reservation.id) {
+                      <mat-progress-spinner mode="indeterminate" [diameter]="16" aria-hidden="true" />
+                    } @else {
+                      <mat-icon aria-hidden="true">visibility</mat-icon>
+                    }
+                    Voir détails
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
