@@ -9,7 +9,9 @@ import {
   Reservation,
   STATUT_PAIEMENT_LABELS,
   STATUT_RESERVATION_LABELS,
+  formatDateFr,
 } from '../../models/reservation.models';
+import { formatMontant } from '../../models/tarif.models';
 import { ReservationService } from '../../services/reservation.service';
 import { Alert } from '../../shared/alert/alert';
 
@@ -28,6 +30,8 @@ export class MesReservationsPage {
 
   protected readonly statutLabels = STATUT_RESERVATION_LABELS;
   protected readonly paiementLabels = STATUT_PAIEMENT_LABELS;
+  protected readonly formatDate = formatDateFr;
+  protected readonly formatMontant = formatMontant;
 
   protected readonly data = signal<MesReservations | null>(null);
   protected readonly loading = signal(true);
@@ -73,18 +77,6 @@ export class MesReservationsPage {
     const next: Onglet = this.onglet() === 'aVenir' ? 'passees' : 'aVenir';
     this.onglet.set(next);
     (event.currentTarget as HTMLElement).parentElement?.querySelector<HTMLElement>(`#tab-${next}`)?.focus();
-  }
-
-  /** « 2030-03-15 » -> « Vendredi 15 mars 2030 » (date locale, sans décalage de fuseau). */
-  protected formatDate(iso: string): string {
-    const [y, m, d] = iso.split('-').map(Number);
-    const label = new Date(y, m - 1, d).toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-    return label.charAt(0).toUpperCase() + label.slice(1);
   }
 
   /** « 2030-03-15 » -> « mars » (abrégé si long : « déc. »). */

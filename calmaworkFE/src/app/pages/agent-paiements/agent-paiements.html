@@ -1,0 +1,167 @@
+<div class="page-wrap">
+  <app-page-hero eyebrow="Espace agent" eyebrowIcon="payments" title="Encaissements"
+                 image="images/IMG_2315.JPG"
+                 description="Retrouvez les réservations à régler et enregistrez les paiements en espèces ou par carte." />
+
+  <section class="summary" aria-label="Résumé des encaissements">
+    <article class="summary__card">
+      <span class="summary__icon"><mat-icon aria-hidden="true">pending_actions</mat-icon></span>
+      <div><p>À encaisser</p><strong>{{ reservations() === null ? '—' : enAttente().length }}</strong></div>
+    </article>
+    <article class="summary__card">
+      <span class="summary__icon summary__icon--success"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+      <div><p>Paiements enregistrés</p><strong>{{ reservations() === null ? '—' : encaissements().length }}</strong></div>
+    </article>
+  </section>
+
+  <section class="payments" aria-labelledby="payments-title">
+    <header class="payments__header">
+      <div>
+        <h2 id="payments-title">Suivi des réservations</h2>
+        <p>Recherchez un inscrit, une salle ou une date.</p>
+      </div>
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="load()" [disabled]="reservations() === null">
+        <mat-icon aria-hidden="true">refresh</mat-icon> Actualiser
+      </button>
+    </header>
+
+    <div class="toolbar">
+      <label class="toolbar__search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <span class="visually-hidden">Rechercher une réservation</span>
+        <input class="cw-field" type="search" placeholder="Nom, salle, date, reçu…"
+               [value]="recherche()" (input)="recherche.set($any($event.target).value)" />
+      </label>
+      <div class="seg" role="group" aria-label="Filtrer les réservations">
+        <button type="button" [class.is-on]="filtre() === 'A_ENCAISSER'"
+                [attr.aria-pressed]="filtre() === 'A_ENCAISSER'" (click)="choisirFiltre('A_ENCAISSER')">
+          À encaisser <span>{{ enAttente().length }}</span>
+        </button>
+        <button type="button" [class.is-on]="filtre() === 'TOUTES'"
+                [attr.aria-pressed]="filtre() === 'TOUTES'" (click)="choisirFiltre('TOUTES')">
+          Toutes <span>{{ reservations()?.length ?? 0 }}</span>
+        </button>
+      </div>
+    </div>
+
+    @if (loadError()) {
+      <app-alert type="error" testId="load-error">Impossible de charger les réservations. Vérifiez votre connexion puis réessayez.</app-alert>
+      <button type="button" class="cw-btn cw-btn--ghost retry" (click)="load()">
+        <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+      </button>
+    } @else if (reservations() === null) {
+      <div class="loading" aria-busy="true">
+        <mat-progress-spinner mode="indeterminate" [diameter]="32" aria-label="Chargement des réservations" />
+      </div>
+    } @else if (liste().length === 0) {
+      <div class="empty" data-testid="empty-state">
+        <span class="empty__icon" aria-hidden="true">
+          <mat-icon>{{ filtre() === 'A_ENCAISSER' ? 'task_alt' : 'search_off' }}</mat-icon>
+        </span>
+        <h3>{{ filtre() === 'A_ENCAISSER' ? 'Aucun paiement en attente' : 'Aucune réservation trouvée' }}</h3>
+        <p>
+          {{ filtre() === 'A_ENCAISSER'
+            ? 'Les réservations à encaisser apparaîtront ici.'
+            : 'Modifiez votre recherche ou actualisez la liste.' }}
+        </p>
+      </div>
+    } @else {
+      <p class="results-count" role="status">{{ liste().length }} réservation{{ liste().length > 1 ? 's' : '' }}</p>
+      <div class="table-scroll">
+        <table class="tbl" data-testid="paiements-table">
+          <caption class="visually-hidden">Réservations et statut des paiements</caption>
+          <thead>
+            <tr>
+              <th scope="col">Inscrit</th>
+              <th scope="col">Salle</th>
+              <th scope="col">Date et horaire</th>
+              <th scope="col">Montant dû</th>
+              <th scope="col">Statut</th>
+              <th scope="col"><span class="visually-hidden">Action</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reservation of liste(); track reservation.id) {
+              <tr [attr.data-testid]="'reservation-' + reservation.id">
+                <th scope="row">
+                  <span class="client">{{ reservation.clientPrenom }} {{ reservation.clientNom }}</span>
+                  @if (reservation.clientEmail) {
+                    <a class="client-email" [href]="'mailto:' + reservation.clientEmail">
+                      {{ reservation.clientEmail }}
+                    </a>
+                  }
+                </th>
+                <td>
+                  <span class="room">{{ reservation.salleNom }}</span>
+                  <small class="muted">{{ reservation.salleTypeLibelle }}</small>
+                </td>
+                <td>
+                  <span>{{ formatDate(reservation.date) }}</span>
+                  <small class="muted">{{ reservation.heureDebut }} – {{ reservation.heureFin }}</small>
+                </td>
+                <td class="amount">
+                  @if (reservation.montantTotal !== null) {
+                    {{ formatMontant(reservation.montantTotal, reservation.devise) }}
+                  } @else {
+                    <span class="amount__missing">Tarif non défini</span>
+                  }
+                </td>
+                <td>
+                  @if (reservation.statutPaiement === 'PAYE') {
+                    <span class="badge badge--PAYE">
+                      <mat-icon aria-hidden="true">{{ paiementLabels.PAYE.icon }}</mat-icon>{{ paiementLabels.PAYE.label }}
+                    </span>
+                    @if (reservation.paiement) {
+                      <small class="muted receipt">{{ reservation.paiement.referenceRecu }}</small>
+                    }
+                  } @else {
+                    <span class="badge badge--EN_ATTENTE">
+                      <mat-icon aria-hidden="true">{{ paiementLabels.EN_ATTENTE.icon }}</mat-icon>{{ paiementLabels.EN_ATTENTE.label }}
+                    </span>
+                  }
+                </td>
+                <td class="actions">
+                  <button type="button" class="cw-btn cw-btn--ghost details-button"
+                          [attr.aria-expanded]="detailsId() === reservation.id"
+                          [attr.aria-controls]="'details-' + reservation.id"
+                          (click)="basculerDetails(reservation.id)">
+                    <mat-icon aria-hidden="true">{{ detailsId() === reservation.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+                    Détails
+                  </button>
+                  @if (reservation.statutPaiement === 'EN_ATTENTE') {
+                    <button type="button" class="cw-btn cw-btn--cta"
+                            [disabled]="reservation.montantTotal === null"
+                            [attr.aria-label]="'Encaisser la réservation de ' + (reservation.clientPrenom ?? '') + ' ' + (reservation.clientNom ?? '')"
+                            [attr.data-testid]="'encaisser-' + reservation.id"
+                            (click)="ouvrirEncaissement(reservation)">
+                      <mat-icon aria-hidden="true">payments</mat-icon> Encaisser maintenant
+                    </button>
+                  } @else if (reservation.paiement) {
+                    <button type="button" class="cw-btn cw-btn--ghost"
+                            [attr.aria-label]="'Voir le reçu ' + reservation.paiement.referenceRecu"
+                            [attr.data-testid]="'voir-recu-' + reservation.id"
+                            (click)="ouvrirRecu(reservation.paiement.id)">
+                      <mat-icon aria-hidden="true">receipt_long</mat-icon> Voir le reçu
+                    </button>
+                  }
+                </td>
+              </tr>
+              @if (detailsId() === reservation.id) {
+                <tr class="details-row" [attr.id]="'details-' + reservation.id">
+                  <td colspan="6">
+                    <dl class="reservation-details">
+                      <div><dt>Profil</dt><dd>{{ reservation.clientProfilLibelle || 'Non renseigné' }}</dd></div>
+                      <div><dt>Type de réservation</dt><dd>{{ reservation.typeReservationLibelle }}</dd></div>
+                      <div><dt>Participants</dt><dd>{{ reservation.nombreParticipants }}</dd></div>
+                      <div><dt>Statut</dt><dd>{{ reservation.statut === 'TERMINEE' ? 'Terminée' : 'Confirmée' }}</dd></div>
+                    </dl>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

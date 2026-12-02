@@ -48,6 +48,11 @@
               <span data-testid="type">
                 <mat-icon aria-hidden="true">{{ r.typeReservation === 'GROUPE' ? 'groups' : 'person' }}</mat-icon>{{ typeLabel(r) }}
               </span>
+              @if (r.montantTotal !== null) {
+                <span data-testid="montant">
+                  <mat-icon aria-hidden="true">payments</mat-icon>{{ formatMontant(r.montantTotal) }}
+                </span>
+              }
             </p>
           </div>
 

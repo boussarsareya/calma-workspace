@@ -1,0 +1,163 @@
+:host {
+  display: block;
+}
+
+.recap-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.recap {
+  margin: 0;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  background: var(--c-surface);
+  overflow: hidden;
+}
+
+.recap__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+
+  & + & {
+    border-top: 1px solid var(--c-border);
+  }
+
+  dt {
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--c-brand-navy);
+    font-weight: var(--fw-semibold);
+    text-align: right;
+
+    small {
+      color: var(--c-text-muted);
+      font-weight: var(--fw-regular);
+    }
+  }
+}
+
+.prix-card {
+  padding: 1rem;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  background: var(--c-pastel);
+}
+
+.prix-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.prix-card__label {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.prix-card__total {
+  margin: 0.25rem 0 0;
+  color: var(--c-brand-navy);
+  font-family: var(--font-heading);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+
+.prix-card__unconfigured {
+  margin: 0.25rem 0 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.prix-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  &--journalier {
+    background: var(--c-success-bg);
+    color: var(--c-success);
+  }
+
+  &--horaire {
+    background: var(--c-surface);
+    color: var(--c-brand-navy);
+    border: 1px solid var(--c-border);
+  }
+}
+
+.prix-card__details {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--c-border);
+}
+
+.prix-avantage {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--c-success-bg);
+  color: var(--c-success);
+  font-size: var(--fs-sm);
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    margin-top: 2px;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  small {
+    color: var(--c-text);
+    font-size: var(--fs-xs);
+  }
+}
+
+.prix-detail {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+
+  span {
+    display: block;
+    font-size: var(--fs-xs);
+    margin-top: 0.15rem;
+  }
+}

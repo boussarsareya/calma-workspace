@@ -1,4 +1,5 @@
 import { TypeSalle } from './salle.models';
+import { ModeTarif } from './tarif.models';
 
 /** US09 : individuelle (1 participant) ou en groupe (2 participants minimum, capacité de la salle maximum). */
 export type TypeReservation = 'INDIVIDUELLE' | 'GROUPE';
@@ -98,4 +99,38 @@ export interface ValidationCreneau {
   valide: boolean;
   message: string;
   nombreParticipants: number;
+}
+
+/** « 2030-03-15 » -> « Vendredi 15 mars 2030 » (date locale, sans décalage de fuseau). */
+export function formatDateFr(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const label = new Date(y, m - 1, d).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** US15 : récapitulatif et calcul du prix avant confirmation (POST /api/reservations/preview). */
+export interface ReservationPreview {
+  salleId: number;
+  salleNom: string;
+  salleType: TypeSalle;
+  salleTypeLibelle: string;
+  date: string;
+  heureDebut: string;
+  heureFin: string;
+  dureeMinutes: number;
+  typeReservation: TypeReservation;
+  nombreParticipants: number;
+  tarifConfigure: boolean;
+  tarifHoraire: number | null;
+  tarifJournalier: number | null;
+  coutHoraire: number | null;
+  montantTotal: number | null;
+  tarifApplique: ModeTarif | null;
+  economie: number | null;
+  devise: string;
 }

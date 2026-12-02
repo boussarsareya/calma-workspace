@@ -1,5 +1,7 @@
 import { TypeSalle } from './salle.models';
 
+export type ModeTarif = 'HORAIRE' | 'JOURNALIER';
+
 /** Tarifs d'un type de salle (US14). `configure = false` : aucun tarif défini (montants null). */
 export interface Tarif {
   typeSalle: TypeSalle;
@@ -24,7 +26,7 @@ export function meilleurTarif(
   tarifHoraire: number,
   tarifJournalier: number,
   dureeMinutes: number,
-): { montant: number; mode: 'HORAIRE' | 'JOURNALIER' } {
+): { montant: number; mode: ModeTarif } {
   const horaire = Math.round(((dureeMinutes / 60) * tarifHoraire) * 1000) / 1000;
   return tarifJournalier < horaire ? { montant: tarifJournalier, mode: 'JOURNALIER' } : { montant: horaire, mode: 'HORAIRE' };
 }

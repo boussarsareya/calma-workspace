@@ -1,0 +1,186 @@
+:host {
+  display: block;
+}
+
+.page-wrap {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-0-5);
+}
+
+.filters,
+.reservations {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.filter-field {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: var(--space-0-5);
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+
+  &--search {
+    flex-basis: 17rem;
+  }
+}
+
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.reservations__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+
+  h2 {
+    margin: 0;
+    color: var(--c-brand-navy);
+    font-size: var(--fs-xl);
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+  }
+}
+
+.primary-text {
+  display: block;
+  color: var(--c-brand-navy);
+  font-weight: var(--fw-semibold);
+}
+
+.email,
+.muted {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.email {
+  color: var(--c-info);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.amount {
+  color: var(--c-brand-navy);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-flex;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+
+  &--reservation-CONFIRMEE,
+  &--paiement-EN_ATTENTE {
+    background: var(--c-warning-bg);
+    color: var(--c-warning);
+  }
+
+  &--reservation-ANNULEE {
+    background: var(--c-error-bg);
+    color: var(--c-error);
+  }
+
+  &--reservation-TERMINEE,
+  &--paiement-PAYE {
+    background: var(--c-success-bg);
+    color: var(--c-success);
+  }
+}
+
+.action-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.details-button {
+  gap: 0.35rem;
+}
+
+.loading {
+  display: grid;
+  min-height: 12rem;
+  place-items: center;
+}
+
+.retry {
+  justify-self: start;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-2);
+  text-align: center;
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    color: var(--c-brand-navy);
+    font-size: var(--fs-lg);
+  }
+
+  p {
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+  }
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--c-pastel);
+  color: var(--c-brand-navy);
+}
+
+@media (max-width: 760px) {
+  .filters,
+  .reservations {
+    padding: var(--space-2);
+  }
+
+  .filter-actions {
+    width: 100%;
+  }
+
+  .filter-actions .cw-btn {
+    flex: 1 1 100%;
+  }
+}
