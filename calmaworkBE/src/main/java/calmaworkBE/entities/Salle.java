@@ -26,10 +26,6 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Salle réservable (US04). Une salle désactivée ({@code actif = false}) reste en base, avec son historique de
- * réservations, mais ne doit plus être proposée à la réservation (US05).
- */
 @Entity
 @Table(name = "salles", uniqueConstraints = @UniqueConstraint(name = "uk_salles_nom", columnNames = "nom"))
 @Getter

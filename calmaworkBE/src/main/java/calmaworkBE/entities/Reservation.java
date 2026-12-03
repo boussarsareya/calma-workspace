@@ -26,13 +26,7 @@ import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Réservation d'une salle par un inscrit (socle US05, complété par US09).
- * <p>
- * Le créneau est stocké en {@code dateDebut} / {@code dateFin} (même journée) : l'API l'expose sous la forme
- * {@code date} + {@code heureDebut} + {@code heureFin}. La clé étrangère vers {@code salles} n'a pas de
- * ON DELETE CASCADE : la base refuse elle aussi de supprimer une salle réservée.
- */
+
 @Entity
 @Table(name = "reservations")
 @Getter
@@ -46,7 +40,6 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Inscrit qui réserve. Null uniquement pour les réservations antérieures à US09. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;

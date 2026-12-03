@@ -23,10 +23,7 @@ import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Tarifs d'un type de salle (US14) : un seul tarif par type. Lus au moment de calculer le montant d'une nouvelle
- * réservation (US15) ; une réservation garde son {@code montantTotal}, même si le tarif change ensuite.
- */
+
 @Entity
 @Table(name = "tarifs", uniqueConstraints = @UniqueConstraint(name = "uk_tarifs_type_salle", columnNames = "type_salle"))
 @Getter
