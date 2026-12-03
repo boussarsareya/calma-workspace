@@ -23,7 +23,10 @@ import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-
+/**
+ * Règles de réservation d'un type de salle (US06) : une seule règle par type.
+ * Consommées par la recherche de disponibilités (US08) et la validation des créneaux (US13).
+ */
 @Entity
 @Table(name = "regles_reservation",
         uniqueConstraints = @UniqueConstraint(name = "uk_regles_reservation_type", columnNames = "type_salle"))

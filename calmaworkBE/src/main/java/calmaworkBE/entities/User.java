@@ -21,6 +21,9 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 
+/**
+ * Utilisateur de Calma WorkSpace. Réutilisé par US02 (authentification) et US03 (rôles).
+ */
 
 @Entity
 @Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"))
