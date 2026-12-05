@@ -1,0 +1,199 @@
+<div class="auth-page">
+
+  <!-- Entête de marque -->
+  <header class="auth-page__brand">
+    <span class="auth-page__brand-icon" aria-hidden="true">🌿</span>
+    <span class="auth-page__brand-name">Calma WorkSpace</span>
+  </header>
+
+  <!-- Chargement -->
+  @if (ecran() === 'chargement') {
+    <div class="auth-page__center">
+      <mat-spinner diameter="48" aria-label="Chargement…"></mat-spinner>
+      <p class="auth-page__hint">Chargement de la demande…</p>
+    </div>
+  }
+
+  <!-- Erreur de chargement -->
+  @if (ecran() === 'erreur') {
+    <div class="auth-page__card auth-page__card--error">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <h2>Lien invalide</h2>
+      <p>{{ erreurChargement() }}</p>
+    </div>
+  }
+
+  <!-- Infos + actions -->
+  @if (ecran() === 'info' && info(); as a) {
+    <div class="auth-page__card">
+      <div class="auth-page__badge auth-page__badge--warning">
+        <mat-icon aria-hidden="true">pending</mat-icon>
+        En attente de votre réponse
+      </div>
+
+      <h1 class="auth-page__title">Autorisation de réservation</h1>
+      <p class="auth-page__subtitle">
+        <strong>{{ a.enfantPrenom }} {{ a.enfantNom }}</strong>
+        souhaite réserver une salle à <strong>Calma WorkSpace</strong>.
+        Votre accord est nécessaire.
+      </p>
+
+      <div class="auth-page__recap">
+        <div class="auth-page__recap-row">
+          <mat-icon aria-hidden="true">meeting_room</mat-icon>
+          <span>{{ a.salleNom }}</span>
+        </div>
+        <div class="auth-page__recap-row">
+          <mat-icon aria-hidden="true">calendar_today</mat-icon>
+          <span>{{ dateFormatee() }}</span>
+        </div>
+        <div class="auth-page__recap-row">
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          <span>De {{ a.heureDebut }} à {{ a.heureFin }}</span>
+        </div>
+        <div class="auth-page__recap-row">
+          <mat-icon aria-hidden="true">person</mat-icon>
+          <span>Réservation {{ a.typeReservation === 'INDIVIDUELLE' ? 'individuelle' : 'en groupe' }}</span>
+        </div>
+      </div>
+
+      <p class="auth-page__expiry">
+        <mat-icon aria-hidden="true">timer</mat-icon>
+        Ce lien expire le {{ expirationFormatee() }}.
+      </p>
+
+      <div class="auth-page__actions">
+        <button type="button" class="auth-page__btn auth-page__btn--success" (click)="choisirAction('APPROUVEE')">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          Accepter la réservation
+        </button>
+        <button type="button" class="auth-page__btn auth-page__btn--danger" (click)="choisirAction('REFUSEE')">
+          <mat-icon aria-hidden="true">cancel</mat-icon>
+          Refuser la réservation
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Confirmation de l'action -->
+  @if (ecran() === 'confirmer-action' && info(); as a) {
+    <div class="auth-page__card">
+      <h2 class="auth-page__title">
+        {{ actionChoisie() === 'APPROUVEE' ? 'Confirmer l\'acceptation' : 'Confirmer le refus' }}
+      </h2>
+
+      <p class="auth-page__subtitle">
+        @if (actionChoisie() === 'APPROUVEE') {
+          Vous êtes sur le point d'<strong>autoriser</strong> la réservation de
+          <strong>{{ a.enfantPrenom }} {{ a.enfantNom }}</strong>
+          pour la salle <strong>{{ a.salleNom }}</strong>
+          le {{ dateFormatee() }} de {{ a.heureDebut }} à {{ a.heureFin }}.
+        } @else {
+          Vous êtes sur le point de <strong>refuser</strong> la réservation de
+          <strong>{{ a.enfantPrenom }} {{ a.enfantNom }}</strong>.
+          La réservation sera annulée.
+        }
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="soumettre()" class="auth-page__form">
+        <div class="auth-page__field">
+          <label class="auth-page__label" for="commentaire">
+            Commentaire <span class="auth-page__optional">(facultatif)</span>
+          </label>
+          <textarea
+            id="commentaire"
+            formControlName="commentaire"
+            class="auth-page__textarea"
+            rows="3"
+            placeholder="Ajoutez un commentaire…"
+            [attr.aria-label]="'Commentaire facultatif'"
+          ></textarea>
+        </div>
+
+        @if (erreurDecision()) {
+          <div class="auth-page__alert auth-page__alert--error" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            {{ erreurDecision() }}
+          </div>
+        }
+
+        <div class="auth-page__actions">
+          <button type="button" class="auth-page__btn auth-page__btn--ghost" (click)="retournerInfo()">
+            Retour
+          </button>
+          <button
+            type="submit"
+            class="auth-page__btn"
+            [class.auth-page__btn--success]="actionChoisie() === 'APPROUVEE'"
+            [class.auth-page__btn--danger]="actionChoisie() === 'REFUSEE'"
+            [disabled]="submitting()"
+          >
+            @if (submitting()) {
+              <mat-spinner diameter="20" aria-label="Envoi…"></mat-spinner>
+            } @else {
+              <mat-icon aria-hidden="true">{{ actionChoisie() === 'APPROUVEE' ? 'check_circle' : 'cancel' }}</mat-icon>
+              {{ actionChoisie() === 'APPROUVEE' ? 'Confirmer l\'acceptation' : 'Confirmer le refus' }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Résultat final -->
+  @if (ecran() === 'resultat' && info(); as a) {
+    <div class="auth-page__card"
+         [class.auth-page__card--success]="a.statut === 'APPROUVEE'"
+         [class.auth-page__card--error]="a.statut === 'REFUSEE' || a.statut === 'CRENEAU_INDISPONIBLE'"
+         [class.auth-page__card--muted]="a.statut === 'EXPIREE' || a.statut === 'ANNULEE'">
+
+      <div class="auth-page__result-icon">
+        <mat-icon aria-hidden="true">{{ statutLabels[a.statut].icon }}</mat-icon>
+      </div>
+
+      <h2 class="auth-page__title">
+        @switch (a.statut) {
+          @case ('APPROUVEE') { Réservation autorisée }
+          @case ('REFUSEE') { Réservation refusée }
+          @case ('CRENEAU_INDISPONIBLE') { Créneau indisponible }
+          @case ('EXPIREE') { Demande expirée }
+          @case ('ANNULEE') { Demande annulée }
+          @default { Demande traitée }
+        }
+      </h2>
+
+      <p class="auth-page__subtitle">
+        @switch (a.statut) {
+          @case ('APPROUVEE') {
+            Votre décision a été prise en compte. La réservation de
+            <strong>{{ a.enfantPrenom }} {{ a.enfantNom }}</strong> est <strong>confirmée</strong> :
+            salle <strong>{{ a.salleNom }}</strong>, le {{ dateFormatee() }} de {{ a.heureDebut }} à {{ a.heureFin }}.
+            Un e-mail de confirmation vous a été envoyé, ainsi qu'à l'élève.
+          }
+          @case ('REFUSEE') {
+            Votre refus a été pris en compte. La réservation est refusée et le créneau a été libéré.
+            L'élève en a été informé par e-mail.
+          }
+          @case ('CRENEAU_INDISPONIBLE') {
+            Votre accord a bien été reçu, mais le créneau n'est plus disponible : la réservation n'a pas été
+            confirmée et aucune salle n'a été attribuée. L'élève peut faire une nouvelle demande pour un autre créneau.
+          }
+          @case ('EXPIREE') {
+            Cette demande est restée sans réponse dans le délai prévu. Elle a expiré, le créneau a été libéré
+            et elle ne peut plus être acceptée.
+          }
+          @case ('ANNULEE') {
+            L'élève a annulé cette demande de réservation. Aucune action n'est nécessaire de votre part.
+          }
+        }
+      </p>
+
+      @if (a.commentaire) {
+        <blockquote class="auth-page__commentaire">{{ a.commentaire }}</blockquote>
+      }
+
+      <p class="auth-page__close-hint">Vous pouvez fermer cette page.</p>
+    </div>
+  }
+
+</div>

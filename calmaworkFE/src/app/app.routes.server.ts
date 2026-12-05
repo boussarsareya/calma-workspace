@@ -5,6 +5,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'accueil', renderMode: RenderMode.Client },
   { path: 'gerant', renderMode: RenderMode.Client },
   { path: 'gerant/**', renderMode: RenderMode.Client },
+  { path: 'suivi/**', renderMode: RenderMode.Client },
+  // US2 : lien parent avec jeton personnel — jamais prérendu, chargé dans le navigateur
+  { path: 'autorisation/:token', renderMode: RenderMode.Client },
   {
     path: '**',
     renderMode: RenderMode.Prerender

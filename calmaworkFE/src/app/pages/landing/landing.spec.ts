@@ -1,15 +1,32 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { Salle } from '../../models/salle.models';
+import { Tarif } from '../../models/tarif.models';
+import { API_BASE_URL } from '../../services/auth.service';
 import { Landing } from './landing';
 
 describe('Landing (page d\'accueil publique)', () => {
   let fixture: ComponentFixture<Landing>;
   let el: HTMLElement;
+  let http: HttpTestingController;
 
   const roomCards = () => el.querySelectorAll('app-room-card');
+  const rooms: Salle[] = [
+    { id: 1, nom: 'Salle Créative', capacite: 8, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion',
+      equipements: [{ id: 1, nom: 'Projecteur' }], actif: true, dateCreation: '', photos: [] },
+    { id: 2, nom: 'Salle Calme', capacite: 4, type: 'SALLE_INDIVIDUELLE', typeLibelle: 'Salle individuelle',
+      equipements: [], actif: true, dateCreation: '', photos: [] },
+    { id: 3, nom: 'Espace Équipe', capacite: 20, type: 'SALLE_FORMATION_GROUPE', typeLibelle: 'Salle de formation',
+      equipements: [], actif: true, dateCreation: '', photos: [] },
+  ];
+  const tariffs: Tarif[] = [
+    { typeSalle: 'SALLE_REUNION', typeLibelle: 'Salle de réunion', tarifHoraire: 40, tarifJournalier: 200, devise: 'TND', configure: true, updatedAt: null },
+    { typeSalle: 'SALLE_INDIVIDUELLE', typeLibelle: 'Salle individuelle', tarifHoraire: 20, tarifJournalier: 100, devise: 'TND', configure: true, updatedAt: null },
+    { typeSalle: 'SALLE_FORMATION_GROUPE', typeLibelle: 'Salle de formation', tarifHoraire: 70, tarifJournalier: 300, devise: 'TND', configure: true, updatedAt: null },
+  ];
 
   beforeEach(async () => {
     localStorage.clear();
@@ -17,10 +34,16 @@ describe('Landing (page d\'accueil publique)', () => {
       imports: [Landing],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Landing);
     el = fixture.nativeElement;
     fixture.detectChanges();
+    http.expectOne(`${API_BASE_URL}/public/salles`).flush(rooms);
+    http.expectOne(`${API_BASE_URL}/public/tarifs`).flush(tariffs);
+    fixture.detectChanges();
   });
+
+  afterEach(() => http.verify());
 
   it('affiche le titre, l\'accroche et les deux actions du hero', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Calma WorkSpace');
@@ -45,7 +68,7 @@ describe('Landing (page d\'accueil publique)', () => {
     expect(roomCards()).toHaveLength(3);
     expect(roomCards()[0].textContent).toContain('Salle Créative');
     expect(roomCards()[0].textContent).toContain('8 personnes');
-    expect(roomCards()[2].textContent).toContain('70 DT');
+    expect(roomCards()[2].textContent).toContain('70,000 DT');
     expect(el.querySelectorAll('#tarifs tbody tr')).toHaveLength(3);
   });
 

@@ -1,5 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse, HttpEvent, HttpEventType, HttpProgressEvent } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -12,9 +12,10 @@ import { ApiError } from '../../../models/auth.models';
 import { Observable } from 'rxjs';
 
 import { equipementIcon } from '../../../models/equipement-icons';
-import { Equipement, Salle, TYPE_SALLE_OPTIONS, TypeSalle, UpdateSalleRequest } from '../../../models/salle.models';
+import { Equipement, Salle, SallePhotoSelection, TYPE_SALLE_OPTIONS, TypeSalle, UpdateSalleRequest } from '../../../models/salle.models';
 import { SalleService } from '../../../services/salle.service';
 import { Alert } from '../../../shared/alert/alert';
+import { RoomPhotoEditor } from '../../../shared/room-photo-editor/room-photo-editor';
 
 export interface SalleEditDialogData {
   /** Absent : création d'une salle ; présent : modification. */
@@ -41,6 +42,7 @@ type FieldName = 'nom' | 'capacite' | 'type';
     MatIconModule,
     MatProgressSpinnerModule,
     Alert,
+    RoomPhotoEditor,
   ],
   templateUrl: './salle-edit-dialog.html',
   styleUrl: './salle-edit-dialog.scss',
@@ -53,7 +55,9 @@ export class SalleEditDialog {
 
   protected readonly types = TYPE_SALLE_OPTIONS;
   protected readonly isEdit = !!this.data.salle;
+  protected readonly isEditing = computed(() => this.isEdit || this.persistedSalle() !== null);
   protected readonly icon = equipementIcon;
+  protected readonly persistedSalle = signal<Salle | null>(this.data.salle ?? null);
 
   protected readonly form = this.fb.group({
     nom: [this.data.salle?.nom ?? '', [Validators.required, Validators.maxLength(100)]],
@@ -70,6 +74,19 @@ export class SalleEditDialog {
   protected readonly nouveaux = signal<string[]>([]);
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly uploadProgress = signal<number | null>(null);
+  protected readonly photoSelection = signal<SallePhotoSelection>({
+    files: [],
+    photos: (this.data.salle?.photos ?? []).map((photo) => ({
+      photoId: photo.id,
+      uploadIndex: null,
+      principale: photo.principale,
+    })),
+  });
+
+  protected onPhotoSelection(selection: SallePhotoSelection): void {
+    this.photoSelection.set(selection);
+  }
 
   protected isSelected(id: number): boolean {
     return this.selectedIds().includes(id);
@@ -118,13 +135,18 @@ export class SalleEditDialog {
     };
 
     this.submitting.set(true);
-    const request$: Observable<Salle> = this.isEdit
-      ? this.salleService.updateSalle(this.data.salle!.id, request)
+    const persistedSalle = this.persistedSalle();
+    const request$: Observable<Salle> = persistedSalle
+      ? this.salleService.updateSalle(persistedSalle.id, request)
       : this.salleService.createSalle(request);
     request$.subscribe({
       next: (salle) => {
-        this.submitting.set(false);
-        this.dialogRef.close(salle);
+        this.persistedSalle.set(salle);
+        this.uploadProgress.set(0);
+        this.salleService.updatePhotos(salle.id, this.photoSelection()).subscribe({
+          next: (event) => this.onPhotoUploadEvent(event),
+          error: (error: HttpErrorResponse) => this.onPhotoUploadError(error),
+        });
       },
       error: (error: HttpErrorResponse) => this.onError(error),
     });
@@ -166,5 +188,32 @@ export class SalleEditDialog {
     } else if (error.status !== 401 && error.status !== 403) {
       this.errorMessage.set('Une erreur est survenue. Veuillez réessayer plus tard.');
     }
+  }
+
+  private onPhotoUploadEvent(event: HttpEvent<Salle>): void {
+    if (event.type === HttpEventType.UploadProgress) {
+      this.uploadProgress.set(this.progressPercent(event));
+    } else if (event.type === HttpEventType.Response && event.body) {
+      this.uploadProgress.set(100);
+      this.submitting.set(false);
+      this.dialogRef.close(event.body);
+    }
+  }
+
+  private onPhotoUploadError(error: HttpErrorResponse): void {
+    this.submitting.set(false);
+    this.uploadProgress.set(null);
+    if (error.status === 0) {
+      this.errorMessage.set('La salle a été enregistrée, mais l’envoi des photos a échoué. Vérifiez la connexion puis réessayez.');
+    } else if (error.status === 400 || error.status === 413) {
+      const body = error.error as Partial<ApiError> | null;
+      this.errorMessage.set(body?.message ?? 'La salle a été enregistrée, mais la galerie contient un fichier invalide ou trop volumineux.');
+    } else {
+      this.errorMessage.set('La salle a été enregistrée, mais la galerie n’a pas pu être enregistrée. Réessayez sans recréer la salle.');
+    }
+  }
+
+  private progressPercent(event: HttpProgressEvent): number {
+    return event.total ? Math.round((event.loaded / event.total) * 100) : 0;
   }
 }

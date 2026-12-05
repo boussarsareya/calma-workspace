@@ -1,0 +1,76 @@
+<section class="drawer" data-testid="recu-dialog">
+  <header class="drawer__head">
+    <span class="drawer__icon drawer__icon--success" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+    <div>
+      <h2 mat-dialog-title class="drawer__title">Reçu de paiement</h2>
+      <p class="drawer__sub">{{ data.referenceRecu }}</p>
+    </div>
+    <button type="button" class="cw-icon-btn drawer__close" mat-dialog-close aria-label="Fermer">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content class="drawer__body">
+    @if (loading()) {
+      <div class="recu__loading">
+        <mat-progress-spinner mode="indeterminate" [diameter]="36" />
+        <p>Chargement du reçu…</p>
+      </div>
+    } @else if (errorMessage(); as msg) {
+      <app-alert type="error">{{ msg }}</app-alert>
+    } @else if (recu(); as r) {
+      <!-- Référence mise en avant -->
+      <div class="recu__ref">{{ r.referenceRecu }}</div>
+
+      <!-- Section Paiement -->
+      <p class="recu__section">Paiement</p>
+      <dl class="recap">
+        <div class="recap__row"><dt>Date</dt><dd>{{ r.datePaiement }}</dd></div>
+        <div class="recap__row"><dt>Mode</dt>
+          <dd>{{ r.modePaiement === 'ESPECES' ? 'Espèces' : r.modePaiement === 'CARTE' ? 'Carte bancaire' : 'Paiement en ligne (historique)' }}</dd></div>
+        <div class="recap__row"><dt>Montant</dt>
+          <dd><strong class="recu__montant">{{ formatMontant(r.montant, r.devise) }}</strong></dd></div>
+        <div class="recap__row"><dt>Agent</dt><dd>{{ r.agentNom }}</dd></div>
+      </dl>
+
+      <!-- Section Réservation -->
+      <p class="recu__section">Réservation</p>
+      <dl class="recap">
+        <div class="recap__row"><dt>Salle</dt><dd>{{ r.salleNom }}<small> – {{ r.salleTypeLibelle }}</small></dd></div>
+        <div class="recap__row"><dt>Date</dt><dd>{{ r.date }}</dd></div>
+        <div class="recap__row"><dt>Horaire</dt><dd>{{ r.heureDebut }} – {{ r.heureFin }}</dd></div>
+        <div class="recap__row"><dt>Type</dt>
+          <dd>{{ r.typeReservation === 'GROUPE' ? 'Groupe (' + r.nombreParticipants + ' pers.)' : 'Individuelle' }}</dd></div>
+      </dl>
+
+      <!-- Section Inscrit -->
+      <p class="recu__section">Inscrit</p>
+      <dl class="recap">
+        <div class="recap__row"><dt>Nom</dt><dd>{{ r.inscritNom }}</dd></div>
+        <div class="recap__row"><dt>Email</dt><dd>{{ r.inscritEmail }}</dd></div>
+        @if (r.inscritProfil) {
+          <div class="recap__row"><dt>Profil</dt><dd>{{ r.inscritProfil }}</dd></div>
+        }
+      </dl>
+    }
+  </mat-dialog-content>
+
+  <footer class="drawer__foot">
+    <button type="button" class="cw-btn cw-btn--ghost" (click)="fermer()">
+      <mat-icon aria-hidden="true">close</mat-icon> Fermer
+    </button>
+    @if (recu()) {
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="imprimer()" data-testid="recu-imprimer">
+        <mat-icon aria-hidden="true">print</mat-icon> Imprimer
+      </button>
+      <button type="button" class="cw-btn cw-btn--cta" (click)="telechargerPdf()"
+              [disabled]="downloading()" data-testid="recu-pdf">
+        @if (downloading()) {
+          <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Téléchargement…
+        } @else {
+          <mat-icon aria-hidden="true">picture_as_pdf</mat-icon> Télécharger PDF
+        }
+      </button>
+    }
+  </footer>
+</section>

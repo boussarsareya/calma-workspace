@@ -24,12 +24,9 @@
       </div>
 
       <div class="proof">
-        <ul class="proof__avatars" aria-hidden="true">
-          <li>SB</li><li>AM</li><li>YK</li><li>+</li>
-        </ul>
         <p class="proof__text">
-          <span class="proof__stars" role="img" aria-label="Note de 5 sur 5">★★★★★</span>
-          <span><strong>+10k</strong> membres satisfaits</span>
+          <strong>{{ roomCount() === null ? '—' : roomCount() }} salle{{ roomCount() === 1 ? '' : 's' }} active{{ roomCount() === 1 ? '' : 's' }}</strong>
+          <span>Des espaces et des photos renseignés par l’équipe Calma.</span>
         </p>
       </div>
     </div>
@@ -49,8 +46,14 @@
       <span class="hero__blob" aria-hidden="true"></span>
 
       <div class="hero__photo">
-        <img ngSrc="images/1.JPG" alt="Espace de coworking Calma : salon vitré, fauteuils bleu marine et mur végétal"
-             fill priority sizes="(min-width: 960px) 55vw, 100vw" />
+        @if (featuredPhoto(); as photo) {
+          <img [src]="imageUrl(photo.url)" [alt]="'Photo de ' + featuredRoom()!.nom" fetchpriority="high" />
+        } @else {
+          <div class="hero__placeholder" role="img" aria-label="Les photos des salles apparaîtront ici après leur ajout par le gérant">
+            <mat-icon aria-hidden="true">meeting_room</mat-icon>
+            <span>Découvrez nos espaces</span>
+          </div>
+        }
       </div>
 
       <div class="hero__chip hero__chip--status" aria-live="polite">

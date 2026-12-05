@@ -4,10 +4,13 @@ import calmaworkBE.dao.EquipementRepository;
 import calmaworkBE.dao.ReservationRepository;
 import calmaworkBE.dao.SalleRepository;
 import calmaworkBE.dto.EquipementResponse;
+import calmaworkBE.dto.SalleOccupationResponse;
 import calmaworkBE.dto.SalleRequest;
 import calmaworkBE.dto.SalleResponse;
 import calmaworkBE.entities.Equipement;
+import calmaworkBE.entities.Reservation;
 import calmaworkBE.entities.Salle;
+import calmaworkBE.entities.enums.OccupationStatut;
 import calmaworkBE.exception.BusinessValidationException;
 import calmaworkBE.exception.ResourceNotFoundException;
 import calmaworkBE.exception.SalleHasReservationsException;
@@ -20,6 +23,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,6 +44,7 @@ public class SalleServiceImpl implements SalleService {
     private final EquipementRepository equipementRepository;
     private final ReservationRepository reservationRepository;
     private final SalleMapper salleMapper;
+    private final RoomPhotoService roomPhotoService;
 
     @Override
     @Transactional(readOnly = true)
@@ -104,12 +112,71 @@ public class SalleServiceImpl implements SalleService {
             throw new SalleHasReservationsException(salle.getNom(), nbReservations);
         }
         try {
+            roomPhotoService.scheduleSallePhotoCleanup(salle);
             salleRepository.delete(salle);
             salleRepository.flush();
         } catch (DataIntegrityViolationException ex) {
             // Réservation créée entre la vérification et la suppression : la clé étrangère protège la salle
             throw new SalleHasReservationsException(salle.getNom(), 0);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SalleOccupationResponse> occupationActuelle() {
+        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDate today = maintenant.toLocalDate();
+        LocalDateTime debutJour = today.atStartOfDay();
+        LocalDateTime finJour = today.plusDays(1).atStartOfDay();
+
+        List<Salle> salles = salleRepository.findAllByActifTrue(Sort.by("nom", "id"));
+        List<Reservation> reservationsDuJour = reservationRepository.findConfirmeesDuJour(debutJour, finJour);
+
+        Map<Long, List<Reservation>> parSalle = new LinkedHashMap<>();
+        for (Salle s : salles) {
+            parSalle.put(s.getId(), new ArrayList<>());
+        }
+        for (Reservation r : reservationsDuJour) {
+            parSalle.computeIfPresent(r.getSalle().getId(), (k, list) -> { list.add(r); return list; });
+        }
+
+        DateTimeFormatter hf = DateTimeFormatter.ofPattern("HH:mm");
+        List<SalleOccupationResponse> result = new ArrayList<>();
+        for (Salle salle : salles) {
+            List<Reservation> resa = parSalle.get(salle.getId());
+            Reservation enCours = resa.stream()
+                    .filter(r -> !r.getDateDebut().isAfter(maintenant) && r.getDateFin().isAfter(maintenant))
+                    .findFirst().orElse(null);
+            Reservation prochaine = resa.stream()
+                    .filter(r -> r.getDateDebut().isAfter(maintenant))
+                    .findFirst().orElse(null);
+
+            OccupationStatut statut;
+            if (enCours != null) statut = OccupationStatut.OCCUPEE;
+            else if (prochaine != null) statut = OccupationStatut.RESERVATION_A_VENIR;
+            else statut = OccupationStatut.LIBRE;
+
+            String libelle = salle.getType().getLibelle();
+            result.add(new SalleOccupationResponse(
+                    salle.getId(), salle.getNom(), salle.getType(), libelle, salle.getCapacite(), statut,
+                    enCours != null ? enCours.getId() : null,
+                    enCours != null ? nomInscrit(enCours) : null,
+                    enCours != null ? enCours.getDateDebut().format(hf) : null,
+                    enCours != null ? enCours.getDateFin().format(hf) : null,
+                    prochaine != null ? prochaine.getId() : null,
+                    prochaine != null ? nomInscrit(prochaine) : null,
+                    prochaine != null ? prochaine.getDateDebut().format(hf) : null,
+                    prochaine != null ? prochaine.getDateFin().format(hf) : null
+            ));
+        }
+        return result;
+    }
+
+    private static String nomInscrit(Reservation r) {
+        if (r.getUser() == null) return "—";
+        String prenom = r.getUser().getPrenom() != null ? r.getUser().getPrenom() : "";
+        String nom = r.getUser().getNom() != null ? r.getUser().getNom() : "";
+        return (prenom + " " + nom).trim();
     }
 
     @Override

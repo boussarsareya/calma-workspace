@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { CreateSalleRequest, Equipement, Salle, UpdateSalleRequest } from '../models/salle.models';
+import { CreateSalleRequest, Equipement, Salle, SallePhotoSelection, UpdateSalleRequest } from '../models/salle.models';
 import { API_BASE_URL } from './auth.service';
 
 /** Salles et équipements côté gérant (API réservée au gérant : /api/gerant/...). */
@@ -23,6 +23,17 @@ export class SalleService {
   /** US05 : modification (400 champs invalides, 404 salle introuvable, 409 nom déjà pris). */
   updateSalle(id: number, request: UpdateSalleRequest): Observable<Salle> {
     return this.http.put<Salle>(`${this.base}/salles/${id}`, request);
+  }
+
+  /** Remplace les fichiers et l'ordre de la galerie ; le serveur valide et persiste les images. */
+  updatePhotos(id: number, selection: SallePhotoSelection): Observable<HttpEvent<Salle>> {
+    const body = new FormData();
+    body.append('selection', new Blob([JSON.stringify({ photos: selection.photos })], { type: 'application/json' }));
+    selection.files.forEach((file) => body.append('files', file, file.name));
+    return this.http.put<Salle>(`${this.base}/salles/${id}/photos`, body, {
+      observe: 'events',
+      reportProgress: true,
+    });
   }
 
   /** US05 : activation / désactivation. Une salle désactivée n'est plus proposée à la réservation. */

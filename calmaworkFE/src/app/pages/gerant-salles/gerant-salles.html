@@ -136,10 +136,7 @@
           <ul class="grid" data-testid="salles-grid">
             @for (salle of filtered(); track salle.id; let i = $index) {
               <li class="card" [class.card--off]="!salle.actif" [style.animation-delay.ms]="i * 40" [attr.data-testid]="'salle-' + salle.id">
-                <!-- Pas de photo enregistrée pour les salles : visuel illustré par type -->
-                <div class="card__visual" [class]="'card__visual card__visual--' + salle.type" aria-hidden="true">
-                  <mat-icon>{{ typeIcons[salle.type] }}</mat-icon>
-                </div>
+                <app-room-photo-gallery class="card__visual" [roomName]="salle.nom" [photos]="salle.photos" [compact]="true" />
                 <span class="state" [class.state--off]="!salle.actif" [attr.data-testid]="'state-' + salle.id">
                   <mat-icon aria-hidden="true">{{ salle.actif ? 'check_circle' : 'block' }}</mat-icon>
                   {{ salle.actif ? 'Active' : 'Désactivée' }}
@@ -179,11 +176,12 @@
             <table class="tbl" data-testid="salles-table">
               <caption class="visually-hidden">Liste des salles</caption>
               <thead>
-                <tr><th scope="col">Salle</th><th scope="col">Type</th><th scope="col">Capacité</th><th scope="col">Équipements</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                <tr><th scope="col">Photo</th><th scope="col">Salle</th><th scope="col">Type</th><th scope="col">Capacité</th><th scope="col">Équipements</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
               </thead>
               <tbody>
                 @for (salle of filtered(); track salle.id) {
                   <tr [attr.data-testid]="'salle-' + salle.id">
+                    <td><app-room-photo-gallery class="tbl__photo" [roomName]="salle.nom" [photos]="salle.photos" [compact]="true" /></td>
                     <th scope="row">{{ salle.nom }}</th>
                     <td><span class="tbl__type"><mat-icon aria-hidden="true">{{ typeIcons[salle.type] }}</mat-icon>{{ salle.typeLibelle }}</span></td>
                     <td>{{ salle.capacite }}</td>

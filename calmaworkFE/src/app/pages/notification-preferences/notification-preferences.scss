@@ -1,0 +1,137 @@
+.notification-settings {
+  width: min(100% - 2rem, 820px);
+  margin: clamp(1.5rem, 4vw, 3rem) auto;
+  color: var(--c-text);
+}
+
+.page-head {
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0.35rem 0;
+    color: var(--c-brand-navy);
+  }
+
+  p {
+    margin: 0;
+    color: var(--c-text-muted);
+  }
+}
+
+.eyebrow {
+  color: var(--c-brand-orange);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.09em;
+}
+
+.settings-card {
+  margin: 1rem 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--c-border);
+  border-radius: 18px;
+  background: var(--c-surface);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    color: var(--c-brand-navy);
+    font-size: 1.1rem;
+  }
+
+  h2 mat-icon {
+    color: var(--c-brand-orange);
+  }
+
+  p {
+    color: var(--c-text-muted);
+  }
+
+  &--muted {
+    background: var(--c-surface-2);
+  }
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--c-border);
+  cursor: pointer;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  small {
+    color: var(--c-text-muted);
+  }
+
+  input {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--c-brand-navy);
+  }
+}
+
+.reminder-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.2rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--c-border);
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  input {
+    accent-color: var(--c-brand-navy);
+  }
+}
+
+.save-button {
+  min-height: 46px;
+  margin-top: 0.5rem;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-brand-navy);
+  color: #fff;
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.notice {
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+
+  &--error {
+    background: #fef2f2;
+    color: #991b1b;
+  }
+
+  &--success {
+    background: #ecfdf5;
+    color: #166534;
+  }
+}
+
+.loading {
+  color: var(--c-text-muted);
+}

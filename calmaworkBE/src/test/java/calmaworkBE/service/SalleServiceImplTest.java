@@ -14,6 +14,7 @@ import calmaworkBE.exception.SalleHasReservationsException;
 import calmaworkBE.exception.SalleNomAlreadyUsedException;
 import calmaworkBE.mapper.SalleMapper;
 import calmaworkBE.service.impl.SalleServiceImpl;
+import calmaworkBE.service.impl.RoomPhotoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,8 @@ class SalleServiceImplTest {
     private EquipementRepository equipementRepository;
     @Mock
     private ReservationRepository reservationRepository;
+    @Mock
+    private RoomPhotoService roomPhotoService;
 
     private SalleServiceImpl service;
     private Salle salle;
@@ -54,7 +57,8 @@ class SalleServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new SalleServiceImpl(salleRepository, equipementRepository, reservationRepository, new SalleMapper());
+        service = new SalleServiceImpl(salleRepository, equipementRepository, reservationRepository, new SalleMapper(),
+                roomPhotoService);
         salle = Salle.builder().id(10L).nom("Salle Atlas").capacite(12).type(TypeSalle.SALLE_REUNION)
                 .equipements(new HashSet<>(Set.of(projecteur))).actif(true).dateCreation(LocalDateTime.now()).build();
     }

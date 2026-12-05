@@ -60,19 +60,35 @@
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field>
-        <mat-label>Profil</mat-label>
-        <select matNativeControl id="profil" formControlName="profil">
-          <option value="" disabled>Sélectionnez votre profil</option>
+      <fieldset class="profile-picker" [class.profile-picker--invalid]="showError('profil')">
+        <legend>Choisissez votre profil</legend>
+        <p class="profile-picker__hint">Votre espace sera adapté à votre façon de travailler.</p>
+        <div class="profile-picker__options">
           @for (profil of profils; track profil.value) {
-            <option [value]="profil.value">{{ profil.label }}</option>
+            <button
+              type="button"
+              class="profile-option"
+              [class.profile-option--selected]="form.controls.profil.value === profil.value"
+              [attr.aria-pressed]="form.controls.profil.value === profil.value"
+              [attr.data-profile]="profil.value"
+              data-testid="profil-option"
+              (click)="selectProfile(profil.value)"
+            >
+              <mat-icon aria-hidden="true">{{ profilIcons[profil.value] }}</mat-icon>
+              <span>{{ profil.label }}</span>
+              @if (form.controls.profil.value === profil.value) {
+                <mat-icon class="profile-option__check" aria-hidden="true">check_circle</mat-icon>
+              }
+            </button>
           }
-        </select>
-        <mat-error data-testid="profil-error">
-          @if (serverError('profil'); as msg) { {{ msg }} }
-          @else { Veuillez choisir un profil. }
-        </mat-error>
-      </mat-form-field>
+        </div>
+        @if (showError('profil')) {
+          <mat-error data-testid="profil-error">
+            @if (serverError('profil'); as msg) { {{ msg }} }
+            @else { Veuillez choisir un profil. }
+          </mat-error>
+        }
+      </fieldset>
 
       <button mat-flat-button type="submit" class="auth__submit" [disabled]="submitting()"
               [attr.aria-busy]="submitting()">

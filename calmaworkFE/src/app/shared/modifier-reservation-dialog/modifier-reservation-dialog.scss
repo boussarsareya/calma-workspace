@@ -1,0 +1,27 @@
+@use 'drawer';
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.drawer__icon--success {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+.drawer__hint {
+  margin: 0.4rem 0 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.type__text {
+  display: flex;
+  flex-direction: column;
+
+  small {
+    color: var(--c-text-muted);
+    font-weight: var(--fw-regular, 400);
+  }
+}

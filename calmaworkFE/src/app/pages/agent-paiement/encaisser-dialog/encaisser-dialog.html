@@ -1,0 +1,87 @@
+@if (recu(); as r) {
+  <section class="drawer" data-testid="recu-confirmation">
+    <header class="drawer__head">
+      <span class="drawer__icon drawer__icon--success" aria-hidden="true"><mat-icon>receipt</mat-icon></span>
+      <div>
+        <h2 mat-dialog-title class="drawer__title">Paiement enregistré</h2>
+        <p class="drawer__sub">Le reçu a bien été émis.</p>
+      </div>
+    </header>
+    <mat-dialog-content class="drawer__body">
+      <app-alert type="success" testId="recu-message">
+        Paiement enregistré pour <strong>{{ r.salleNom }}</strong> — {{ r.inscritNom }}.
+      </app-alert>
+      <dl class="recap">
+        <div class="recap__row"><dt>Référence reçu</dt><dd><strong>{{ r.referenceRecu }}</strong></dd></div>
+        <div class="recap__row"><dt>Montant</dt><dd>{{ formatMontant(r.montant, 'TND') }}</dd></div>
+        <div class="recap__row"><dt>Mode</dt><dd>{{ r.modePaiement === 'ESPECES' ? 'Espèces' : r.modePaiement === 'CARTE' ? 'Carte bancaire' : 'Paiement en ligne (historique)' }}</dd></div>
+        <div class="recap__row"><dt>Salle</dt><dd>{{ r.salleNom }}</dd></div>
+        <div class="recap__row"><dt>Inscrit</dt><dd>{{ r.inscritNom }}</dd></div>
+      </dl>
+    </mat-dialog-content>
+    <footer class="drawer__foot">
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="voirRecu()">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon> Voir le reçu
+      </button>
+      <button type="button" class="cw-btn cw-btn--cta" (click)="fermer()">
+        <mat-icon aria-hidden="true">check</mat-icon> Fermer
+      </button>
+    </footer>
+  </section>
+} @else {
+  <section class="drawer" data-testid="encaisser-form">
+    <header class="drawer__head">
+      <span class="drawer__icon" aria-hidden="true"><mat-icon>payments</mat-icon></span>
+      <div>
+        <h2 mat-dialog-title class="drawer__title">Encaissement</h2>
+        <p class="drawer__sub">Choisissez le mode de règlement.</p>
+      </div>
+      <button type="button" class="cw-icon-btn drawer__close" mat-dialog-close aria-label="Annuler">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <mat-dialog-content class="drawer__body">
+      @if (errorMessage(); as msg) {
+        <app-alert type="error">{{ msg }}</app-alert>
+      }
+
+      <dl class="recap">
+        <div class="recap__row"><dt>Salle</dt><dd>{{ reservation.salleNom }}</dd></div>
+        <div class="recap__row"><dt>Inscrit</dt><dd>{{ reservation.inscritNom }} <small>{{ reservation.inscritEmail }}</small></dd></div>
+        <div class="recap__row"><dt>Date</dt><dd>{{ reservation.date }}</dd></div>
+        <div class="recap__row"><dt>Horaire</dt><dd>{{ reservation.heureDebut }} – {{ reservation.heureFin }}</dd></div>
+        @if (reservation.montantTotal != null) {
+          <div class="recap__row recap__row--total">
+            <dt>Montant à encaisser</dt>
+            <dd>{{ formatMontant(reservation.montantTotal, reservation.devise) }}</dd>
+          </div>
+        }
+      </dl>
+
+      <p class="drawer__section" id="mode-label">Mode de règlement</p>
+      <div class="roles" role="radiogroup" aria-labelledby="mode-label">
+        @for (m of modes; track m.value) {
+          <label class="roles__option" [class.is-selected]="mode() === m.value">
+            <input type="radio" name="modePaiement" [value]="m.value" [checked]="mode() === m.value"
+                   (change)="choisirMode(m.value)" />
+            <mat-icon aria-hidden="true">{{ m.icon }}</mat-icon>
+            <span>{{ m.label }}</span>
+          </label>
+        }
+      </div>
+    </mat-dialog-content>
+
+    <footer class="drawer__foot">
+      <button type="button" class="cw-btn cw-btn--ghost" mat-dialog-close [disabled]="saving()">Annuler</button>
+      <button type="button" class="cw-btn cw-btn--cta" (click)="confirmer()"
+              [disabled]="saving()" [attr.aria-busy]="saving()" data-testid="encaisser-confirmer">
+        @if (saving()) {
+          <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Enregistrement…
+        } @else {
+          <mat-icon aria-hidden="true">receipt</mat-icon> Encaisser
+        }
+      </button>
+    </footer>
+  </section>
+}

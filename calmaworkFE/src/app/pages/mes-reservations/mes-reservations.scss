@@ -22,6 +22,43 @@
   margin-top: var(--space-2);
 }
 
+.resa__qr {
+  grid-column: 1 / -1;
+}
+
+.qr-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-surface-2);
+  text-align: center;
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  img {
+    max-width: min(240px, 70vw);
+    height: auto;
+    border-radius: var(--radius-sm);
+    background: white;
+  }
+}
+
+.qr-card__close {
+  border: 0;
+  background: transparent;
+  color: var(--c-text-muted);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 // Onglets
 .tabs {
   display: flex;
@@ -87,7 +124,7 @@
   box-shadow: var(--shadow-sm);
 
   @include bp.up(bp.$md) {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr auto auto;
     padding: var(--space-2) var(--space-3);
   }
 
@@ -164,6 +201,7 @@
     flex-direction: column;
     align-items: flex-end;
     grid-column: auto;
+    justify-self: end;
   }
 }
 
@@ -199,6 +237,11 @@
     color: var(--c-error);
   }
 
+  &--EN_ATTENTE_AUTORISATION {
+    background: #fff7ed;
+    color: #c2410c;
+  }
+
   &--EN_ATTENTE {
     background: var(--c-warning-bg);
     color: var(--c-warning);
@@ -207,6 +250,66 @@
   &--PAYE {
     background: var(--c-success-bg);
     color: var(--c-success);
+  }
+}
+
+// Bannière info autorisation parentale en attente (US2)
+.resa__autorisation-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #fff7ed;
+  color: #92400e;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: #c2410c;
+    margin-top: 1px;
+  }
+}
+
+// Actions de modification / annulation (US1)
+.resa__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--c-border);
+
+  @include bp.up(bp.$md) {
+    justify-content: flex-end;
+    padding-top: 0;
+    border-top: none;
+    border-left: 1px solid var(--c-border);
+    padding-left: var(--space-2);
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+
+.resa__btn-modifier {
+  font-size: var(--fs-sm);
+}
+
+.resa__btn-annuler {
+  font-size: var(--fs-sm);
+  background: var(--c-error-bg);
+  color: var(--c-error);
+  border: 1px solid var(--c-error);
+
+  &:hover {
+    background: var(--c-error);
+    color: #fff;
   }
 }
 

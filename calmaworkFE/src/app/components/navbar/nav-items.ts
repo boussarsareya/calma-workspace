@@ -1,4 +1,4 @@
-import { Role } from '../../models/auth.models';
+import { Profil, Role } from '../../models/auth.models';
 
 export interface NavItem {
   label: string;
@@ -6,6 +6,8 @@ export interface NavItem {
   icon: string;
   /** Rôles autorisés à voir le lien ; absent = tout utilisateur connecté. */
   roles?: Role[];
+  /** Profils autorisés à voir le lien ; absent = tous les profils. */
+  profils?: Profil[];
 }
 
 /**
@@ -20,6 +22,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Accueil', route: '/accueil', icon: 'home' },
   { label: 'Salles', route: '/reserver', icon: 'meeting_room', roles: ['INSCRIT'] },
   { label: 'Mes réservations', route: '/mes-reservations', icon: 'event_note', roles: ['INSCRIT'] },
+  {
+    label: 'Autorisations',
+    route: '/mes-autorisations',
+    icon: 'family_restroom',
+    roles: ['INSCRIT'],
+    profils: ['ELEVE_SECONDAIRE'],
+  },
   { label: 'Mon profil', route: '/profil', icon: 'account_circle' },
   { label: 'Espace gérant', route: '/gerant/dashboard', icon: 'space_dashboard', roles: ['GERANT'] },
 ];

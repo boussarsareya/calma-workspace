@@ -1,0 +1,90 @@
+<section class="photo-editor" aria-labelledby="room-photos-title">
+  <div class="photo-editor__heading">
+    <div>
+      <p class="drawer__section" id="room-photos-title">Photos de la salle</p>
+      <p class="photo-editor__help">JPG, PNG ou WebP · 5 Mo maximum par image · {{ drafts().length }}/{{ maxPhotos }}</p>
+    </div>
+    <button type="button" class="cw-btn cw-btn--ghost photo-editor__camera" (click)="cameraOpen() ? stopCamera() : startCamera()">
+      <mat-icon aria-hidden="true">{{ cameraOpen() ? 'videocam_off' : 'photo_camera' }}</mat-icon>
+      {{ cameraOpen() ? 'Fermer la caméra' : 'Prendre une photo' }}
+    </button>
+  </div>
+
+  <button type="button" class="photo-editor__dropzone" (click)="fileInput.click()" (dragover)="$event.preventDefault()"
+          (drop)="onDrop($event)" [disabled]="drafts().length >= maxPhotos">
+    <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>
+    <strong>Importer des photos</strong>
+    <span>Choisissez plusieurs fichiers ou déposez-les ici.</span>
+  </button>
+  <input #fileInput class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+         multiple (change)="addFilesFromInput($event)" />
+  <input #replaceInput class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+         (change)="replaceFromInput($event)" />
+  @if (cameraError(); as message) {
+    <p class="photo-editor__error" role="alert">{{ message }}</p>
+  }
+  <div class="photo-editor__camera-panel" [hidden]="!cameraOpen()">
+    <video #cameraVideo autoplay playsinline muted aria-label="Aperçu de la caméra"></video>
+    <div>
+      <button type="button" class="cw-btn cw-btn--cta" (click)="capturePhoto()">
+        <mat-icon aria-hidden="true">photo_camera</mat-icon> Prendre une photo
+      </button>
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="startCamera()">Recommencer</button>
+    </div>
+  </div>
+
+  @for (message of errors(); track $index) {
+    <p class="photo-editor__error" role="alert">{{ message }}</p>
+  }
+
+  @if (uploadProgress() !== null) {
+    <div class="photo-editor__progress" role="status" aria-live="polite">
+      <span>Envoi des photos… {{ uploadProgress() }} %</span>
+      <progress [value]="uploadProgress() ?? 0" max="100">{{ uploadProgress() }} %</progress>
+    </div>
+  }
+
+  @if (drafts().length) {
+    <ul class="photo-editor__grid" aria-label="Photos sélectionnées">
+      @for (photo of drafts(); track photo.key; let i = $index) {
+        <li class="photo-tile">
+          <div class="photo-tile__preview">
+            @if (photo.previewUrl) {
+              <img [src]="photo.previewUrl" [alt]="'Aperçu de ' + photo.name" />
+            } @else {
+              <mat-icon aria-hidden="true">image</mat-icon>
+            }
+            @if (photo.principale) { <span class="photo-tile__badge">Photo principale</span> }
+          </div>
+          <p class="photo-tile__name" [title]="photo.name">{{ photo.name }}</p>
+          <div class="photo-tile__actions">
+            @if (!photo.principale) {
+              <button type="button" class="cw-icon-btn" (click)="setPrimary(photo.key)"
+                      [attr.aria-label]="'Définir ' + photo.name + ' comme photo principale'" title="Photo principale">
+                <mat-icon aria-hidden="true">star_outline</mat-icon>
+              </button>
+            }
+            <button type="button" class="cw-icon-btn" (click)="move(i, -1)" [disabled]="i === 0"
+                    [attr.aria-label]="'Déplacer ' + photo.name + ' vers le haut'">
+              <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+            </button>
+            <button type="button" class="cw-icon-btn" (click)="move(i, 1)" [disabled]="i === drafts().length - 1"
+                    [attr.aria-label]="'Déplacer ' + photo.name + ' vers le bas'">
+              <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+            </button>
+            <button type="button" class="cw-icon-btn" (click)="replace(photo.key)"
+                    [attr.aria-label]="'Remplacer ' + photo.name">
+              <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+            </button>
+            <button type="button" class="cw-icon-btn cw-icon-btn--danger" (click)="remove(photo.key)"
+                    [attr.aria-label]="'Supprimer ' + photo.name">
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="photo-editor__empty">Aucune photo ajoutée. Vous pourrez en ajouter plus tard.</p>
+  }
+</section>

@@ -1,0 +1,66 @@
+<header class="top">
+
+  <!-- Burger mobile -->
+  <button type="button" class="top__burger" (click)="openMenu.emit()" aria-label="Ouvrir le menu">
+    <mat-icon aria-hidden="true">menu</mat-icon>
+  </button>
+
+  <!-- Logo -->
+  <a class="top__brand" routerLink="/paiement/dashboard" aria-label="Calma WorkSpace">
+    <span class="top__brand-icon" aria-hidden="true">🌿</span>
+    <span class="top__brand-text">
+      <strong>Calma</strong>
+      <small>WORKSPACE</small>
+    </span>
+  </a>
+
+  <!-- Navigation centrale -->
+  <nav class="top__nav" role="navigation" aria-label="Navigation principale">
+    @for (item of navItems; track item.route) {
+      <a class="top__nav-link"
+         [routerLink]="item.route"
+         routerLinkActive="is-active"
+         [routerLinkActiveOptions]="{ exact: false }">
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+
+  <!-- Actions droite -->
+  <div class="top__actions">
+
+    <!-- Notifications -->
+    <button type="button" class="top__notif" aria-label="Notifications">
+      <mat-icon aria-hidden="true">notifications</mat-icon>
+      @if (notifCount() > 0) {
+        <span class="top__notif-badge">{{ notifCount() }}</span>
+      }
+    </button>
+
+    <!-- Profil -->
+    <button type="button" class="top__profile" [matMenuTriggerFor]="profileMenu">
+      <span class="top__avatar" aria-hidden="true">{{ initials() }}</span>
+      <span class="top__profile-text">
+        <strong>{{ user()?.prenom }} {{ user()?.nom }}</strong>
+        <small>{{ roleLabel() }}</small>
+      </span>
+      <mat-icon class="top__caret" aria-hidden="true">expand_more</mat-icon>
+    </button>
+
+    <mat-menu #profileMenu="matMenu" xPosition="before">
+      <a mat-menu-item routerLink="/paiement/dashboard">
+        <mat-icon>bar_chart</mat-icon><span>Tableau de bord</span>
+      </a>
+      <a mat-menu-item routerLink="/paiement/profil">
+        <mat-icon>account_circle</mat-icon><span>Mon profil</span>
+      </a>
+      <a mat-menu-item routerLink="/">
+        <mat-icon>public</mat-icon><span>Site public</span>
+      </a>
+      <button mat-menu-item type="button" (click)="logout.emit()">
+        <mat-icon>logout</mat-icon><span>Déconnexion</span>
+      </button>
+    </mat-menu>
+
+  </div>
+</header>

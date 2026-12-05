@@ -1,0 +1,390 @@
+<div class="planning page">
+
+  <!-- ── En-tête ──────────────────────────────────────────────────────── -->
+  <header class="planning__header">
+    <div class="planning__title">
+      <h1><mat-icon aria-hidden="true">calendar_today</mat-icon> Planning du jour</h1>
+      <p>Consultez le planning des réservations pour aujourd'hui.</p>
+    </div>
+    <label class="date-chip" aria-label="Sélectionner une date">
+      <mat-icon aria-hidden="true">today</mat-icon>
+      <input type="date" class="date-chip__input" [(ngModel)]="selectedDate" (change)="onDateChange()" />
+      <mat-icon aria-hidden="true" class="date-chip__caret">expand_more</mat-icon>
+    </label>
+  </header>
+
+  <!-- ── Filtres ───────────────────────────────────────────────────────── -->
+  <div class="filters">
+    <!-- Pills salles -->
+    <div class="filter-pills" role="group" aria-label="Filtrer par salle">
+      <button type="button" class="pill" [class.pill--active]="filterSalle() === ''"
+              (click)="filterSalle.set('')">
+        Toutes les salles
+      </button>
+      @for (s of sallesOptions(); track s) {
+        <button type="button" class="pill" [class.pill--active]="filterSalle() === s"
+                (click)="filterSalle.set(s)">{{ s }}</button>
+      }
+    </div>
+    <!-- Search + dropdowns -->
+    <div class="filter-row2">
+      <label class="search-box">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input type="search" placeholder="Rechercher une salle..."
+               [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)"
+               aria-label="Rechercher une salle" />
+      </label>
+      <select class="filter-sel" [ngModel]="filterStatut()" (ngModelChange)="filterStatut.set($event)"
+              aria-label="Filtrer par statut">
+        <option value="">Tous les statuts</option>
+        <option value="OCCUPEE">Occupée</option>
+        <option value="RESERVATION_A_VENIR">À venir</option>
+        <option value="LIBRE">Libre</option>
+      </select>
+      <select class="filter-sel" [ngModel]="filterType()" (ngModelChange)="filterType.set($event)"
+              aria-label="Filtrer par type">
+        <option value="">Tous les types</option>
+        <option value="INDIVIDUELLE">Individuelle</option>
+        <option value="GROUPE">Groupe</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ── Layout principal ──────────────────────────────────────────────── -->
+  <div class="planning__layout">
+
+    <!-- ── Calendrier ────────────────────────────────────────────────── -->
+    <div class="planning__cal-wrap">
+
+      @if (error(); as msg) {
+        <div class="cal-error">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ msg }}</p>
+        </div>
+      } @else if (!loaded()) {
+        <!-- Skeleton -->
+        <div class="cal-sk">
+          <div class="cal-sk__header">
+            <div class="cal-sk__cell cal-sk__cell--time"></div>
+            @for (i of [1,2,3,4,5]; track i) { <div class="cal-sk__cell cal-sk__cell--salle"></div> }
+          </div>
+          @for (i of [1,2,3,4,5,6]; track i) {
+            <div class="cal-sk__row">
+              <div class="cal-sk__cell"></div>
+              @for (j of [1,2,3,4,5]; track j) { <div class="cal-sk__cell cal-sk__cell--body"></div> }
+            </div>
+          }
+        </div>
+      } @else if (visibleSalles().length === 0) {
+        <div class="cal-empty">
+          <mat-icon aria-hidden="true">event_busy</mat-icon>
+          <p>Aucune salle ne correspond aux filtres sélectionnés.</p>
+        </div>
+      } @else {
+        <!-- Grille calendrier — placement explicite CSS Grid pour fusion de cellules -->
+        <div class="cal-grid" [style.grid-template-columns]="gridTemplate()" role="grid">
+
+          <!-- ── Cellule coin Heure ── -->
+          <div class="cal-hdr cal-hdr--time" style="grid-column:1;grid-row:1" role="columnheader">
+            Heure
+            <mat-icon aria-hidden="true" class="cal-hdr__sort">unfold_more</mat-icon>
+          </div>
+
+          <!-- ── En-têtes salles ── -->
+          @for (salle of visibleSalles(); track salle.salleId; let ci = $index) {
+            <div class="cal-hdr cal-hdr--salle" [style.grid-column]="ci+2" style="grid-row:1" role="columnheader">
+              <mat-icon aria-hidden="true">corporate_fare</mat-icon>
+              <div class="cal-hdr__info">
+                <span class="cal-hdr__name">{{ salle.salleNom }}</span>
+                <small class="cal-hdr__cap">
+                  <mat-icon aria-hidden="true">group</mat-icon>
+                  Capacité : {{ salle.capacite }}
+                </small>
+              </div>
+              <mat-icon aria-hidden="true" class="cal-hdr__sort cal-hdr__sort--salle">unfold_more</mat-icon>
+            </div>
+          }
+
+          <!-- ── Colonne heures (fixe) ── -->
+          @for (slot of TIME_SLOTS; track slot.start; let ri = $index) {
+            <div class="cal-time" style="grid-column:1" [style.grid-row]="ri+2" role="rowheader">
+              {{ slot.label }}
+            </div>
+          }
+
+          <!-- ── Colonnes salles ── -->
+          @for (salle of visibleSalles(); track salle.salleId; let ci = $index) {
+
+            @if (isSalleDisponible(salle.salleId)) {
+              <!-- FUSION : tous les créneaux sont libres → 1 grande cellule -->
+              <div class="cal-cell cal-cell--disponible"
+                   [style.grid-column]="ci+2"
+                   style="grid-row: 2 / span 6"
+                   role="gridcell" aria-label="Disponible toute la journée">
+                <div class="disponible-block">
+                  <mat-icon aria-hidden="true">event_available</mat-icon>
+                  <span class="disponible-block__label">Disponible</span>
+                  <small class="disponible-block__sub">toute la journée</small>
+                  <span class="disponible-block__cap">
+                    <mat-icon aria-hidden="true">group</mat-icon>
+                    {{ salle.capacite }} places
+                  </span>
+                </div>
+              </div>
+
+            } @else {
+              <!-- SÉPARÉ : une cellule par créneau horaire -->
+              @for (slot of TIME_SLOTS; track slot.start; let ri = $index) {
+                @let creneau = getCellCreneau(salle.salleId, slot.start);
+                <div class="cal-cell"
+                     [style.grid-column]="ci+2"
+                     [style.grid-row]="ri+2"
+                     role="gridcell">
+                  @if (creneau) {
+                    @let st = getSlotStatut(creneau);
+                    <button type="button"
+                            class="res-block"
+                            [attr.data-s]="st.toLowerCase()"
+                            (click)="openModal(creneau, salle)"
+                            [attr.aria-label]="st + ' — ' + creneau.inscritNom">
+                      <div class="res-block__status">
+                        <span class="res-block__dot" aria-hidden="true"></span>
+                        <span class="res-block__label">{{ OCCUPATION_LABELS[st] }}</span>
+                      </div>
+                      <div class="res-block__user">{{ creneau.inscritNom }}</div>
+                      <div class="res-block__meta">
+                        <mat-icon aria-hidden="true">group</mat-icon>
+                        {{ creneau.nombreParticipants }} pers.
+                      </div>
+                    </button>
+                  } @else {
+                    <div class="libre-block" aria-label="Salle libre">
+                      <span class="libre-block__dot" aria-hidden="true"></span>Libre
+                    </div>
+                  }
+                </div>
+              }
+            }
+
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ── Panneau droit ─────────────────────────────────────────────── -->
+    <aside class="planning__aside">
+
+      <!-- Vue d'ensemble -->
+      <div class="panel">
+        <div class="panel__head">
+          <mat-icon aria-hidden="true">bar_chart</mat-icon>
+          <h2>Vue d'ensemble</h2>
+        </div>
+        <div class="panel__body">
+          <!-- Donut -->
+          <div class="donut-wrap" role="img" [attr.aria-label]="tauxOccupation() + '% taux d\'occupation'">
+            <svg width="150" height="150" viewBox="0 0 120 120" class="donut">
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#e8ecf0" stroke-width="14"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#22c55e" stroke-width="14"
+                      [attr.stroke-dasharray]="donutLibreDash()"
+                      stroke-dashoffset="0"
+                      transform="rotate(-90 60 60)" class="donut__seg"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#0a2463" stroke-width="14"
+                      [attr.stroke-dasharray]="donutAVenirDash()"
+                      [attr.stroke-dashoffset]="donutAVenirOffset()"
+                      transform="rotate(-90 60 60)" class="donut__seg"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#e65100" stroke-width="14"
+                      [attr.stroke-dasharray]="donutOccupeesDash()"
+                      [attr.stroke-dashoffset]="donutOccupeesOffset()"
+                      transform="rotate(-90 60 60)" class="donut__seg"/>
+              <text x="60" y="55" font-size="18" font-weight="700" fill="#0a2463"
+                    text-anchor="middle" class="donut__pct">{{ tauxOccupation() }}%</text>
+              <text x="60" y="70" font-size="9" fill="#6b7280"
+                    text-anchor="middle" class="donut__sub">Taux d'occupation</text>
+            </svg>
+          </div>
+          <!-- Légende -->
+          <ul class="legend">
+            <li class="legend__item">
+              <span class="legend__dot legend__dot--red"></span>
+              <span>Occupées</span><strong>{{ sallesOccupees() }}</strong>
+            </li>
+            <li class="legend__item">
+              <span class="legend__dot legend__dot--green"></span>
+              <span>Libres</span><strong>{{ sallesLibres() }}</strong>
+            </li>
+            <li class="legend__item">
+              <span class="legend__dot legend__dot--navy"></span>
+              <span>À venir</span><strong>{{ aVenir() }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Évolution de l'occupation -->
+      <div class="panel">
+        <div class="panel__head">
+          <mat-icon aria-hidden="true">show_chart</mat-icon>
+          <h2>Évolution de l'occupation</h2>
+        </div>
+        <div class="panel__body panel__body--chart">
+          <svg width="260" height="110" viewBox="0 0 260 110" class="line-chart"
+               role="img" aria-label="Graphique d'évolution">
+            <!-- Gridlines + Y labels -->
+            @for (pct of [100, 75, 50, 25, 0]; track pct) {
+              @let gy = 10 + 75 * (1 - pct / 100);
+              <line [attr.x1]="38" [attr.y1]="gy" [attr.x2]="255" [attr.y2]="gy"
+                    stroke="#e8ecf0" stroke-width="0.8"/>
+              <text [attr.x]="35" [attr.y]="gy + 3" font-size="8" fill="#9ca3af"
+                    text-anchor="end" class="chart-label chart-label--y">{{ pct }}%</text>
+            }
+            <!-- X axis labels -->
+            @for (slot of TIME_SLOTS; track slot.start; let i = $index) {
+              @let lx = 38 + i * 43.4;
+              <text [attr.x]="lx" y="107" font-size="8" fill="#9ca3af"
+                    text-anchor="middle" class="chart-label chart-label--x">{{ slot.start.slice(0, 2) }}h</text>
+            }
+            <!-- Area fill -->
+            <path [attr.d]="lineChartPath() + ' L 255 85 L 38 85 Z'"
+                  fill="rgba(10,36,99,0.07)" stroke="none"/>
+            <!-- Line -->
+            <path [attr.d]="lineChartPath()" fill="none"
+                  stroke="#0a2463" stroke-width="2" stroke-linejoin="round"
+                  stroke-linecap="round" class="chart-line"/>
+            <!-- Dots -->
+            @for (d of lineChartDots(); track d.cx) {
+              <circle [attr.cx]="d.cx" [attr.cy]="d.cy" r="3.5"
+                      fill="#0a2463" stroke="#fff" stroke-width="1.5"
+                      class="chart-dot"/>
+            }
+            <!-- Last value badge -->
+            @if (lineChartDots().length > 0) {
+              @let last = lineChartDots()[lineChartDots().length - 1];
+              <rect [attr.x]="last.cx - 16" [attr.y]="last.cy - 15"
+                    width="32" height="13" rx="4" fill="#0a2463"/>
+              <text [attr.x]="last.cx" [attr.y]="last.cy - 6"
+                    font-size="7" font-weight="700" fill="#fff"
+                    text-anchor="middle" class="chart-label chart-label--badge">{{ last.pct }}%</text>
+            }
+          </svg>
+        </div>
+      </div>
+
+      <!-- Actions rapides -->
+      <div class="panel panel--actions">
+        <div class="panel__head panel__head--dark">
+          <span class="actions-flash"><mat-icon aria-hidden="true">bolt</mat-icon></span>
+          <h2>Actions rapides</h2>
+        </div>
+        <ul class="actions">
+          <li>
+            <a class="action action--primary" routerLink="/suivi/dashboard">
+              <span class="action__icon"><mat-icon>space_dashboard</mat-icon></span>
+              Voir le planning complet
+            </a>
+          </li>
+          <li>
+            <a class="action" routerLink="/suivi/occupation">
+              <span class="action__icon"><mat-icon>meeting_room</mat-icon></span>
+              Consulter les salles
+            </a>
+          </li>
+          <li>
+            <a class="action" routerLink="/suivi/rapports">
+              <span class="action__icon"><mat-icon>insert_chart</mat-icon></span>
+              Générer un rapport
+            </a>
+          </li>
+          <li>
+            <a class="action" routerLink="/suivi/occupation">
+              <span class="action__icon"><mat-icon>person_add</mat-icon></span>
+              Accueillir un utilisateur
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- ── Barre d'information ───────────────────────────────────────────── -->
+  <footer class="footer-bar" role="contentinfo">
+    <div class="footer-bar__left">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>Le planning est automatiquement mis à jour toutes les 60 secondes.</span>
+    </div>
+    <div class="footer-bar__right">
+      @if (lastRefresh()) {
+        <span class="last-update">
+          <span class="last-update__dot"></span>
+          Dernière mise à jour : {{ lastRefresh() }}
+        </span>
+      }
+      <button type="button" class="refresh-btn" (click)="load()" aria-label="Actualiser maintenant">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Actualiser
+      </button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ── Modal ─────────────────────────────────────────────────────────────── -->
+@if (modal(); as m) {
+  <div class="modal-overlay" (click)="closeModal()" role="dialog" aria-modal="true"
+       aria-labelledby="modal-title">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-box__header" [attr.data-s]="m.statut.toLowerCase()">
+        <div class="modal-box__status">
+          <span class="modal-box__dot"></span>
+          <span>{{ OCCUPATION_LABELS[m.statut] }}</span>
+        </div>
+        <button type="button" class="modal-box__close" (click)="closeModal()" aria-label="Fermer">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-box__body">
+        <h3 id="modal-title" class="modal-box__title">Détails de la réservation #{{ m.reservationId }}</h3>
+        <dl class="modal-dl">
+          <div class="modal-dl__row">
+            <dt><mat-icon>person</mat-icon>Utilisateur</dt>
+            <dd>{{ m.inscritNom }}</dd>
+          </div>
+          @if (m.inscritProfil) {
+            <div class="modal-dl__row">
+              <dt><mat-icon>badge</mat-icon>Profil</dt>
+              <dd>{{ PROFIL_LABELS[m.inscritProfil] ?? m.inscritProfil }}</dd>
+            </div>
+          }
+          <div class="modal-dl__row">
+            <dt><mat-icon>meeting_room</mat-icon>Salle</dt>
+            <dd>{{ m.salleNom }}</dd>
+          </div>
+          <div class="modal-dl__row">
+            <dt><mat-icon>calendar_today</mat-icon>Date</dt>
+            <dd>{{ m.date }}</dd>
+          </div>
+          <div class="modal-dl__row">
+            <dt><mat-icon>schedule</mat-icon>Horaire</dt>
+            <dd>{{ m.heureDebut }} – {{ m.heureFin }}</dd>
+          </div>
+          <div class="modal-dl__row">
+            <dt><mat-icon>group</mat-icon>Participants</dt>
+            <dd>{{ m.nombreParticipants }} pers.</dd>
+          </div>
+          <div class="modal-dl__row">
+            <dt><mat-icon>category</mat-icon>Type</dt>
+            <dd>{{ m.typeReservation === 'GROUPE' ? 'Groupe' : 'Individuelle' }}</dd>
+          </div>
+          <div class="modal-dl__row">
+            <dt><mat-icon>payments</mat-icon>Paiement</dt>
+            <dd>{{ m.statutPaiement === 'PAYE' ? 'Payé' : 'En attente' }}</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="modal-box__footer">
+        <button type="button" class="btn-modal-close" (click)="closeModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+}

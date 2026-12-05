@@ -1,6 +1,7 @@
 <app-site-header (search)="onSearch($event)" />
 
-<app-landing-hero [reserveLink]="reserveLink()" />
+<app-landing-hero [reserveLink]="reserveLink()" [featuredRoom]="featuredRoom()" [roomCount]="rooms()?.length ?? null"
+                  [totalCapacity]="totalSeats()" />
 
 <!-- ============================================================ AVANTAGES -->
 <section class="benefits" aria-label="Nos engagements">
@@ -26,26 +27,28 @@
         <h2 class="section__title" id="rooms-title">Trouvez l'espace parfait pour vous</h2>
       </div>
       <p class="section__lead">
-        Des salles modernes et équipées pour tous vos projets : une séance de créativité à huit, un sprint
-        d'équipe ou une conférence de cinquante personnes.
+        Consultez les espaces actifs, leurs capacités, leurs équipements et les photos ajoutées par l’équipe Calma.
       </p>
     </header>
 
-    @if (query()) {
+    @if (query() && filteredRooms() !== null) {
       <div class="rooms__filter" role="status">
-        <span>
-          {{ filteredRooms().length }} résultat{{ filteredRooms().length > 1 ? 's' : '' }} pour « {{ query() }} »
-        </span>
+        <span>{{ filteredRooms()?.length ?? 0 }} résultat{{ (filteredRooms()?.length ?? 0) > 1 ? 's' : '' }} pour « {{ query() }} »</span>
         <button type="button" class="rooms__clear" (click)="clearSearch()">
           <mat-icon aria-hidden="true">close</mat-icon> Effacer la recherche
         </button>
       </div>
     }
 
-    @if (filteredRooms().length > 0) {
+    @if (roomsError()) {
+      <app-alert type="error">Impossible de charger les salles et leurs photos.</app-alert>
+      <button type="button" class="btn btn--outline" (click)="loadCatalogue()">Réessayer</button>
+    } @else if (rooms() === null) {
+      <p class="rooms__empty" aria-live="polite">Chargement des salles…</p>
+    } @else if (filteredRooms()?.length) {
       <ul class="rooms__grid">
-        @for (room of filteredRooms(); track room.id) {
-          <li><app-room-card [room]="room" [reserveLink]="reserveLink()" /></li>
+        @for (room of filteredRooms() ?? []; track room.id) {
+          <li><app-room-card [room]="room" [tarif]="tarifPour(room)" [reserveLink]="reserveLink()" /></li>
         }
       </ul>
     } @else {
@@ -54,9 +57,15 @@
       </p>
     }
 
-    <!-- Comparatif : ancre « Tarifs » -->
+    <!-- Tarifs réellement configurés par le gérant -->
     <div class="pricing" id="tarifs">
       <h3 class="pricing__title">Tarifs &amp; comparatif</h3>
+      @if (tariffsError()) {
+        <app-alert type="error">Impossible de charger les tarifs. Les prix seront affichés dans le formulaire de réservation.</app-alert>
+        <button type="button" class="btn btn--outline" (click)="loadCatalogue()">Réessayer</button>
+      } @else if (tariffs() === null || rooms() === null) {
+        <p>Chargement des tarifs…</p>
+      } @else {
       <div class="pricing__scroll">
         <table class="pricing__table">
           <caption class="visually-hidden">Comparatif des salles : capacité, usage et tarif horaire</caption>
@@ -69,18 +78,19 @@
             </tr>
           </thead>
           <tbody>
-            @for (room of rooms; track room.id) {
+            @for (room of rooms() ?? []; track room.id) {
               <tr>
-                <th scope="row">{{ room.name }}</th>
-                <td>{{ room.capacity }} pers.</td>
-                <td>{{ room.description }}</td>
-                <td class="pricing__price">{{ room.pricePerHour }} DT<span>/h</span></td>
+                <th scope="row">{{ room.nom }}</th>
+                <td>{{ room.capacite }} pers.</td>
+                <td>{{ room.typeLibelle }}</td>
+                <td class="pricing__price">{{ tarifHoraire(room) }}</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
-      <p class="pricing__note">Tarifs à l'heure, sans engagement. Wi-Fi inclus dans toutes les salles.</p>
+      <p class="pricing__note">Le tarif final est calculé selon la durée et confirmé avant toute réservation.</p>
+      }
     </div>
   </div>
 </section>
@@ -106,7 +116,7 @@
   </div>
 </section>
 
-<app-landing-about id="a-propos" />
+<app-landing-about id="a-propos" [rooms]="rooms() ?? []" />
 
 <!-- ============================================================ CONVERSION -->
 <section class="join" aria-labelledby="join-title">

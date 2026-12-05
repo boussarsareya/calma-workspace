@@ -1,0 +1,145 @@
+<div class="page-wrap">
+  <app-page-hero eyebrow="Gérant" eyebrowIcon="event_note" title="Réservations"
+                 description="Consultez et filtrez toutes les réservations des salles de Calma WorkSpace.">
+    <a class="cw-btn cw-btn--ghost" routerLink="/gerant/dashboard">
+      <mat-icon aria-hidden="true">space_dashboard</mat-icon> Dashboard
+    </a>
+  </app-page-hero>
+
+  @if (loadError(); as message) {
+    <app-alert type="error" testId="load-error">{{ message }}</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost res__retry" (click)="charger()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
+  } @else if (reservations() === null) {
+    <app-loading-state label="Chargement des réservations…" />
+  } @else {
+    <!-- Statistiques -->
+    <section class="stats" aria-label="Statistiques des réservations">
+      <app-stat-card icon="event_note" label="Total" [value]="stats().total" tone="navy" />
+      <app-stat-card icon="check_circle" label="Confirmées" [value]="stats().confirmees" tone="navy" />
+      <app-stat-card icon="hourglass_top" label="À encaisser" [value]="stats().aEncaisser" tone="orange" />
+      <app-stat-card icon="paid" label="Payées" [value]="stats().payees" tone="orange" />
+    </section>
+
+    <!-- Barre de filtres -->
+    <div class="res__toolbar">
+      <label class="res__search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input type="search" placeholder="Salle, inscrit, date…"
+               [value]="recherche()" (input)="recherche.set($any($event.target).value)"
+               aria-label="Rechercher une réservation" />
+        @if (recherche()) {
+          <button type="button" class="res__clear" (click)="recherche.set('')" aria-label="Effacer la recherche">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </label>
+
+      <div class="res__filters">
+        <fieldset class="seg" role="group" aria-label="Statut">
+          @for (opt of statutOptions; track opt.value) {
+            <button type="button" [class.is-on]="filtreStatut() === opt.value"
+                    [attr.aria-pressed]="filtreStatut() === opt.value"
+                    (click)="filtreStatut.set(opt.value)">{{ opt.label }}</button>
+          }
+        </fieldset>
+
+        <fieldset class="seg" role="group" aria-label="Paiement">
+          @for (opt of paiementOptions; track opt.value) {
+            <button type="button" [class.is-on]="filtrePaiement() === opt.value"
+                    [attr.aria-pressed]="filtrePaiement() === opt.value"
+                    (click)="filtrePaiement.set(opt.value)">{{ opt.label }}</button>
+          }
+        </fieldset>
+      </div>
+
+      <div class="res__meta">
+        <span class="res__count" role="status" aria-live="polite">
+          {{ reservationsFiltrees().length }} / {{ (reservations()?.length ?? 0) }}
+        </span>
+        @if (activeFilterCount() > 0) {
+          <button type="button" class="cw-btn cw-btn--ghost res__reset" (click)="reinitialiserFiltres()">
+            <mat-icon aria-hidden="true">filter_alt_off</mat-icon> Réinitialiser
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Table -->
+    @if (reservationsFiltrees().length === 0) {
+      @if ((reservations()?.length ?? 0) === 0) {
+        <app-empty-state icon="event_note" title="Aucune réservation"
+                         message="Aucune réservation n'a encore été enregistrée." />
+      } @else {
+        <app-empty-state icon="search_off" title="Aucun résultat"
+                         message="Aucune réservation ne correspond aux filtres actifs." />
+      }
+    } @else {
+      <div class="res__table-wrap">
+        <table class="res__table" aria-label="Liste des réservations">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Salle</th>
+              <th scope="col">Inscrit</th>
+              <th scope="col">Date</th>
+              <th scope="col">Horaire</th>
+              <th scope="col">Type</th>
+              <th scope="col">Montant</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Paiement</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of reservationsFiltrees(); track r.id) {
+              <tr class="res__row" [attr.data-testid]="'row-' + r.id">
+                <td class="res__id">{{ r.id }}</td>
+                <td>
+                  <strong>{{ r.salleNom }}</strong>
+                  <span class="res__sub">{{ r.salleTypeLibelle }}</span>
+                </td>
+                <td>
+                  <span>{{ r.inscritNom }}</span>
+                  <span class="res__sub">{{ r.inscritEmail }}</span>
+                </td>
+                <td class="res__date">{{ r.date }}</td>
+                <td class="res__horaire">{{ r.heureDebut }} – {{ r.heureFin }}</td>
+                <td>
+                  <span class="chip" [class.chip--accent]="r.typeReservation === 'GROUPE'">
+                    {{ r.typeReservation === 'GROUPE' ? 'Groupe (' + r.nombreParticipants + ')' : 'Individuelle' }}
+                  </span>
+                </td>
+                <td>
+                  @if (r.montantTotal != null) {
+                    <strong class="res__montant">{{ formatMontant(r.montantTotal, 'TND') }}</strong>
+                  } @else {
+                    <span class="res__sub">—</span>
+                  }
+                </td>
+                <td>
+                  @let st = STATUT_LABELS[r.statut];
+                  <span class="chip"
+                        [class.chip--success]="r.statut === 'CONFIRMEE'"
+                        [class.chip--error]="r.statut === 'ANNULEE'"
+                        [class.chip--muted]="r.statut === 'TERMINEE'">
+                    <mat-icon aria-hidden="true">{{ st.icon }}</mat-icon>{{ st.label }}
+                  </span>
+                </td>
+                <td>
+                  @let sp = PAIEMENT_LABELS[r.statutPaiement];
+                  <span class="chip"
+                        [class.chip--success]="r.statutPaiement === 'PAYE'"
+                        [class.chip--warn]="r.statutPaiement === 'EN_ATTENTE' && r.statut !== 'ANNULEE'">
+                    <mat-icon aria-hidden="true">{{ sp.icon }}</mat-icon>
+                    {{ r.statutPaiement === 'PAYE' ? 'Payé' : (r.statut === 'ANNULEE' ? '—' : 'En attente') }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

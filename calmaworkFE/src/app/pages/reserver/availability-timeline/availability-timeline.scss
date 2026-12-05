@@ -72,6 +72,19 @@ $selection: #2f6fa8;
   object-fit: cover;
 }
 
+.tl__thumb--empty {
+  display: grid;
+  place-items: center;
+  background: var(--c-surface-3);
+  color: var(--c-text-muted);
+
+  mat-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+  }
+}
+
 .tl__name {
   display: flex;
   flex: 1;

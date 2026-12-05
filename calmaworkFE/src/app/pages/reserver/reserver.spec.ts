@@ -13,7 +13,7 @@ const JOUR = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 function salle(id: number, nom: string, capacite: number, type: SalleDisponibilite['salle']['type'], equipements: string[], libres: [string, string][], tarif = 10): SalleDisponibilite {
   return {
-    salle: { id, nom, capacite, type, typeLibelle: type, equipements: equipements.map((n, i) => ({ id: i, nom: n })), actif: true, dateCreation: '' },
+    salle: { id, nom, capacite, type, typeLibelle: type, equipements: equipements.map((n, i) => ({ id: i, nom: n })), actif: true, dateCreation: '', photos: [] },
     regles: { heureOuverture: '08:00', heureFermeture: '20:00', dureeMaxMinutes: 240, tempsBattementMinutes: 15, pasMinutes: 30 },
     occupations: [],
     plagesLibres: libres.map(([a, b]) => ({ heureDebut: a, heureFin: b })),
@@ -71,6 +71,10 @@ describe('Reserver (recherche de salles, US08)', () => {
     el.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!.click();
     detect();
   };
+
+  it('affiche la bannière statique historique dans l’en-tête de réservation', () => {
+    expect(el.querySelector('.hero__photo img')?.getAttribute('src')).toBe('images/1.JPG');
+  });
 
   it('frise de toutes les salles, résultats libres sur le créneau, meilleur choix = la plus ajustée', () => {
     expect(el.querySelectorAll('[data-testid^="ligne-"]')).toHaveLength(3);

@@ -106,7 +106,14 @@
   box-shadow: 0 12px 32px rgb(19 40 61 / 14%);
 
   img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
+  }
+
+  app-room-photo-gallery {
+    position: absolute;
+    inset: 0;
   }
 }
 
@@ -472,6 +479,17 @@
   img {
     object-fit: cover;
   }
+
+  app-room-photo-gallery {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.room__gallery-detail {
+  display: block;
+  height: 16rem;
+  margin-top: 1rem;
 }
 
 .room__best,

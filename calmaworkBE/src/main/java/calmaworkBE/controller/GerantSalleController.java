@@ -2,9 +2,11 @@ package calmaworkBE.controller;
 
 import calmaworkBE.dto.EquipementResponse;
 import calmaworkBE.dto.SalleRequest;
+import calmaworkBE.dto.SallePhotoCollectionRequest;
 import calmaworkBE.dto.SalleResponse;
 import calmaworkBE.dto.UpdateSalleStatusRequest;
 import calmaworkBE.service.interfaces.SalleService;
+import calmaworkBE.service.impl.RoomPhotoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -33,6 +37,7 @@ import java.util.List;
 public class GerantSalleController {
 
     private final SalleService salleService;
+    private final RoomPhotoService roomPhotoService;
 
     @GetMapping("/salles")
     public List<SalleResponse> list() {
@@ -48,6 +53,14 @@ public class GerantSalleController {
     @PutMapping("/salles/{id}")
     public SalleResponse update(@PathVariable Long id, @Valid @RequestBody SalleRequest request) {
         return salleService.updateSalle(id, request);
+    }
+
+    /** Remplace atomiquement l'ordre et les fichiers de la galerie d'une salle. */
+    @PutMapping(value = "/salles/{id}/photos", consumes = "multipart/form-data")
+    public SalleResponse replacePhotos(@PathVariable Long id,
+                                      @RequestPart("selection") SallePhotoCollectionRequest selection,
+                                      @RequestPart(value = "files", required = false) List<MultipartFile> files) {
+        return roomPhotoService.replacePhotos(id, selection, files);
     }
 
     /** US05 : activation / désactivation. */

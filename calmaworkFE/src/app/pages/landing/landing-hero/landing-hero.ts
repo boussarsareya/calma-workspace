@@ -1,9 +1,10 @@
-import { NgOptimizedImage } from '@angular/common';
-import { Component, afterNextRender, input, signal } from '@angular/core';
+import { Component, afterNextRender, computed, input, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import { OPENING } from '../landing.data';
+import { Salle, SallePhoto } from '../../../models/salle.models';
+import { sallePhotoUrl } from '../../../models/salle-photo-url';
 
 /** Forme du cadre de la photo principale (coordonnées relatives 0-1), partagée par le masque et le contour. */
 export const HERO_FRAME_PATH =
@@ -14,7 +15,7 @@ export const HERO_FRAME_PATH =
 /** Hero de la page d'accueil : titre, accroche, actions, preuve sociale et photo dans un cadre organique. */
 @Component({
   selector: 'app-landing-hero',
-  imports: [NgOptimizedImage, MatIconModule, RouterLink],
+  imports: [MatIconModule, RouterLink],
   templateUrl: './landing-hero.html',
   styleUrl: './landing-hero.scss',
   host: { class: 'brand-ui' },
@@ -22,9 +23,17 @@ export const HERO_FRAME_PATH =
 export class LandingHero {
   /** Destination de « Réserver une salle ». */
   readonly reserveLink = input('/login');
+  readonly featuredRoom = input<Salle | null>(null);
+  readonly roomCount = input<number | null>(null);
+  readonly totalCapacity = input<number | null>(null);
 
   protected readonly framePath = HERO_FRAME_PATH;
   protected readonly opening = OPENING;
+  protected readonly featuredPhoto = computed<SallePhoto | null>(() => {
+    const photos = this.featuredRoom()?.photos ?? [];
+    return photos.find((photo) => photo.principale) ?? photos[0] ?? null;
+  });
+  protected readonly imageUrl = sallePhotoUrl;
 
   /** null tant que la page n'est pas affichée dans le navigateur (l'heure du prérendu serait fausse). */
   protected readonly isOpenNow = signal<boolean | null>(null);

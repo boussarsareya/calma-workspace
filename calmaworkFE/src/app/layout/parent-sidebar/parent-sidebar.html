@@ -1,0 +1,55 @@
+<div class="side">
+  <div class="side__head">
+    <a class="side__brand" routerLink="/parent/dashboard" aria-label="Calma WorkSpace, tableau de bord parent">
+      <app-logo variant="light" [compact]="collapsed()" />
+    </a>
+    <button type="button" class="side__close" (click)="closeMobile.emit()" aria-label="Fermer le menu">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </div>
+
+  <nav class="side__nav" aria-label="Espace parent">
+    <ul>
+      @for (item of items; track item.route) {
+        <li>
+          <a class="side__link"
+             [routerLink]="item.soon ? null : item.route"
+             [class.side__link--soon]="item.soon"
+             routerLinkActive="is-active"
+             ariaCurrentWhenActive="page"
+             [matTooltip]="collapsed() ? item.label : ''"
+             matTooltipPosition="right"
+             (click)="!item.soon && closeMobile.emit()">
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span class="side__label">{{ item.label }}</span>
+            @if (item.soon) {
+              <span class="side__soon">Bientôt</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="side__help">
+    <mat-icon aria-hidden="true">support_agent</mat-icon>
+    <p><strong>Besoin d'aide ?</strong><br />Notre équipe est là pour vous assister.</p>
+    <a class="side__help-btn" href="mailto:contact@calma.tn">
+      Contacter le support <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+    </a>
+  </div>
+
+  <div class="side__foot">
+    <button type="button" class="side__link side__collapse" (click)="toggleCollapse.emit()"
+            [attr.aria-label]="collapsed() ? 'Développer le menu' : 'Réduire le menu'"
+            [attr.aria-expanded]="!collapsed()">
+      <mat-icon aria-hidden="true">{{ collapsed() ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left' }}</mat-icon>
+      <span class="side__label">Réduire le menu</span>
+    </button>
+    <button type="button" class="side__link" (click)="logout.emit()"
+            [matTooltip]="collapsed() ? 'Déconnexion' : ''" matTooltipPosition="right">
+      <mat-icon aria-hidden="true">logout</mat-icon>
+      <span class="side__label">Déconnexion</span>
+    </button>
+  </div>
+</div>

@@ -65,7 +65,7 @@ public class TarifServiceImpl implements TarifService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, noRollbackFor = BusinessValidationException.class)
     public CalculTarif calculerMeilleurTarif(TypeSalle typeSalle, long dureeMinutes) {
         Objects.requireNonNull(typeSalle, "typeSalle");
         Tarif tarif = repository.findByTypeSalle(typeSalle)

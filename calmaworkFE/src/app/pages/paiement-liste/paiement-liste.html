@@ -1,0 +1,204 @@
+<div class="liste">
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <header class="liste__head">
+    <div>
+      <h1 class="liste__title">Gestion des paiements</h1>
+      <p class="liste__sub">{{ filtered().length }} transaction(s) · Total : {{ total() | number:'1.2-2' }} DT</p>
+    </div>
+    <button type="button" class="liste__export" (click)="exportCsv()">
+      <mat-icon aria-hidden="true">download</mat-icon> Export CSV
+    </button>
+  </header>
+
+  <!-- ── Stats bar ───────────────────────────────────────────────── -->
+  <div class="liste__stats">
+    <div class="liste__stat liste__stat--blue">
+      <mat-icon aria-hidden="true">payments</mat-icon>
+      <div>
+        <strong>{{ filtered().length }}</strong>
+        <small>Transactions</small>
+      </div>
+    </div>
+    <div class="liste__stat liste__stat--green">
+      <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+      <div>
+        <strong>{{ total() | number:'1.2-2' }} DT</strong>
+        <small>Montant total</small>
+      </div>
+    </div>
+    <div class="liste__stat liste__stat--purple">
+      <mat-icon aria-hidden="true">credit_card</mat-icon>
+      <div>
+        <strong>{{ countCarte() }}</strong>
+        <small>Par carte</small>
+      </div>
+    </div>
+    <div class="liste__stat liste__stat--orange">
+      <mat-icon aria-hidden="true">payments</mat-icon>
+      <div>
+        <strong>{{ countEspeces() }}</strong>
+        <small>En espèces</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Filters ─────────────────────────────────────────────────── -->
+  <div class="liste__filters">
+    <div class="liste__search-wrap">
+      <mat-icon class="liste__search-icon" aria-hidden="true">search</mat-icon>
+      <input class="liste__search"
+             type="text"
+             placeholder="Rechercher par référence, client, salle…"
+             [ngModel]="recherche()"
+             (ngModelChange)="recherche.set($event)"
+             aria-label="Rechercher">
+      @if (recherche()) {
+        <button type="button" class="liste__search-clear" (click)="recherche.set('')" aria-label="Effacer">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </div>
+
+    <div class="liste__filter-group" role="group" aria-label="Filtrer par méthode">
+      @for (opt of [['', 'Toutes'], ['CARTE', 'Carte'], ['ESPECES', 'Espèces'], ['EN_LIGNE', 'En ligne (historique)']]; track opt[0]) {
+        <button type="button"
+                class="liste__filter-btn"
+                [class.is-active]="filterMode() === opt[0]"
+                (click)="filterMode.set($any(opt[0]))">
+          {{ opt[1] }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="liste__loading">
+      <span class="dash__spinner"></span> Chargement…
+    </div>
+  } @else if (error()) {
+    <div class="liste__error" role="alert">
+      <mat-icon aria-hidden="true">warning</mat-icon> {{ error() }}
+      <button type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else {
+    <!-- ── Table ──────────────────────────────────────────────────── -->
+    <div class="liste__table-wrap">
+      <table class="liste__table" aria-label="Historique des paiements">
+        <thead>
+          <tr>
+            <th (click)="setSort('date')" class="is-sortable">
+              Date &amp; Heure
+              <mat-icon aria-hidden="true">{{ sortField() === 'date' ? (sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</mat-icon>
+            </th>
+            <th>Référence</th>
+            <th (click)="setSort('client')" class="is-sortable">
+              Client
+              <mat-icon aria-hidden="true">{{ sortField() === 'client' ? (sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</mat-icon>
+            </th>
+            <th (click)="setSort('salle')" class="is-sortable">
+              Salle
+              <mat-icon aria-hidden="true">{{ sortField() === 'salle' ? (sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</mat-icon>
+            </th>
+            <th (click)="setSort('montant')" class="is-sortable">
+              Montant
+              <mat-icon aria-hidden="true">{{ sortField() === 'montant' ? (sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</mat-icon>
+            </th>
+            <th>Méthode</th>
+            <th>Statut</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of filtered(); track p.paiementId) {
+            <tr class="liste__row" [class.is-expanded]="expandedId() === p.paiementId">
+              <td class="liste__date">{{ formatDate(p.datePaiement) }}</td>
+              <td class="liste__ref">{{ p.referenceRecu }}</td>
+              <td class="liste__client">
+                <span class="liste__avatar">{{ initiales(p.inscritNom) }}</span>
+                <div>
+                  <span class="liste__client-name">{{ p.inscritNom }}</span>
+                  <span class="liste__client-email">{{ p.inscritEmail }}</span>
+                </div>
+              </td>
+              <td class="liste__salle">{{ p.salleNom }}</td>
+              <td class="liste__montant">{{ p.montant | number:'1.2-2' }} <small>{{ p.devise }}</small></td>
+              <td>
+                <span class="liste__mode" [attr.data-m]="p.modePaiement">
+                  <mat-icon aria-hidden="true">{{ p.modePaiement === 'CARTE' ? 'credit_card' : p.modePaiement === 'ESPECES' ? 'payments' : 'language' }}</mat-icon>
+                  {{ p.modePaiement === 'CARTE' ? 'Carte' : p.modePaiement === 'ESPECES' ? 'Espèces' : 'En ligne (historique)' }}
+                </span>
+              </td>
+              <td>
+                <span class="liste__status">
+                  <mat-icon aria-hidden="true">check_circle</mat-icon> Confirmé
+                </span>
+              </td>
+              <td class="liste__actions">
+                <button type="button" class="liste__btn-icon" (click)="downloadPdf(p)" aria-label="Télécharger le reçu PDF">
+                  <mat-icon aria-hidden="true">picture_as_pdf</mat-icon>
+                </button>
+                <button type="button" class="liste__btn-icon liste__btn-expand"
+                        (click)="toggleExpand(p.paiementId)"
+                        [attr.aria-expanded]="expandedId() === p.paiementId">
+                  <mat-icon aria-hidden="true">{{ expandedId() === p.paiementId ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Détail expandable -->
+            @if (expandedId() === p.paiementId) {
+              <tr class="liste__detail-row">
+                <td colspan="8">
+                  <div class="liste__detail">
+                    <div class="liste__detail-grid">
+                      <div class="liste__detail-item">
+                        <span class="liste__detail-lbl">ID Paiement</span>
+                        <span class="liste__detail-val">#{{ p.paiementId }}</span>
+                      </div>
+                      <div class="liste__detail-item">
+                        <span class="liste__detail-lbl">Réservation</span>
+                        <span class="liste__detail-val">#R{{ p.reservationId }}</span>
+                      </div>
+                      <div class="liste__detail-item">
+                        <span class="liste__detail-lbl">Email client</span>
+                        <span class="liste__detail-val">{{ p.inscritEmail }}</span>
+                      </div>
+                      <div class="liste__detail-item">
+                        <span class="liste__detail-lbl">Méthode complète</span>
+                        <span class="liste__detail-val">{{ p.modePaiement }}</span>
+                      </div>
+                      <div class="liste__detail-item">
+                        <span class="liste__detail-lbl">Montant net</span>
+                        <span class="liste__detail-val liste__detail-val--green">{{ p.montant | number:'1.2-2' }} {{ p.devise }}</span>
+                      </div>
+                      <div class="liste__detail-item">
+                        <span class="liste__detail-lbl">Référence reçu</span>
+                        <span class="liste__detail-val">{{ p.referenceRecu }}</span>
+                      </div>
+                    </div>
+                    <button type="button" class="liste__detail-pdf" (click)="downloadPdf(p)">
+                      <mat-icon aria-hidden="true">picture_as_pdf</mat-icon>
+                      Télécharger le reçu PDF
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="8" class="liste__empty">
+                <mat-icon aria-hidden="true">receipt_long</mat-icon>
+                <span>Aucun paiement trouvé</span>
+                @if (recherche() || filterMode()) {
+                  <button type="button" (click)="recherche.set(''); filterMode.set('')">Réinitialiser les filtres</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

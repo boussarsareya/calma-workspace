@@ -1,0 +1,256 @@
+:host {
+  display: block;
+}
+
+.page-wrap {
+  display: grid;
+  gap: 1.25rem;
+  padding-top: 0.25rem;
+}
+
+// Stat cards
+.stats {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+
+// Toolbar
+.res__retry {
+  margin-top: 0.5rem;
+}
+
+.res__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.res__search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 200px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  transition: border-color 0.15s;
+
+  &:focus-within {
+    border-color: var(--c-brand-navy);
+  }
+
+  mat-icon {
+    flex: none;
+    color: var(--c-text-muted);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    color: var(--c-text);
+
+    &::placeholder {
+      color: var(--c-text-muted);
+    }
+  }
+}
+
+.res__clear {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--c-text-muted);
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    color: var(--c-text);
+  }
+}
+
+.res__filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.seg {
+  display: flex;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+
+  button {
+    padding: 0.45rem 0.85rem;
+    border: none;
+    background: var(--c-surface);
+    color: var(--c-text-muted);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s;
+
+    & + button {
+      border-left: 1px solid var(--c-border);
+    }
+
+    &:hover:not(.is-on) {
+      background: var(--c-surface-2);
+    }
+
+    &.is-on {
+      background: var(--c-brand-navy);
+      color: #fff;
+    }
+  }
+}
+
+.res__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.res__count {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.res__reset {
+  font-size: var(--fs-sm);
+  padding: 0.4rem 0.8rem;
+}
+
+// Table
+.res__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+}
+
+.res__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead {
+    background: var(--c-pastel);
+  }
+
+  th {
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.75rem 0.9rem;
+    vertical-align: middle;
+    font-size: var(--fs-sm);
+    color: var(--c-text);
+  }
+}
+
+.res__row {
+  border-top: 1px solid var(--c-border);
+  transition: background 0.1s;
+
+  &:hover {
+    background: var(--c-surface-2);
+  }
+}
+
+.res__id {
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.res__sub {
+  display: block;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.res__date,
+.res__horaire {
+  white-space: nowrap;
+}
+
+.res__montant {
+  color: var(--c-primary);
+}
+
+// Chip variants locaux
+.chip--success {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chip--error {
+  background: #fce8e8;
+  color: #c62828;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chip--warn {
+  background: #fff3e0;
+  color: #e65100;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chip--muted {
+  background: var(--c-surface-2);
+  color: var(--c-text-muted);
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chip mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}

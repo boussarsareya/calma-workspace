@@ -16,7 +16,7 @@ function dispo(id: number, capacite: number, patch: Partial<SalleDisponibilite> 
   return {
     salle: {
       id, nom: `Salle ${id}`, capacite, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion',
-      equipements: equipements.map((nom, i) => ({ id: i, nom })), actif: true, dateCreation: '',
+      equipements: equipements.map((nom, i) => ({ id: i, nom })), actif: true, dateCreation: '', photos: [],
     },
     regles: { heureOuverture: '08:00', heureFermeture: '20:00', dureeMaxMinutes: 240, tempsBattementMinutes: 15, pasMinutes: 30 },
     occupations: [{ heureDebut: '10:00', heureFin: '11:00' }],

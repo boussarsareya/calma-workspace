@@ -45,13 +45,11 @@
   position: relative;
   max-width: 30rem;
 
-  img {
-    display: block;
+  app-room-photo-gallery {
     width: 100%;
-    height: auto;
     aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: 200px 28px 28px 28px; // arche, rappel de la forme du hero
+    overflow: hidden;
+    border-radius: 200px 28px 28px 28px;
   }
 
   // Cadre orange décalé
@@ -64,7 +62,7 @@
     border-radius: 200px 28px 28px 28px;
   }
 
-  img,
+  app-room-photo-gallery,
   .about__badge {
     position: relative;
     z-index: 1;

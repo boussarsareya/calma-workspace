@@ -190,8 +190,31 @@
   background: var(--c-surface-3);
 
   img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     object-position: 50% 62%;
+  }
+}
+
+.hero__placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 0.8rem;
+  background: linear-gradient(145deg, var(--c-brand-navy), #405f7c);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+
+  mat-icon {
+    width: 4rem;
+    height: 4rem;
+    color: var(--c-brand-orange);
+    font-size: 4rem;
   }
 }
 
