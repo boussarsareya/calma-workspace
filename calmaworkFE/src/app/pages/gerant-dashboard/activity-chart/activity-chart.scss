@@ -1,0 +1,255 @@
+:host {
+  display: block;
+}
+
+.card {
+  height: 100%;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--c-border);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--c-brand-navy);
+  font-family: var(--font-body);
+  font-size: var(--fs-lg);
+
+  mat-icon {
+    color: var(--c-chart-line);
+  }
+}
+
+.card__sub {
+  margin: 0.35rem 0 1rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--c-surface-2);
+
+  button {
+    padding: 0.4rem 0.9rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--c-brand-navy);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+
+    &.is-active {
+      background: var(--c-brand-navy);
+      color: #fff;
+    }
+  }
+}
+
+// --- Graphique ---
+.plot {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  grid-template-rows: 220px auto;
+  column-gap: 0.5rem;
+  transition: opacity 0.2s ease;
+
+  &.is-loading {
+    opacity: 0.45;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.plot__y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  translate: 0 -0.5em;
+  height: calc(100% + 1em);
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot__area {
+  position: relative;
+}
+
+.plot__grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  span {
+    border-top: 1px solid var(--c-surface-3);
+  }
+}
+
+.plot__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plot__line {
+  fill: none;
+  stroke: var(--c-chart-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.plot__cross {
+  stroke: var(--c-brand-navy);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.5;
+}
+
+.plot__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--c-chart-line);
+  translate: -50% -50%;
+  transition: scale 0.15s ease;
+  pointer-events: none;
+
+  &.is-active {
+    scale: 1.5;
+  }
+}
+
+.plot__hits {
+  position: absolute;
+  inset: 0 -1%;
+  display: flex;
+}
+
+.plot__hit {
+  flex: 1;
+  border: 0;
+  background: none;
+  cursor: crosshair;
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+  }
+}
+
+.plot__tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 7.5rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: var(--c-brand-navy-deep);
+  color: #fff;
+  font-size: var(--fs-xs);
+  translate: 12px -120%;
+  pointer-events: none;
+
+  strong {
+    font-size: var(--fs-md);
+  }
+
+  small {
+    color: rgb(255 255 255 / 75%);
+  }
+
+  &.is-left {
+    translate: calc(-100% - 12px) -120%;
+  }
+}
+
+.plot__x {
+  position: relative;
+  grid-column: 2;
+  height: 1.6rem;
+  margin-top: 0.4rem !important;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+
+  li {
+    position: absolute;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+}
+
+.card__empty {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: var(--c-brand-linen);
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--c-brand-navy);
+  }
+}
+
+.card__table-toggle {
+  margin-top: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-brand-navy);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.card__table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+
+  th,
+  td {
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid var(--c-border);
+    text-align: left;
+  }
+}

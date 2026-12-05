@@ -1,0 +1,15 @@
+<header class="hero">
+  <div class="hero__copy">
+    <p class="hero__eyebrow"><mat-icon aria-hidden="true">{{ eyebrowIcon() }}</mat-icon>{{ eyebrow() }}</p>
+    <h1 class="hero__title">{{ title() }}</h1>
+    @if (description()) {
+      <p class="hero__text">{{ description() }}</p>
+    }
+  </div>
+  <div class="hero__media" aria-hidden="true">
+    <img [ngSrc]="image()" alt="" fill sizes="(min-width: 900px) 40vw, 100vw" />
+  </div>
+  <div class="hero__actions">
+    <ng-content />
+  </div>
+</header>

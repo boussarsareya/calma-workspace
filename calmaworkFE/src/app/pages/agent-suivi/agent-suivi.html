@@ -1,0 +1,125 @@
+<div class="page-wrap">
+  <app-page-hero eyebrow="Agent de suivi" eyebrowIcon="today" title="Planning du jour"
+                 description="Consultez les créneaux réservés par salle pour organiser l'accueil des inscrits.">
+  </app-page-hero>
+
+  <!-- Barre de contrôles -->
+  <div class="planning__toolbar">
+    <!-- Sélecteur de date -->
+    <label class="planning__date-wrap">
+      <mat-icon aria-hidden="true">calendar_today</mat-icon>
+      <input type="date" class="planning__date-input"
+             [value]="date()" (change)="onDateChange($any($event.target).value)"
+             aria-label="Sélectionner la date du planning" />
+    </label>
+
+    @if (!isToday()) {
+      <button type="button" class="cw-btn cw-btn--ghost planning__today-btn" (click)="resetDate()">
+        <mat-icon aria-hidden="true">today</mat-icon> Aujourd'hui
+      </button>
+    }
+
+    <!-- Filtre rapide par salle -->
+    <label class="planning__search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="search" placeholder="Filtrer par salle…"
+             [value]="filtreSalle()" (input)="filtreSalle.set($any($event.target).value)"
+             aria-label="Filtrer les salles" />
+    </label>
+
+    @if (planningData() !== null) {
+      <span class="planning__summary" role="status" aria-live="polite">
+        <strong>{{ sallesOccupees() }}</strong> salle{{ sallesOccupees() !== 1 ? 's' : '' }} occupée{{ sallesOccupees() !== 1 ? 's' : '' }} ·
+        <strong>{{ totalCreneaux() }}</strong> créneau{{ totalCreneaux() !== 1 ? 'x' : '' }}
+      </span>
+    }
+  </div>
+
+  <!-- États -->
+  @if (loadError(); as message) {
+    <app-alert type="error" testId="planning-error">{{ message }}</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost planning__retry" (click)="charger()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
+  } @else if (planningData() === null) {
+    <app-loading-state label="Chargement du planning…" />
+  } @else if (sallesFiltrees().length === 0) {
+    <app-empty-state icon="search_off" title="Aucune salle"
+                     message="Aucune salle ne correspond au filtre actif." />
+  } @else {
+
+    <!-- Grille des salles -->
+    <div class="planning__grid">
+      @for (salle of sallesFiltrees(); track salle.salleId) {
+        <section class="salle-card" [attr.data-testid]="'salle-' + salle.salleId"
+                 [class.salle-card--vide]="salle.creneaux.length === 0">
+          <!-- En-tête de la carte salle -->
+          <header class="salle-card__head">
+            <mat-icon class="salle-card__icon" aria-hidden="true">meeting_room</mat-icon>
+            <div>
+              <h2 class="salle-card__nom">{{ salle.salleNom }}</h2>
+              <p class="salle-card__meta">{{ salle.salleTypeLibelle }} · {{ salle.capacite }} places</p>
+            </div>
+            <span class="salle-card__badge"
+                  [class.salle-card__badge--occupee]="salle.creneaux.length > 0">
+              {{ salle.creneaux.length }} créneau{{ salle.creneaux.length !== 1 ? 'x' : '' }}
+            </span>
+          </header>
+
+          <!-- Créneaux -->
+          @if (salle.creneaux.length === 0) {
+            <p class="salle-card__vide">Aucune réservation pour cette journée.</p>
+          } @else {
+            <ul class="salle-card__creneaux">
+              @for (c of salle.creneaux; track c.reservationId) {
+                <li class="creneau" [attr.data-testid]="'creneau-' + c.reservationId">
+                  <!-- Horaire -->
+                  <div class="creneau__horaire">
+                    <mat-icon aria-hidden="true">schedule</mat-icon>
+                    <span>{{ c.heureDebut }} – {{ c.heureFin }}</span>
+                  </div>
+
+                  <!-- Inscrit -->
+                  <div class="creneau__inscrit">
+                    <strong class="creneau__nom">{{ c.inscritNom }}</strong>
+                    @if (c.inscritProfil) {
+                      <span class="creneau__profil">{{ PROFIL_LABELS[c.inscritProfil] ?? c.inscritProfil }}</span>
+                    }
+                    <span class="creneau__email">{{ c.inscritEmail }}</span>
+                  </div>
+
+                  <!-- Badges -->
+                  <div class="creneau__badges">
+                    @if (c.typeReservation === 'GROUPE') {
+                      <span class="chip chip--accent">
+                        <mat-icon aria-hidden="true">group</mat-icon>
+                        Groupe · {{ c.nombreParticipants }} pers.
+                      </span>
+                    } @else {
+                      <span class="chip chip--muted">
+                        <mat-icon aria-hidden="true">person</mat-icon>
+                        Individuelle
+                      </span>
+                    }
+
+                    @if (c.statutPaiement === 'PAYE') {
+                      <span class="chip chip--success">
+                        <mat-icon aria-hidden="true">check_circle</mat-icon>
+                        Payé
+                      </span>
+                    } @else {
+                      <span class="chip chip--warn">
+                        <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+                        À encaisser
+                      </span>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </div>
+  }
+</div>

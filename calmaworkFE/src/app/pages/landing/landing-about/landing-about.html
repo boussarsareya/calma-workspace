@@ -1,0 +1,32 @@
+<section class="section about" aria-labelledby="about-title">
+  <div class="section__inner about__inner">
+    <div class="about__media">
+      <app-room-photo-gallery [roomName]="featuredRoom()?.nom ?? 'Nos espaces'"
+                              [photos]="featuredRoom()?.photos ?? []" />
+      <div class="about__badge">
+        <strong>{{ pad(opening.open) }} – {{ pad(opening.close) }}</strong>
+        <span>horaires d'ouverture</span>
+      </div>
+    </div>
+
+    <div class="about__copy">
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>À propos de Calma</p>
+      <h2 class="section__title" id="about-title">Un lieu pensé pour bien travailler, ensemble.</h2>
+      <p>
+        Calma WorkSpace est né d'une idée simple : offrir aux étudiants, développeurs, entrepreneurs et équipes de
+        Tunis un endroit calme, beau et fiable où se concentrer comme se retrouver.
+      </p>
+      <ul class="about__points">
+        <li><mat-icon aria-hidden="true">check_circle</mat-icon> Des salles adaptées à chaque usage, du travail solo à la conférence.</li>
+        <li><mat-icon aria-hidden="true">check_circle</mat-icon> Des règles claires : horaires, durée maximale et temps de préparation entre deux réservations.</li>
+        <li><mat-icon aria-hidden="true">check_circle</mat-icon> Une équipe sur place pour vous accueillir et vous accompagner.</li>
+      </ul>
+
+      <dl class="about__stats">
+        <div><dt>Types de salles</dt><dd>{{ roomTypes() }}</dd></div>
+        <div><dt>Places au total</dt><dd>{{ totalSeats() }}</dd></div>
+        <div><dt>Réservation</dt><dd>24/7</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>

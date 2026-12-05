@@ -1,0 +1,303 @@
+:host { display: block; }
+
+.page { padding-top: 1.5rem; }
+
+.page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+
+  h1 {
+    margin: 0 0 0.3rem;
+    font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+    font-weight: var(--fw-bold);
+    color: var(--c-brand-navy);
+  }
+
+  p { margin: 0; color: var(--c-text-muted); font-size: var(--fs-sm); }
+}
+
+.page__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.refresh-info {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+
+  mat-icon { font-size: 15px; width: 15px; height: 15px; }
+}
+
+.btn-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--c-brand-navy);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: var(--c-pastel); }
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+// ── Summary bar ───────────────────────────────────────────────────────────────
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.summary__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  flex: 1;
+  min-width: 80px;
+}
+
+.summary__num {
+  font-size: 1.75rem;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: var(--c-brand-navy);
+
+  .summary__item--occupee & { color: #e65100; }
+  .summary__item--venir &   { color: var(--c-brand-navy); }
+  .summary__item--libre &   { color: var(--c-success); }
+}
+
+.summary__label {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  text-align: center;
+}
+
+.summary__sep {
+  width: 1px;
+  height: 36px;
+  background: var(--c-border);
+  flex: none;
+
+  @media (max-width: 600px) { display: none; }
+}
+
+// ── Filtres ───────────────────────────────────────────────────────────────────
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--c-text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: all 0.15s;
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+
+  &.is-active, &:hover { border-color: var(--c-brand-navy); color: var(--c-brand-navy); background: color-mix(in srgb, var(--c-brand-navy) 6%, transparent); }
+
+  &--occupee.is-active { border-color: #e65100; color: #e65100; background: #fff3e0; }
+  &--venir.is-active   { border-color: var(--c-brand-navy); color: var(--c-brand-navy); }
+  &--libre.is-active   { border-color: var(--c-success); color: var(--c-success); background: var(--c-success-bg); }
+}
+
+// ── Salle grid ────────────────────────────────────────────────────────────────
+
+.salle-grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+.salle-card {
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s;
+
+  &:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+  &[data-statut='occupee']             { border-color: color-mix(in srgb, #e65100 35%, transparent); }
+  &[data-statut='reservation_a_venir'] { border-color: color-mix(in srgb, var(--c-brand-navy) 30%, transparent); }
+  &[data-statut='libre']               { border-color: color-mix(in srgb, var(--c-success) 35%, transparent); }
+}
+
+.salle-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.1rem;
+  background: var(--c-pastel);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.salle-card__icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #fff;
+
+  .salle-card[data-statut='occupee'] &             { background: #fff3e0; }
+  .salle-card[data-statut='reservation_a_venir'] & { background: color-mix(in srgb, var(--c-brand-navy) 8%, transparent); }
+  .salle-card[data-statut='libre'] &               { background: var(--c-success-bg); }
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    color: var(--c-brand-navy);
+
+    .salle-card[data-statut='occupee'] &  { color: #e65100; }
+    .salle-card[data-statut='libre'] &    { color: var(--c-success); }
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 8px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+
+  mat-icon { font-size: 13px; width: 13px; height: 13px; }
+
+  &[data-statut='occupee']             { background: #fff3e0; color: #e65100; }
+  &[data-statut='reservation_a_venir'] { background: color-mix(in srgb, var(--c-brand-navy) 10%, transparent); color: var(--c-brand-navy); }
+  &[data-statut='libre']               { background: var(--c-success-bg); color: var(--c-success); }
+}
+
+.salle-card__body {
+  padding: 1rem 1.1rem;
+}
+
+.salle-card__nom {
+  margin: 0 0 0.2rem;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+  color: var(--c-text);
+}
+
+.salle-card__meta {
+  margin: 0 0 0.75rem;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--fs-sm);
+  color: var(--c-text);
+  margin-top: 0.4rem;
+
+  mat-icon { font-size: 15px; width: 15px; height: 15px; color: var(--c-text-muted); flex: none; }
+
+  &--warn {
+    color: #e65100;
+    mat-icon { color: #e65100; }
+  }
+
+  &--blue {
+    color: var(--c-brand-navy);
+    mat-icon { color: var(--c-brand-navy); }
+  }
+}
+
+.libre-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--c-success);
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  color: var(--c-text-muted);
+  font-style: italic;
+  grid-column: 1 / -1;
+}
+
+// ── Skeleton ──────────────────────────────────────────────────────────────────
+
+.salle-card--skeleton {
+  .sk-header {
+    height: 68px;
+    background: linear-gradient(90deg, var(--c-surface-2) 25%, var(--c-border) 50%, var(--c-surface-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+
+  .sk-body {
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .sk-line {
+    display: block;
+    height: 13px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--c-surface-2) 25%, var(--c-border) 50%, var(--c-surface-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

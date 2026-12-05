@@ -1,0 +1,131 @@
+<section class="container page">
+  <header class="page__header head">
+    <div>
+      <h1>Mes réservations</h1>
+      <p>Suivez vos activités à venir et retrouvez votre historique.</p>
+    </div>
+    <a class="cw-btn cw-btn--cta" routerLink="/reserver">
+      <mat-icon aria-hidden="true">add</mat-icon> Nouvelle réservation
+    </a>
+  </header>
+
+  @if (loading()) {
+    <div class="state"><mat-progress-spinner mode="indeterminate" [diameter]="36" aria-label="Chargement de vos réservations" /></div>
+  } @else if (loadError()) {
+    <app-alert type="error">Impossible de charger vos réservations.</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost retry" (click)="load()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
+  } @else {
+    <div class="tabs" role="tablist" aria-label="Période">
+      <button type="button" role="tab" id="tab-aVenir" class="tabs__tab" aria-controls="panel"
+              [class.is-active]="onglet() === 'aVenir'" [attr.aria-selected]="onglet() === 'aVenir'"
+              [attr.tabindex]="onglet() === 'aVenir' ? 0 : -1" data-testid="tab-aVenir"
+              (click)="select('aVenir')" (keydown)="onTabKeydown($event)">
+        À venir <span class="tabs__count">{{ nbAVenir() }}</span>
+      </button>
+      <button type="button" role="tab" id="tab-passees" class="tabs__tab" aria-controls="panel"
+              [class.is-active]="onglet() === 'passees'" [attr.aria-selected]="onglet() === 'passees'"
+              [attr.tabindex]="onglet() === 'passees' ? 0 : -1" data-testid="tab-passees"
+              (click)="select('passees')" (keydown)="onTabKeydown($event)">
+        Passées <span class="tabs__count">{{ nbPassees() }}</span>
+      </button>
+    </div>
+
+    <div id="panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + onglet()" class="panel">
+      @for (r of liste(); track r.id) {
+        <article class="resa" [id]="'reservation-' + r.id" [class.resa--annulee]="r.statut === 'ANNULEE'" [attr.data-testid]="'reservation-' + r.id">
+          <div class="resa__date" aria-hidden="true">
+            <span class="resa__jour">{{ r.date.slice(8, 10) }}</span>
+            <span class="resa__mois">{{ moisCourt(r.date) }}</span>
+          </div>
+
+          <div class="resa__body">
+            <h2 class="resa__salle">{{ r.salleNom }} <small>{{ r.salleTypeLibelle }}</small></h2>
+            <p class="resa__meta">
+              <span><mat-icon aria-hidden="true">calendar_today</mat-icon>{{ formatDate(r.date) }}</span>
+              <span data-testid="creneau"><mat-icon aria-hidden="true">schedule</mat-icon>{{ r.heureDebut }} – {{ r.heureFin }}</span>
+              <span data-testid="type">
+                <mat-icon aria-hidden="true">{{ r.typeReservation === 'GROUPE' ? 'groups' : 'person' }}</mat-icon>{{ typeLabel(r) }}
+              </span>
+            </p>
+          </div>
+
+          <div class="resa__badges">
+            <span class="badge" [class]="'badge badge--' + r.statut" data-testid="statut">
+              <mat-icon aria-hidden="true">{{ statutLabels[r.statut].icon }}</mat-icon>{{ statutLabels[r.statut].label }}
+            </span>
+            <span class="badge" [class]="'badge badge--' + r.statutPaiement" data-testid="paiement">
+              <mat-icon aria-hidden="true">{{ paiementLabels[r.statutPaiement].icon }}</mat-icon>{{ paiementLabels[r.statutPaiement].label }}
+            </span>
+          </div>
+
+          @if (onglet() === 'aVenir' && r.statut === 'EN_ATTENTE_AUTORISATION') {
+            <div class="resa__autorisation-info">
+              <mat-icon aria-hidden="true">email</mat-icon>
+              Un e-mail a été envoyé à votre parent pour validation. Votre réservation sera confirmée dès son accord.
+            </div>
+          }
+
+          @if (onglet() === 'aVenir' && r.statut === 'CONFIRMEE' && r.qrCodeToken) {
+            <div class="resa__qr">
+              @if (!qrVisible()[r.id]) {
+                <button type="button" class="cw-btn cw-btn--ghost" (click)="afficherQr(r)" [attr.data-testid]="'qr-show-' + r.id">
+                  <mat-icon aria-hidden="true">qr_code_2</mat-icon> Afficher mon QR Code
+                </button>
+              } @else {
+                <div class="qr-card">
+                  <div>
+                    <strong>Votre QR Code d’arrivée</strong>
+                    <p>Présentez-le à l’agent de suivi le jour de votre réservation.</p>
+                  </div>
+                  @if (qrImages()[r.id]; as qrImage) {
+                    <img [src]="qrImage" [alt]="'QR Code de la réservation ' + r.id" width="240" height="240" />
+                    <a class="cw-btn cw-btn--ghost" [href]="qrImage" [attr.download]="'calma-check-in-' + r.id + '.png'">
+                      <mat-icon aria-hidden="true">download</mat-icon> Télécharger en PNG
+                    </a>
+                  } @else if (qrErrors()[r.id]; as qrError) {
+                    <app-alert type="error">{{ qrError }}</app-alert>
+                  } @else {
+                    <mat-progress-spinner mode="indeterminate" [diameter]="32" aria-label="Génération du QR Code" />
+                  }
+                  <button type="button" class="qr-card__close" (click)="masquerQr(r.id)">Masquer</button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (onglet() === 'aVenir' && (peutModifier(r) || peutAnnuler(r))) {
+            <div class="resa__actions">
+              @if (peutModifier(r)) {
+                <button type="button" class="cw-btn cw-btn--ghost resa__btn-modifier"
+                        (click)="ouvrirModification(r)" data-testid="btn-modifier">
+                  <mat-icon aria-hidden="true">edit_calendar</mat-icon> Modifier
+                </button>
+              }
+              @if (peutAnnuler(r)) {
+                <button type="button" class="cw-btn resa__btn-annuler"
+                        (click)="ouvrirAnnulation(r)" data-testid="btn-annuler">
+                  <mat-icon aria-hidden="true">cancel</mat-icon> Annuler
+                </button>
+              }
+            </div>
+          }
+        </article>
+      } @empty {
+        <div class="empty" data-testid="empty-state">
+          <span class="empty__icon" aria-hidden="true"><mat-icon>{{ onglet() === 'aVenir' ? 'event_available' : 'history' }}</mat-icon></span>
+          <h2>{{ onglet() === 'aVenir' ? 'Aucune réservation à venir' : 'Aucune réservation passée' }}</h2>
+          <p>
+            {{ onglet() === 'aVenir'
+              ? 'Trouvez une salle adaptée à votre activité, seul ou en groupe.'
+              : 'Vos réservations terminées ou annulées apparaîtront ici.' }}
+          </p>
+          <a class="cw-btn cw-btn--cta" routerLink="/reserver" data-testid="empty-cta">
+            <mat-icon aria-hidden="true">search</mat-icon> Rechercher une salle
+          </a>
+        </div>
+      }
+    </div>
+  }
+</section>

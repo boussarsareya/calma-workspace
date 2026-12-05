@@ -1,0 +1,63 @@
+<section class="notification-settings">
+  <header class="page-head">
+    <span class="eyebrow">ESPACE PERSONNEL</span>
+    <h1>Paramètres de notification</h1>
+    <p>Choisissez comment recevoir les confirmations et les rappels de vos réservations.</p>
+  </header>
+
+  @if (error()) { <p class="notice notice--error" role="alert">{{ error() }}</p> }
+  @if (success()) { <p class="notice notice--success" role="status">Vos préférences sont enregistrées.</p> }
+
+  @if (loading()) {
+    <p class="loading">Chargement de vos préférences…</p>
+  } @else if (preferences(); as value) {
+    <section class="settings-card">
+      <h2><mat-icon>event_available</mat-icon> Confirmations</h2>
+      <label class="setting-row">
+        <span><strong>Dans l’application</strong><small>Notifications dans votre espace Calma.</small></span>
+        <input type="checkbox" [checked]="value.confirmationInApp"
+               (change)="setPreference('confirmationInApp', $any($event.target).checked)">
+      </label>
+      <label class="setting-row">
+        <span><strong>Par e-mail</strong><small>Envoyées lorsque la réservation et son paiement sont confirmés.</small></span>
+        <input type="checkbox" [checked]="value.confirmationEmail"
+               (change)="setPreference('confirmationEmail', $any($event.target).checked)">
+      </label>
+    </section>
+
+    <section class="settings-card">
+      <h2><mat-icon>alarm</mat-icon> Rappels de séance</h2>
+      <label class="setting-row">
+        <span><strong>Dans l’application</strong><small>Rappels enregistrés dans votre boîte de notifications.</small></span>
+        <input type="checkbox" [checked]="value.reminderInApp"
+               (change)="setPreference('reminderInApp', $any($event.target).checked)">
+      </label>
+      <label class="setting-row">
+        <span><strong>Par e-mail</strong><small>Rappels envoyés à l’adresse de votre compte.</small></span>
+        <input type="checkbox" [checked]="value.reminderEmail"
+               (change)="setPreference('reminderEmail', $any($event.target).checked)">
+      </label>
+      <div class="reminder-choices">
+        <label><input type="checkbox" [checked]="value.reminder24h"
+                      (change)="setPreference('reminder24h', $any($event.target).checked)"> 24 heures avant</label>
+        <label><input type="checkbox" [checked]="value.reminder2h"
+                      (change)="setPreference('reminder2h', $any($event.target).checked)"> 2 heures avant</label>
+        <label><input type="checkbox" [checked]="value.reminder30m"
+                      (change)="setPreference('reminder30m', $any($event.target).checked)"> 30 minutes avant</label>
+      </div>
+    </section>
+
+    <section class="settings-card settings-card--muted">
+      <h2><mat-icon>phone_iphone</mat-icon> Notifications push</h2>
+      <p>Les notifications push ne sont pas encore disponibles sur cette application.</p>
+      <label class="setting-row">
+        <span><strong>Notifications push</strong><small>Indisponible pour le moment.</small></span>
+        <input type="checkbox" disabled [checked]="value.pushEnabled">
+      </label>
+    </section>
+
+    <button class="save-button" type="button" (click)="save()" [disabled]="saving()">
+      {{ saving() ? 'Enregistrement…' : 'Enregistrer mes préférences' }}
+    </button>
+  }
+</section>

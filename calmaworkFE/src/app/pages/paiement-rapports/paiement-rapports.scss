@@ -1,0 +1,358 @@
+$blue:   #1455B8;
+$navy:   #123B68;
+$green:  #20B77A;
+$orange: #FF9D32;
+$purple: #8956E8;
+$bg:     #F3F7FF;
+$card:   #fff;
+$border: #e2e8f4;
+$text:   #1e293b;
+$muted:  #64748b;
+$radius: 14px;
+
+.rap {
+  padding: 1.5rem 2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+// ── Header ─────────────────────────────────────────────────────────────────
+.rap__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.rap__title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: $navy;
+  margin: 0 0 0.2rem;
+}
+
+.rap__sub {
+  font-size: 0.85rem;
+  color: $muted;
+  margin: 0;
+}
+
+.rap__export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1.1rem;
+  background: $navy;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .15s;
+  &:hover { opacity: .85; }
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+// ── Loading / Error ─────────────────────────────────────────────────────────
+.rap__loading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  color: $muted;
+  font-size: 0.9rem;
+}
+
+.spinner {
+  width: 22px; height: 22px;
+  border: 3px solid $border;
+  border-top-color: $blue;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex: none;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.rap__error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #991b1b;
+  font-size: 0.875rem;
+
+  button {
+    margin-left: auto;
+    padding: 0.3rem 0.75rem;
+    background: #991b1b;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+}
+
+// ── KPI Row ─────────────────────────────────────────────────────────────────
+.rap__kpi-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+
+  @media (max-width: 1000px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 500px)  { grid-template-columns: 1fr; }
+}
+
+.rap__kpi {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem;
+  background: $card;
+  border-radius: 12px;
+  border: 1px solid $border;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  &--blue::before   { background: $blue; }
+  &--green::before  { background: $green; }
+  &--orange::before { background: $orange; }
+  &--purple::before { background: $purple; }
+}
+
+.rap__kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  flex: none;
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+
+  .rap__kpi--blue   & { background: #EAF2FF; color: $blue;   }
+  .rap__kpi--green  & { background: #e6f9f2; color: $green;  }
+  .rap__kpi--orange & { background: #fff4e6; color: $orange; }
+  .rap__kpi--purple & { background: #f3eeff; color: $purple; }
+}
+
+.rap__kpi-body {
+  display: flex;
+  flex-direction: column;
+
+  strong { font-size: 1rem; font-weight: 800; color: $text; }
+  span   { font-size: 0.72rem; color: $muted; font-weight: 500; }
+}
+
+// ── Row 2 ─────────────────────────────────────────────────────────────────
+.rap__row2 {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1rem;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+// ── Chart card ───────────────────────────────────────────────────────────────
+.rap__chart-card,
+.rap__method-card,
+.rap__table-card {
+  background: $card;
+  border-radius: $radius;
+  border: 1px solid $border;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 4%);
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rap__card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.rap__card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: $text;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  mat-icon { color: $blue; font-size: 20px; width: 20px; height: 20px; }
+}
+
+.rap__card-sub {
+  font-size: 0.75rem;
+  color: $muted;
+  margin: 0;
+}
+
+.rap__bar-wrap {
+  overflow-x: auto;
+}
+
+.rap__bar-svg {
+  display: block;
+  width: 100%;
+  min-width: 300px;
+  height: 200px;
+}
+
+.rap__bar-legend {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.75rem;
+  color: $muted;
+  margin-top: 0.25rem;
+}
+
+.rap__legend-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.rap__no-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  color: $muted;
+  font-size: 0.85rem;
+
+  mat-icon { font-size: 36px; width: 36px; height: 36px; }
+}
+
+// ── Method card ──────────────────────────────────────────────────────────────
+.rap__donut-fig {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0;
+}
+
+.rap__donut {
+  width: 130px;
+  height: 130px;
+}
+
+.rap__method-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rap__method-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.rap__method-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.rap__method-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
+  span  { color: $text; font-weight: 500; }
+  small { color: $muted; font-size: 0.72rem; }
+}
+
+.rap__method-vals {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  strong { font-size: 0.85rem; font-weight: 700; color: $navy; }
+  span   { font-size: 0.72rem; color: $muted; }
+}
+
+// ── Table ────────────────────────────────────────────────────────────────────
+.rap__table-wrap {
+  overflow-x: auto;
+}
+
+.rap__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+
+  th {
+    padding: 0.65rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: $muted;
+    background: #f8faff;
+    border-bottom: 1px solid $border;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid $border;
+    color: $text;
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8faff; }
+}
+
+.rap__mois-lbl  { font-weight: 600; color: $navy; white-space: nowrap; }
+.rap__total-val { font-weight: 700; color: $navy; }
+
+.rap__pct-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 100px;
+}
+
+.rap__pct-fill {
+  height: 6px;
+  background: $blue;
+  border-radius: 999px;
+  flex: none;
+  transition: width .3s;
+}
+
+.rap__empty {
+  text-align: center;
+  padding: 2rem;
+  color: $muted;
+  font-size: 0.85rem;
+}

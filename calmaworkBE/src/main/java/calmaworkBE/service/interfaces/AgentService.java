@@ -2,6 +2,7 @@ package calmaworkBE.service.interfaces;
 
 import calmaworkBE.dto.AgentResponse;
 import calmaworkBE.dto.CreateAgentRequest;
+import calmaworkBE.dto.UpdateAgentRequest;
 
 import java.util.List;
 
@@ -23,4 +24,13 @@ public interface AgentService {
      * @throws calmaworkBE.exception.ResourceNotFoundException si l'id n'est pas celui d'un agent
      */
     AgentResponse setActif(Long id, boolean actif);
+
+    /**
+     * Modifie nom, prénom, email et rôle d'un agent.
+     *
+     * @throws calmaworkBE.exception.ResourceNotFoundException si l'id n'est pas celui d'un agent
+     * @throws calmaworkBE.exception.EmailAlreadyUsedException  si l'email appartient à un autre compte
+     * @throws calmaworkBE.exception.InvalidAgentRoleException  si le rôle n'est pas un rôle d'agent
+     */
+    AgentResponse updateAgent(Long id, UpdateAgentRequest request);
 }

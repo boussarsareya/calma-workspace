@@ -1,0 +1,114 @@
+<form class="drawer" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <header class="drawer__head">
+    <span class="drawer__icon" aria-hidden="true"><mat-icon>{{ isEditing() ? 'edit_square' : 'add_business' }}</mat-icon></span>
+    <div>
+      <h2 mat-dialog-title class="drawer__title">{{ isEditing() ? 'Modifier « ' + (persistedSalle()?.nom ?? data.salle!.nom) + ' »' : 'Nouvelle salle' }}</h2>
+      <p class="drawer__sub">Capacité, type et équipements proposés à la réservation.</p>
+    </div>
+    <button type="button" class="cw-icon-btn drawer__close" mat-dialog-close aria-label="Fermer">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content class="drawer__body">
+    @if (errorMessage(); as message) {
+      <app-alert type="error" testId="edit-error-message">{{ message }}</app-alert>
+    }
+
+    <p class="drawer__section">Informations</p>
+    <mat-form-field>
+      <mat-label>Nom de la salle</mat-label>
+      <input matInput id="edit-nom" type="text" formControlName="nom" autocomplete="off" />
+      <mat-error data-testid="edit-nom-error">
+        @if (serverError('nom'); as msg) { {{ msg }} }
+        @else if (hasError('nom', 'required')) { Le nom de la salle est obligatoire. }
+        @else { Le nom ne doit pas dépasser 100 caractères. }
+      </mat-error>
+    </mat-form-field>
+
+    <div class="drawer__row">
+      <mat-form-field>
+        <mat-label>Capacité</mat-label>
+        <mat-icon matPrefix aria-hidden="true">groups</mat-icon>
+        <span matTextSuffix>pers.</span>
+        <input matInput id="edit-capacite" type="number" min="1" step="1" inputmode="numeric" formControlName="capacite" />
+        <mat-error data-testid="edit-capacite-error">
+          @if (serverError('capacite'); as msg) { {{ msg }} }
+          @else if (hasError('capacite', 'required')) { La capacité est obligatoire. }
+          @else if (hasError('capacite', 'min')) { La capacité doit être supérieure ou égale à 1. }
+          @else { La capacité doit être un nombre entier. }
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Type de salle</mat-label>
+        <select matNativeControl id="edit-type" formControlName="type">
+          <option value="" disabled>Sélectionnez un type</option>
+          @for (type of types; track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+        <mat-error data-testid="edit-type-error">
+          @if (serverError('type'); as msg) { {{ msg }} }
+          @else { Le type de salle est obligatoire. }
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <p class="drawer__section" id="equip-label">Équipements</p>
+    <div class="tiles" role="group" aria-labelledby="equip-label">
+      @for (equipement of data.equipements; track equipement.id) {
+        <button type="button" class="tile" [class.is-on]="isSelected(equipement.id)" [attr.aria-pressed]="isSelected(equipement.id)"
+                (click)="toggleEquipement(equipement.id, !isSelected(equipement.id))"
+                [attr.data-testid]="'edit-equipement-' + equipement.id">
+          <mat-icon aria-hidden="true">{{ icon(equipement.nom) }}</mat-icon>
+          <span>{{ equipement.nom }}</span>
+          @if (isSelected(equipement.id)) {
+            <mat-icon class="tile__check" aria-hidden="true">check_circle</mat-icon>
+          }
+        </button>
+      }
+    </div>
+
+    <div class="custom">
+      <mat-form-field>
+        <mat-label>Autre équipement</mat-label>
+        <input matInput id="edit-nouvelEquipement" type="text" [formControl]="nouvelEquipement" autocomplete="off"
+               (keydown.enter)="addNouvelEquipement($event)" />
+        <mat-hint>Absent de la liste ? Saisissez-le puis ajoutez-le.</mat-hint>
+      </mat-form-field>
+      <button type="button" class="cw-btn cw-btn--ghost" data-testid="add-equipement" (click)="addNouvelEquipement()">
+        <mat-icon aria-hidden="true">add</mat-icon> Ajouter
+      </button>
+    </div>
+
+    @if (nouveaux().length > 0) {
+      <ul class="chip-list" aria-label="Nouveaux équipements à créer" data-testid="nouveaux">
+        @for (nom of nouveaux(); track nom) {
+          <li class="chip">
+            {{ nom }}
+            <button type="button" class="chip__remove" [attr.aria-label]="'Retirer ' + nom" (click)="removeNouveau(nom)">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    <app-room-photo-editor [photos]="data.salle?.photos ?? []" [uploadProgress]="uploadProgress()"
+                           (selectionChange)="onPhotoSelection($event)" />
+  </mat-dialog-content>
+
+  <footer class="drawer__foot">
+    <button type="button" class="cw-btn cw-btn--ghost" mat-dialog-close [disabled]="submitting()">Annuler</button>
+    <button type="submit" class="cw-btn cw-btn--cta" data-testid="edit-submit" [disabled]="submitting()" [attr.aria-busy]="submitting()">
+      @if (submitting()) {
+        <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" />
+        {{ uploadProgress() === null ? 'Enregistrement…' : 'Envoi des photos…' }}
+      } @else {
+        <mat-icon aria-hidden="true">{{ isEditing() ? 'save' : 'add' }}</mat-icon>
+        {{ isEditing() ? 'Enregistrer' : 'Ajouter la salle' }}
+      }
+    </button>
+  </footer>
+</form>

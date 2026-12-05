@@ -1,0 +1,24 @@
+<section class="rooms-section cw-card" aria-labelledby="rooms-gallery-title">
+  <header class="rooms-section__head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>Espaces</p>
+      <h2 id="rooms-gallery-title">{{ title() }}</h2>
+    </div>
+    <a routerLink="/reserver">Voir les disponibilités <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+  </header>
+
+  @if (error()) {
+    <app-alert type="error">Impossible de charger les salles disponibles.</app-alert>
+    <button type="button" class="btn btn--outline" (click)="retry.emit()">Réessayer</button>
+  } @else if (rooms() === null) {
+    <div class="rooms-section__loading"><mat-progress-spinner mode="indeterminate" [diameter]="28" aria-label="Chargement des salles" /></div>
+  } @else if (rooms()!.length === 0) {
+    <p class="rooms-section__empty">Aucune salle active n’est proposée pour le moment.</p>
+  } @else {
+    <div class="rooms-section__grid">
+      @for (room of rooms()!.slice(0, 3); track room.id) {
+        <app-room-showcase [room]="room" />
+      }
+    </div>
+  }
+</section>

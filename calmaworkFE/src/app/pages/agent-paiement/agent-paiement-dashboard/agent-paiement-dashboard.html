@@ -1,0 +1,138 @@
+<div class="dash">
+
+  <!-- Welcome -->
+  <section class="welcome" aria-labelledby="welcome-title">
+    <div class="welcome__copy">
+      <p class="welcome__eyebrow">
+        <mat-icon aria-hidden="true">today</mat-icon>
+        {{ today }}
+      </p>
+      <h1 class="welcome__title" id="welcome-title">
+        Bonjour, <span class="nowrap">{{ prenom() }}&nbsp;!</span>
+      </h1>
+      <p class="welcome__text">
+        Encaissez les paiements des réservations confirmées et éditez les reçus en un clic.
+      </p>
+      <a class="btn-cta" routerLink="/encaissement">
+        Accéder à l'encaissement <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </div>
+    <div class="welcome__badge" aria-hidden="true">
+      <span class="welcome__badge-icon"><mat-icon>payments</mat-icon></span>
+    </div>
+  </section>
+
+  @if (loadError(); as message) {
+    <app-alert type="error">{{ message }}</app-alert>
+  }
+
+  <!-- Stat cards -->
+  <section class="stats" aria-label="Chiffres clés du jour">
+    <app-stat-card icon="hourglass_top"   label="À encaisser"       [value]="totalAEncaisser()"  tone="orange" />
+    <app-stat-card icon="receipt_long"    label="Paiements ce jour" [value]="paiementsDuJour()"  tone="navy" />
+    <app-stat-card icon="history"         label="Total historique"  [value]="totalPaiements()"   tone="navy" />
+  </section>
+
+  <!-- Montant du jour -->
+  @if (montantDuJour() !== null && montantDuJour() > 0) {
+    <div class="montant-banner">
+      <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+      <span>Encaissé aujourd'hui&nbsp;: <strong>{{ formatMontant(montantDuJour()) }}</strong></span>
+    </div>
+  }
+
+  <!-- Grid : derniers paiements + actions rapides -->
+  <div class="grid">
+
+    <!-- Derniers paiements -->
+    <section class="panel" aria-labelledby="historique-title">
+      <h2 class="panel__title" id="historique-title">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        Derniers paiements
+        @if (totalPaiements() !== null) {
+          <span class="panel__count">{{ totalPaiements() }} au total</span>
+        }
+      </h2>
+
+      @if (historiqueData() === null && !loadError()) {
+        <ul class="paiements skeleton-list">
+          @for (i of [1,2,3,4,5]; track i) {
+            <li class="paiements__row">
+              <span class="skeleton skeleton--line"></span>
+            </li>
+          }
+        </ul>
+      } @else if (derniersPaiements().length === 0) {
+        <p class="panel__empty">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          Aucun paiement enregistré pour le moment.
+        </p>
+      } @else {
+        <ul class="paiements">
+          @for (p of derniersPaiements(); track p.paiementId) {
+            <li class="paiements__row">
+              <div class="paiements__ref">
+                <span class="ref">{{ p.referenceRecu }}</span>
+                <span class="salle">{{ p.salleNom }}</span>
+              </div>
+              <div class="paiements__inscrit">
+                <span>{{ p.inscritNom }}</span>
+                <span class="email">{{ p.inscritEmail }}</span>
+              </div>
+              <div class="paiements__right">
+                <span class="montant">{{ formatMontant(p.montant) }}</span>
+                <span class="chip chip--mode">{{ p.modePaiement }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if (totalPaiements()! > 5) {
+          <a class="panel__more" routerLink="/encaissement" [queryParams]="{tab: 'historique'}">
+            Voir tout l'historique <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        }
+      }
+    </section>
+
+    <!-- Actions rapides + alerte -->
+    <section class="panel panel--actions" aria-labelledby="actions-title">
+      <h2 class="panel__title" id="actions-title">
+        <mat-icon aria-hidden="true">bolt</mat-icon> Actions rapides
+      </h2>
+
+      <ul class="actions">
+        <li>
+          <a class="action action--orange" routerLink="/encaissement">
+            <span class="action__icon"><mat-icon>payments</mat-icon></span>
+            Encaisser une réservation
+          </a>
+        </li>
+        <li>
+          <a class="action" routerLink="/encaissement" [queryParams]="{tab: 'historique'}">
+            <span class="action__icon"><mat-icon>history</mat-icon></span>
+            Historique des paiements
+          </a>
+        </li>
+        <li>
+          <a class="action" routerLink="/profil">
+            <span class="action__icon"><mat-icon>account_circle</mat-icon></span>
+            Mon profil
+          </a>
+        </li>
+      </ul>
+
+      <!-- Alerte encaissement en attente -->
+      @if (totalAEncaisser() && totalAEncaisser()! > 0) {
+        <div class="alert-banner">
+          <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+          <span>
+            <strong>{{ totalAEncaisser() }}</strong>
+            réservation{{ totalAEncaisser()! > 1 ? 's' : '' }} en attente d'encaissement.
+          </span>
+        </div>
+      }
+    </section>
+
+  </div>
+</div>

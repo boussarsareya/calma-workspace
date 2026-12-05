@@ -1,0 +1,39 @@
+<section class="card" aria-labelledby="occupation-title">
+  <h2 class="card__title" id="occupation-title">
+    <mat-icon aria-hidden="true">donut_large</mat-icon> Occupation des salles
+  </h2>
+  <p class="card__sub">Aujourd'hui · salles actives ayant au moins une réservation</p>
+
+  <div class="ring">
+    <div class="ring__chart">
+      <svg viewBox="0 0 120 120" role="img"
+           [attr.aria-label]="occupation().taux === null ? 'Aucune salle active' : 'Taux d\'occupation : ' + occupation().taux + ' %'">
+        <circle class="ring__track" cx="60" cy="60" r="52" />
+        @if (occupation().taux) {
+          <circle class="ring__value" cx="60" cy="60" r="52" [attr.stroke-dasharray]="dash()" />
+        }
+      </svg>
+      <span class="ring__center" aria-hidden="true">{{ occupation().taux === null ? '—' : occupation().taux + '%' }}</span>
+    </div>
+
+    <dl class="ring__legend">
+      <div>
+        <dt><span class="ring__key ring__key--busy" aria-hidden="true"></span>Occupées</dt>
+        <dd>{{ occupation().sallesOccupees }} <small>({{ occupation().taux ?? 0 }} %)</small></dd>
+      </div>
+      <div>
+        <dt><span class="ring__key" aria-hidden="true"></span>Disponibles</dt>
+        <dd>{{ occupation().sallesDisponibles }} <small>({{ disponiblesPct() ?? 0 }} %)</small></dd>
+      </div>
+    </dl>
+  </div>
+
+  <p class="ring__note">
+    <mat-icon aria-hidden="true">lightbulb</mat-icon>
+    @if (occupation().sallesActives === 0) {
+      Aucune salle active pour le moment.
+    } @else {
+      <strong>{{ occupation().sallesDisponibles }} salle{{ occupation().sallesDisponibles > 1 ? 's' : '' }} disponible{{ occupation().sallesDisponibles > 1 ? 's' : '' }}</strong>&nbsp;pour aujourd'hui
+    }
+  </p>
+</section>

@@ -1,0 +1,445 @@
+:host {
+  display: block;
+}
+
+.dash {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+}
+
+// ---- Welcome ----------------------------------------------------------------
+
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  background: linear-gradient(135deg, var(--c-brand-navy) 0%, #2a4d82 100%);
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  color: #fff;
+  overflow: hidden;
+  position: relative;
+}
+
+.welcome__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-sm);
+  opacity: 0.75;
+  text-transform: capitalize;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.welcome__title {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+  color: #fff;
+}
+
+.welcome__copy {
+  flex: 1;
+}
+
+.welcome__text {
+  margin: 0 0 1.25rem;
+  opacity: 0.85;
+  font-size: var(--fs-base);
+  max-width: 36rem;
+  line-height: 1.55;
+}
+
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.4rem;
+  background: #fff;
+  color: var(--c-brand-navy);
+  border-radius: 10px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.welcome__badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+
+  @media (max-width: 600px) {
+    display: none;
+  }
+}
+
+.welcome__badge-icon {
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+.nowrap { white-space: nowrap; }
+
+// ---- Stat cards -------------------------------------------------------------
+
+.stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+// ---- Grid (timeline + actions) ----------------------------------------------
+
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 320px;
+  }
+}
+
+// ---- Panel ------------------------------------------------------------------
+
+.panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.panel__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-pastel);
+
+  mat-icon {
+    color: var(--c-brand-navy);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.panel__count {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  font-weight: var(--fw-normal);
+}
+
+.panel__empty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1.25rem;
+  color: var(--c-text-muted);
+  font-style: italic;
+  font-size: var(--fs-sm);
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--c-success);
+  }
+}
+
+.panel__more {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.75rem 1.25rem;
+  font-size: var(--fs-sm);
+  color: var(--c-brand-navy);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  border-top: 1px solid var(--c-border);
+  background: var(--c-pastel);
+
+  &:hover {
+    background: color-mix(in srgb, var(--c-brand-navy) 8%, transparent);
+  }
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// ---- Timeline ---------------------------------------------------------------
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline__item {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--c-border);
+  transition: background 0.1s;
+
+  &:first-child {
+    border-top: none;
+  }
+
+  &:hover {
+    background: var(--c-surface-2);
+  }
+
+  &--now {
+    background: color-mix(in srgb, var(--c-brand-navy) 5%, transparent);
+    border-left: 3px solid var(--c-brand-navy);
+    padding-left: calc(1.25rem - 3px);
+  }
+
+  &--past {
+    opacity: 0.5;
+  }
+}
+
+.timeline__time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 2px;
+}
+
+.timeline__heure {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-brand-navy);
+}
+
+.timeline__sep {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  line-height: 1;
+}
+
+.timeline__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.timeline__salle {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.timeline__inscrit {
+  font-size: var(--fs-sm);
+  color: var(--c-text);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline__profil {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.timeline__badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+// ---- Skeleton ---------------------------------------------------------------
+
+.skeleton-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline__item .skeleton--line {
+  display: block;
+  width: 100%;
+  height: 44px;
+  background: linear-gradient(90deg, var(--c-surface-2) 25%, var(--c-border) 50%, var(--c-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 8px;
+  grid-column: 1 / -1;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// ---- Actions rapides --------------------------------------------------------
+
+.panel--actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.actions {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+  background: var(--c-surface-2);
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: color-mix(in srgb, var(--c-brand-navy) 10%, transparent);
+    color: var(--c-brand-navy);
+  }
+
+  &--orange:hover {
+    background: color-mix(in srgb, #e65100 10%, transparent);
+    color: #e65100;
+  }
+}
+
+.action__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--c-pastel);
+  flex: none;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--c-brand-navy);
+  }
+}
+
+.action--orange .action__icon mat-icon {
+  color: #e65100;
+}
+
+// ---- Alert banner -----------------------------------------------------------
+
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0.75rem 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #fff3e0;
+  color: #e65100;
+  border-radius: 10px;
+  font-size: var(--fs-sm);
+
+  mat-icon {
+    flex: none;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// ---- Chips (local) ----------------------------------------------------------
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 13px;
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.chip--accent {
+  background: color-mix(in srgb, var(--c-brand-navy) 12%, transparent);
+  color: var(--c-brand-navy);
+}
+
+.chip--success {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+.chip--warn {
+  background: #fff3e0;
+  color: #e65100;
+}

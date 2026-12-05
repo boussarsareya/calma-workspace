@@ -1,0 +1,470 @@
+@use 'breakpoints' as bp;
+
+// Page vitrine : 60 % Soft Linen (fonds), 30 % Harbor Navy (titres, blocs forts), 10 % orange (actions, détails).
+:host {
+  --page-max: 80rem;
+  --gutter: var(--space-3);
+
+  display: block;
+  overflow-x: clip;
+  background: var(--c-brand-linen);
+  color: var(--c-text);
+}
+
+section {
+  scroll-margin-top: 84px; // hauteur de l'en-tête collant
+}
+
+// ------------------------------------------------------------------ Éléments communs
+.section {
+  padding: var(--space-8) 0;
+
+  @include bp.up(bp.$md) {
+    padding: 6rem 0;
+  }
+}
+
+.section__inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.section__head {
+  display: grid;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-5);
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: end;
+  }
+}
+
+.section__title {
+  margin: 0;
+  color: var(--c-brand-navy);
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
+  letter-spacing: -0.015em;
+}
+
+.section__lead {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-lg);
+}
+
+// ------------------------------------------------------------------ AVANTAGES
+.benefits {
+  position: relative;
+  z-index: 1;
+  max-width: var(--page-max);
+  margin: calc(var(--space-4) * -1) auto 0;
+  padding: 0 var(--gutter);
+}
+
+.benefits__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-md);
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include bp.up(bp.$lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: var(--space-3) var(--space-2);
+  }
+}
+
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: var(--space-2);
+
+  @include bp.up(bp.$lg) {
+    & + & {
+      border-left: 1px solid var(--c-border);
+    }
+  }
+}
+
+.benefit__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--c-primary-container);
+  color: var(--c-brand-navy);
+  transition: background-color 0.25s ease, color 0.25s ease;
+
+  mat-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 26px;
+  }
+}
+
+.benefit:hover .benefit__icon {
+  background: var(--c-brand-navy);
+  color: var(--c-brand-orange);
+}
+
+.benefit__title {
+  display: block;
+  color: var(--c-brand-navy);
+  font-weight: var(--fw-bold);
+}
+
+.benefit__text {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+// ------------------------------------------------------------------ SALLES
+.rooms__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: var(--c-primary-container);
+  color: var(--c-brand-navy);
+  font-weight: var(--fw-semibold);
+}
+
+.rooms__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--c-brand-navy);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.rooms__grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.rooms__empty {
+  padding: var(--space-5);
+  border: 1px dashed var(--c-border);
+  border-radius: 22px;
+  color: var(--c-text-muted);
+  text-align: center;
+}
+
+// --- Tarifs & comparatif ---
+.pricing {
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-3);
+  border-radius: 24px;
+  background: var(--c-brand-navy);
+  color: rgb(255 255 255 / 85%);
+  scroll-margin-top: 84px;
+
+  @include bp.up(bp.$md) {
+    padding: var(--space-5);
+  }
+}
+
+.pricing__title {
+  margin-bottom: var(--space-3);
+  color: #fff;
+  font-size: var(--fs-2xl);
+}
+
+.pricing__scroll {
+  overflow-x: auto;
+}
+
+.pricing__table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+
+  th,
+  td {
+    padding: 0.95rem 0.75rem;
+    border-bottom: 1px solid rgb(255 255 255 / 14%);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    color: rgb(255 255 255 / 65%);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  tbody th {
+    color: #fff;
+    font-family: var(--font-heading);
+    font-size: var(--fs-lg);
+  }
+
+  tbody tr {
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: rgb(255 255 255 / 5%);
+    }
+  }
+}
+
+// Orange vif sur navy : 4,3:1, réservé au texte large en gras (>= 18,66 px), conforme AA texte large
+.pricing__price {
+  color: var(--c-brand-orange);
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+
+  span {
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+  }
+}
+
+.pricing__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  color: rgb(255 255 255 / 70%);
+}
+
+// ------------------------------------------------------------------ ÉTAPES
+.steps {
+  padding-top: 0;
+}
+
+.steps__head {
+  margin-bottom: var(--space-5);
+  text-align: center;
+}
+
+.steps__list {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+
+    // Fil pointillé orange reliant les étapes
+    &::before {
+      content: '';
+      position: absolute;
+      top: 46px;
+      left: 16%;
+      right: 16%;
+      border-top: 2px dashed rgb(255 132 0 / 55%);
+    }
+  }
+}
+
+.step {
+  position: relative;
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border: 1px solid var(--c-border);
+  border-radius: 22px;
+  background: #fff;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.step__number {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--c-brand-navy);
+  color: #fff;
+  font-weight: var(--fw-bold);
+}
+
+.step__icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-2);
+  border: 2px solid var(--c-brand-orange);
+  border-radius: 50%;
+  background: var(--c-brand-linen);
+  color: var(--c-brand-navy);
+
+  mat-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 30px;
+  }
+}
+
+.step__title {
+  margin-bottom: 0.25rem;
+  color: var(--c-brand-navy);
+  font-size: var(--fs-xl);
+}
+
+.step__text {
+  margin: 0;
+  color: var(--c-text-muted);
+}
+
+// ------------------------------------------------------------------ CONVERSION
+.join {
+  padding: var(--space-8) var(--gutter);
+}
+
+.join__inner {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-3);
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--c-brand-navy);
+  color: rgb(255 255 255 / 85%);
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-6) var(--space-6);
+  }
+
+  // Arcs orange concentriques
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border: 2px solid rgb(255 132 0 / 35%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &::before {
+    right: -8rem;
+    bottom: -14rem;
+    width: 26rem;
+    height: 26rem;
+  }
+
+  &::after {
+    right: -4rem;
+    bottom: -10rem;
+    width: 18rem;
+    height: 18rem;
+    border-color: rgb(255 132 0 / 20%);
+  }
+}
+
+.join__mark {
+  display: none;
+  font-size: 1.6rem;
+
+  @include bp.up(bp.$md) {
+    display: grid;
+    place-items: center;
+    width: 7.5rem;
+    height: 7.5rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid rgb(255 255 255 / 12%);
+
+    ::ng-deep .logo__type {
+      display: none;
+    }
+  }
+}
+
+.join__title {
+  margin-bottom: var(--space-1);
+  color: #fff;
+  font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.5rem);
+
+  span {
+    color: var(--c-brand-orange);
+  }
+}
+
+.join__copy p {
+  margin: 0;
+  max-width: 36rem;
+}
+
+.join__cta {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .step,
+  .benefit__icon {
+    transition: none;
+  }
+
+  .btn:hover,
+  .step:hover {
+    transform: none;
+  }
+}

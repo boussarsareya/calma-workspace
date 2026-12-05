@@ -1,0 +1,23 @@
+<div class="par-shell" [class.is-collapsed]="collapsed()">
+  <app-parent-sidebar
+    [collapsed]="collapsed()"
+    [mobileOpen]="mobileOpen()"
+    (toggleCollapse)="toggleCollapse()"
+    (closeMobile)="mobileOpen.set(false)"
+    (logout)="logout()" />
+
+  @if (mobileOpen()) {
+    <div class="par-shell__scrim" (click)="mobileOpen.set(false)" aria-hidden="true"></div>
+  }
+
+  <div class="par-shell__main">
+    <app-parent-topbar (openMenu)="mobileOpen.set(true)" (logout)="logout()" />
+    <main id="main-content" class="par-shell__content" tabindex="-1">
+      <ng-content />
+    </main>
+    <footer class="par-shell__footer">
+      <p><strong>Calma WorkSpace</strong> · Espace parent</p>
+      <p>© {{ year }} Calma WorkSpace · Projet universitaire</p>
+    </footer>
+  </div>
+</div>

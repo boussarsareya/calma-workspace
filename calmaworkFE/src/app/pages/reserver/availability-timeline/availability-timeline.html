@@ -1,0 +1,73 @@
+<div class="tl" [class.is-dragging]="dragging() !== null" [style.--sel-start]="pct(selection().debut)"
+     [style.--sel-width]="largeur(selection().debut, selection().fin)">
+  <!-- Axe des heures -->
+  <div class="tl__row tl__row--head">
+    <div class="tl__label tl__label--head">
+      <span>{{ salles().length }} salle{{ salles().length > 1 ? 's' : '' }}</span>
+    </div>
+    <div class="tl__axis" #axis aria-hidden="true">
+      @for (h of heures(); track h; let i = $index, first = $first, last = $last) {
+        <span class="tl__hour" [class.tl__hour--odd]="i % 2 === 1" [class.tl__hour--first]="first"
+              [class.tl__hour--last]="last" [style.left.%]="pct(h)">{{ hhmm(h) }}</span>
+      }
+    </div>
+  </div>
+
+  <!-- Lignes des salles + calque de sélection -->
+  <div class="tl__body">
+    @for (l of lignes(); track l.dispo.salle.id) {
+      <div class="tl__row" [class.is-libre]="l.libre" [attr.data-testid]="'ligne-' + l.dispo.salle.id">
+        <button type="button" class="tl__label" (click)="salleClick.emit(l.dispo)"
+                [attr.aria-label]="l.dispo.salle.nom + ', ' + l.dispo.salle.capacite + ' places, ' + (l.libre ? 'libre sur votre créneau' : 'non disponible sur votre créneau')">
+          @if (photoPrincipale(l.dispo); as photo) {
+            <img class="tl__thumb" [src]="photo" alt="" width="44" height="44" loading="lazy" />
+          } @else {
+            <span class="tl__thumb tl__thumb--empty" aria-hidden="true"><mat-icon>meeting_room</mat-icon></span>
+          }
+          <span class="tl__name">
+            <strong>{{ l.dispo.salle.nom }}</strong>
+            <small>{{ l.dispo.salle.capacite }} pl. · {{ l.dispo.salle.typeLibelle }}</small>
+          </span>
+          <mat-icon class="tl__status" aria-hidden="true">{{ l.libre ? 'check_circle' : 'remove_circle_outline' }}</mat-icon>
+        </button>
+        <div class="tl__track" (pointerdown)="onPointerDown($event, 'nouveau')" (pointermove)="onPointerMove($event)"
+             (pointerup)="onPointerUp()" (pointercancel)="onPointerUp()">
+          @for (s of l.segments; track s.debut) {
+            <span class="seg" [class]="'seg seg--' + s.etat" [style.left.%]="pct(s.debut)" [style.width.%]="largeur(s.debut, s.fin)"
+                  [attr.title]="segmentTitre(s)" [attr.data-etat]="s.etat"></span>
+          }
+          @for (h of heures(); track h) {
+            <span class="tl__gridline" [style.left.%]="pct(h)" aria-hidden="true"></span>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="tl__empty">Aucune salle ne correspond à vos critères. Élargissez le type, les équipements ou le nombre de personnes.</p>
+    }
+
+    @if (lignes().length) {
+      <!-- Créneau sélectionné : bande bleue sur toutes les lignes, poignées de début et de fin -->
+      <div class="sel" data-testid="selection">
+        <div class="sel__band" role="slider" tabindex="0" aria-label="Créneau sélectionné (flèches pour le déplacer)"
+             [attr.aria-valuetext]="hhmm(selection().debut) + ' à ' + hhmm(selection().fin)"
+             [attr.aria-valuemin]="heureMin()" [attr.aria-valuemax]="heureMax()" [attr.aria-valuenow]="selection().debut"
+             (pointerdown)="onPointerDown($event, 'deplacer')" (pointermove)="onPointerMove($event)"
+             (pointerup)="onPointerUp()" (pointercancel)="onPointerUp()" (keydown)="onHandleKey($event, 'deplacer')"></div>
+        <div class="sel__handle sel__handle--start" role="slider" tabindex="0" aria-label="Heure de début"
+             [attr.aria-valuetext]="hhmm(selection().debut)" [attr.aria-valuemin]="heureMin()" [attr.aria-valuemax]="selection().fin"
+             [attr.aria-valuenow]="selection().debut" data-testid="handle-debut"
+             (pointerdown)="onPointerDown($event, 'debut')" (pointermove)="onPointerMove($event)"
+             (pointerup)="onPointerUp()" (pointercancel)="onPointerUp()" (keydown)="onHandleKey($event, 'debut')">
+          <span class="sel__flag">{{ hhmm(selection().debut) }}</span>
+        </div>
+        <div class="sel__handle sel__handle--end" role="slider" tabindex="0" aria-label="Heure de fin"
+             [attr.aria-valuetext]="hhmm(selection().fin)" [attr.aria-valuemin]="selection().debut" [attr.aria-valuemax]="heureMax()"
+             [attr.aria-valuenow]="selection().fin" data-testid="handle-fin"
+             (pointerdown)="onPointerDown($event, 'fin')" (pointermove)="onPointerMove($event)"
+             (pointerup)="onPointerUp()" (pointercancel)="onPointerUp()" (keydown)="onHandleKey($event, 'fin')">
+          <span class="sel__flag">{{ hhmm(selection().fin) }}</span>
+        </div>
+      </div>
+    }
+  </div>
+</div>

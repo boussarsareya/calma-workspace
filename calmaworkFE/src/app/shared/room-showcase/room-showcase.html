@@ -1,0 +1,20 @@
+<article class="showcase">
+  <div class="showcase__photo">
+    <app-room-photo-gallery [roomName]="room().nom" [photos]="room().photos" [compact]="true" />
+  </div>
+  <div class="showcase__body">
+    <p class="showcase__type">{{ room().typeLibelle }}</p>
+    <h3>{{ room().nom }}</h3>
+    <p class="showcase__capacity"><mat-icon aria-hidden="true">groups</mat-icon>{{ room().capacite }} places</p>
+    <ul aria-label="Équipements">
+      @for (equipment of room().equipements.slice(0, 3); track equipment.id) {
+        <li>{{ equipment.nom }}</li>
+      } @empty {
+        <li>Aucun équipement renseigné</li>
+      }
+      @if (room().equipements.length > 3) {
+        <li>+{{ room().equipements.length - 3 }}</li>
+      }
+    </ul>
+  </div>
+</article>

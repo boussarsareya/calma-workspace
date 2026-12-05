@@ -1,3 +1,19 @@
+@if (user()?.role === 'INSCRIT') {
+  @switch (dashboardProfile()) {
+    @case ('ETUDIANT') { <app-student-dashboard /> }
+    @case ('ELEVE_SECONDAIRE') { <app-secondary-dashboard /> }
+    @case ('DEVELOPPEUR') { <app-developer-dashboard /> }
+    @case ('ENTREPRENEUR') { <app-entrepreneur-dashboard /> }
+  }
+} @else if (user()?.role === 'AGENT_SUIVI') {
+  <div class="container page">
+    <app-agent-suivi-dashboard />
+  </div>
+} @else if (user()?.role === 'AGENT_PAIEMENT') {
+  <div class="container page">
+    <app-agent-paiement-dashboard />
+  </div>
+} @else {
 <section class="container page">
   <header class="page__header">
     <h1>Bienvenue{{ user() ? ', ' + user()!.nom : '' }} !</h1>
@@ -26,3 +42,4 @@
     </dl>
   </article>
 </section>
+}

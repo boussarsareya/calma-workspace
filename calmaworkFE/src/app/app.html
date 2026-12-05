@@ -1,8 +1,30 @@
 <a class="skip-link" href="#main-content">Aller au contenu principal</a>
-<div class="shell">
-  <app-navbar />
-  <main id="main-content" class="shell__main" tabindex="-1">
+@if (adminLayout()) {
+  <app-admin-shell>
     <router-outlet />
-  </main>
-  <app-footer />
-</div>
+  </app-admin-shell>
+} @else if (suiviLayout()) {
+  <app-suivi-shell>
+    <router-outlet />
+  </app-suivi-shell>
+} @else if (paiementLayout()) {
+  <app-paiement-shell>
+    <router-outlet />
+  </app-paiement-shell>
+} @else if (inscritLayout()) {
+  <app-inscrit-shell>
+    <router-outlet />
+  </app-inscrit-shell>
+} @else {
+  <div class="shell">
+    @if (!publicLayout()) {
+      <app-navbar />
+    }
+    <main id="main-content" class="shell__main" tabindex="-1">
+      <router-outlet />
+    </main>
+    @if (!publicLayout()) {
+      <app-footer />
+    }
+  </div>
+}

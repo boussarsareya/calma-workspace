@@ -1,0 +1,330 @@
+@if (confirmation(); as done) {
+  <!-- Écran 3/3 : confirmation après création -->
+  <section class="drawer" data-testid="reservation-confirmation">
+    <header class="drawer__head">
+      @if (done.reservation.statut === 'EN_ATTENTE_AUTORISATION') {
+        <span class="drawer__icon drawer__icon--warning" aria-hidden="true"><mat-icon>pending</mat-icon></span>
+        <div>
+          <h2 mat-dialog-title class="drawer__title">En attente d'autorisation</h2>
+          <p class="drawer__sub">Un e-mail a été envoyé à votre parent pour validation.</p>
+        </div>
+      } @else {
+        <span class="drawer__icon drawer__icon--success" aria-hidden="true"><mat-icon>event_available</mat-icon></span>
+        <div>
+          <h2 mat-dialog-title class="drawer__title">Réservation confirmée</h2>
+          <p class="drawer__sub">Un récapitulatif de votre réservation.</p>
+        </div>
+      }
+      <button type="button" class="cw-icon-btn drawer__close" (click)="close()" aria-label="Fermer">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <mat-dialog-content class="drawer__body">
+      @if (done.reservation.statut === 'EN_ATTENTE_AUTORISATION') {
+        <app-alert type="warning" testId="confirmation-message">{{ done.message }}</app-alert>
+      } @else {
+        <app-alert type="success" testId="confirmation-message">{{ done.message }}</app-alert>
+      }
+
+      <dl class="recap">
+        @if (done.reservation.statut === 'EN_ATTENTE_AUTORISATION') {
+          <div class="recap__row"><dt>Élève</dt><dd>{{ nomEleve() }}</dd></div>
+          <div class="recap__row">
+            <dt>Statut</dt>
+            <dd><span class="chip chip--accent" data-testid="recap-statut">En attente d'autorisation parentale</span></dd>
+          </div>
+        }
+        <div class="recap__row"><dt>Salle</dt><dd>{{ done.reservation.salleNom }} <small>· {{ done.reservation.salleTypeLibelle }}</small></dd></div>
+        <div class="recap__row"><dt>Date</dt><dd>{{ formatDate(done.reservation.date) }}</dd></div>
+        <div class="recap__row"><dt>Horaire</dt><dd>{{ done.reservation.heureDebut }} – {{ done.reservation.heureFin }}</dd></div>
+        <div class="recap__row">
+          <dt>Type</dt>
+          <dd>{{ done.reservation.typeReservation === 'GROUPE' ? 'En groupe' : 'Individuelle' }}</dd>
+        </div>
+        <div class="recap__row">
+          <dt>Participants</dt>
+          <dd data-testid="recap-participants">{{ done.reservation.nombreParticipants }}</dd>
+        </div>
+        @if (done.reservation.montantTotal != null) {
+          @if ((done.reservation.montantReduction ?? 0) > 0) {
+            <div class="recap__row">
+              <dt>Réduction abonnement</dt>
+              <dd class="recap__economie">− {{ formatMontant(done.reservation.montantReduction!, 'TND') }}</dd>
+            </div>
+          }
+          <div class="recap__row recap__row--prix">
+            <dt>Montant total</dt>
+            <dd data-testid="recap-montant">{{ formatMontant(done.reservation.montantTotal, 'TND') }}</dd>
+          </div>
+        }
+        <div class="recap__row"><dt>Paiement</dt><dd><span class="chip chip--accent">En attente</span></dd></div>
+      </dl>
+    </mat-dialog-content>
+
+    <footer class="drawer__foot">
+      <button type="button" class="cw-btn cw-btn--cta" (click)="close()" data-testid="confirmation-close">
+        <mat-icon aria-hidden="true">check</mat-icon> Terminé
+      </button>
+    </footer>
+  </section>
+} @else if (apercu(); as prev) {
+  <!-- Écran 2/3 : récapitulatif US15 avant confirmation définitive -->
+  <section class="drawer" data-testid="reservation-apercu">
+    <header class="drawer__head">
+      <span class="drawer__icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+      <div>
+        <h2 mat-dialog-title class="drawer__title">Récapitulatif</h2>
+        <p class="drawer__sub">Vérifiez les informations avant de confirmer.</p>
+      </div>
+      <button type="button" class="cw-icon-btn drawer__close" (click)="retournerAuFormulaire()" aria-label="Retour">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <mat-dialog-content class="drawer__body">
+      @for (message of errorMessages(); track message) {
+        <app-alert type="error" testId="apercu-error">{{ message }}</app-alert>
+      }
+
+      <dl class="recap">
+        <div class="recap__row"><dt>Salle</dt><dd>{{ prev.salleNom }} <small>· {{ prev.salleTypeLibelle }}</small></dd></div>
+        <div class="recap__row"><dt>Date</dt><dd>{{ formatDate(prev.date) }}</dd></div>
+        <div class="recap__row">
+          <dt>Horaire</dt>
+          <dd>{{ prev.heureDebut }} – {{ prev.heureFin }} <small>({{ formatDureeMin(prev.dureeMinutes) }})</small></dd>
+        </div>
+        <div class="recap__row">
+          <dt>Type</dt>
+          <dd>{{ prev.typeReservation === 'GROUPE' ? 'En groupe' : 'Individuelle' }}</dd>
+        </div>
+        <div class="recap__row"><dt>Participants</dt><dd>{{ prev.nombreParticipants }}</dd></div>
+      </dl>
+
+      <!-- Détail du prix -->
+      <p class="drawer__section">Détail du tarif</p>
+      <dl class="recap">
+        <div class="recap__row">
+          <dt>Tarif horaire</dt>
+          <dd>{{ formatMontant(prev.tarifHoraire, prev.devise) }} / h</dd>
+        </div>
+        <div class="recap__row">
+          <dt>Coût calculé ({{ formatDureeMin(prev.dureeMinutes) }})</dt>
+          <dd>{{ formatMontant(prev.montantHoraire, prev.devise) }}</dd>
+        </div>
+        @if (prev.modeRetenu === 'JOURNALIER') {
+          <div class="recap__row recap__row--avantage">
+            <dt><mat-icon aria-hidden="true">savings</mat-icon> Tarif journalier appliqué</dt>
+            <dd>{{ formatMontant(prev.tarifJournalier, prev.devise) }}</dd>
+          </div>
+          <div class="recap__row">
+            <dt>Économie réalisée</dt>
+            <dd class="recap__economie">− {{ formatMontant(prev.montantHoraire - (prev.montantAvantReduction ?? prev.montantTotal), prev.devise) }}</dd>
+          </div>
+        }
+        @if (prev.abonnementId) {
+          <div class="recap__row recap__row--avantage">
+            <dt><mat-icon aria-hidden="true">card_membership</mat-icon> Avantages de l’abonnement</dt>
+            <dd>{{ prev.heuresInclusesAppliquees ?? 0 }} h incluses</dd>
+          </div>
+          @if ((prev.montantReduction ?? 0) > 0) {
+            <div class="recap__row">
+              <dt>Réduction abonnement</dt>
+              <dd class="recap__economie">− {{ formatMontant(prev.montantReduction!, prev.devise) }}</dd>
+            </div>
+          }
+        }
+        <div class="recap__row recap__row--total">
+          <dt>Montant à payer</dt>
+          <dd data-testid="apercu-montant-total">{{ formatMontant(prev.montantTotal, prev.devise) }}</dd>
+        </div>
+      </dl>
+    </mat-dialog-content>
+
+    <footer class="drawer__foot">
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="retournerAuFormulaire()"
+              [disabled]="submitting()" data-testid="apercu-modifier">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon> Modifier
+      </button>
+      <button type="button" class="cw-btn cw-btn--cta" (click)="onSubmit()"
+              [disabled]="submitting()" [attr.aria-busy]="submitting()" data-testid="apercu-confirmer">
+        @if (submitting()) {
+          <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Réservation…
+        } @else if (isEleveSecondaire()) {
+          <mat-icon aria-hidden="true">forward_to_inbox</mat-icon> Envoyer la demande d'autorisation
+        } @else {
+          <mat-icon aria-hidden="true">event_available</mat-icon> Confirmer la réservation
+        }
+      </button>
+    </footer>
+  </section>
+} @else {
+  <form class="drawer" [formGroup]="form" (ngSubmit)="demanderApercu()" novalidate>
+    <header class="drawer__head">
+      <span class="drawer__icon" aria-hidden="true"><mat-icon>event</mat-icon></span>
+      <div>
+        <h2 mat-dialog-title class="drawer__title">Réserver une salle</h2>
+        <p class="drawer__sub">Choisissez parmi les créneaux disponibles et conformes aux règles de la salle.</p>
+      </div>
+      <button type="button" class="cw-icon-btn drawer__close" mat-dialog-close aria-label="Fermer">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <mat-dialog-content class="drawer__body">
+      @if (conflictMessage(); as message) {
+        <app-alert type="warning" testId="conflict-message">{{ message }}</app-alert>
+      }
+      @for (message of errorMessages(); track message) {
+        <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+      }
+
+      <div class="salle" data-testid="salle-selectionnee">
+        <mat-icon aria-hidden="true">meeting_room</mat-icon>
+        <div>
+          <strong>{{ salle.nom }}</strong>
+          <span>{{ salle.typeLibelle }} · {{ salle.capacite }} place{{ salle.capacite > 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+
+      <!-- 1. Besoin : date, type, participants -->
+      <p class="drawer__section" id="type-label">Type de réservation</p>
+      <div class="roles" role="radiogroup" aria-labelledby="type-label">
+        @for (type of types; track type.value) {
+          @let disabled = type.value === 'GROUPE' && !groupePossible;
+          <label class="roles__option" [class.is-selected]="form.controls.typeReservation.value === type.value"
+                 [class.is-disabled]="disabled">
+            <input type="radio" formControlName="typeReservation" [value]="type.value"
+                   [attr.disabled]="disabled ? true : null" [attr.data-testid]="'type-' + type.value" />
+            <mat-icon aria-hidden="true">{{ type.icon }}</mat-icon>
+            <span class="type__text">{{ type.label }}<small>{{ type.hint }}</small></span>
+          </label>
+        }
+      </div>
+      @if (!groupePossible) {
+        <p class="drawer__hint">Cette salle n'a qu'une place : seule la réservation individuelle est possible.</p>
+      }
+
+      <div class="drawer__row besoin">
+        <mat-form-field>
+          <mat-label>Date</mat-label>
+          <input matInput id="date" type="date" formControlName="date" [min]="today" />
+          <mat-error data-testid="date-error">La date est obligatoire.</mat-error>
+        </mat-form-field>
+        @if (isGroupe()) {
+          <mat-form-field>
+            <mat-label>Participants</mat-label>
+            <input matInput id="nombreParticipants" type="number" formControlName="nombreParticipants"
+                   min="2" [max]="salle.capacite" step="1" inputmode="numeric" data-testid="participants-input" />
+            <mat-hint>Entre 2 et {{ salle.capacite }}</mat-hint>
+            <mat-error data-testid="nombreParticipants-error">
+              @if (hasError('nombreParticipants', 'required')) { Obligatoire pour un groupe. }
+              @else if (hasError('nombreParticipants', 'min')) { 2 participants minimum. }
+              @else { La salle accueille au maximum {{ salle.capacite }} personnes. }
+            </mat-error>
+          </mat-form-field>
+        } @else {
+          <p class="participants-fixe" data-testid="participants-fixe">
+            <mat-icon aria-hidden="true">person</mat-icon> 1 participant (vous)
+          </p>
+        }
+      </div>
+
+      <!-- US2 : e-mail du parent — obligatoire pour les élèves du secondaire -->
+      @if (isEleveSecondaire()) {
+        <p class="drawer__section">Autorisation parentale requise</p>
+        <p class="drawer__hint">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          En tant qu'élève du secondaire, chaque réservation nécessite l'accord d'un parent.
+          Un e-mail de validation lui sera envoyé.
+        </p>
+        <mat-form-field class="drawer__full-width">
+          <mat-label>E-mail du parent ou tuteur légal</mat-label>
+          <input matInput id="emailParent" type="email" formControlName="emailParent" required
+                 placeholder="parent@exemple.com" autocomplete="off" data-testid="email-parent-input" />
+          <mat-hint>Votre parent recevra un e-mail pour accepter ou refuser la réservation.</mat-hint>
+          <mat-error data-testid="emailParent-error">
+            @if (form.controls.emailParent.hasError('required')) { L'e-mail du parent est obligatoire. }
+            @else { Saisissez une adresse e-mail valide. }
+          </mat-error>
+        </mat-form-field>
+      }
+
+      <!-- 2. Créneaux disponibles (US13) -->
+      <p class="drawer__section">Créneaux disponibles</p>
+      @if (reglesResume(); as regles) {
+        <p class="regles" data-testid="regles-bandeau">
+          <mat-icon aria-hidden="true">info</mat-icon><span>{{ regles }}</span>
+        </p>
+      }
+
+      @if (creneauxLoading()) {
+        <div class="slots-state"><mat-progress-spinner mode="indeterminate" [diameter]="28" aria-label="Recherche des créneaux" /></div>
+      } @else if (creneauxError(); as message) {
+        <app-alert type="error" testId="creneaux-error">{{ message }}</app-alert>
+      } @else if (creneaux(); as c) {
+        @if (c.creneaux.length === 0) {
+          <app-alert type="info" testId="aucun-creneau">
+            Aucun créneau disponible le {{ formatDate(c.date).toLowerCase() }}. Essayez une autre date.
+          </app-alert>
+        } @else {
+          <p class="slots-label" id="debut-label">Heure de début</p>
+          <div class="slots" role="radiogroup" aria-labelledby="debut-label" data-testid="debuts">
+            @for (d of debuts(); track d.heure) {
+              <button type="button" role="radio" class="slot" [class.is-selected]="heureDebut() === d.heure"
+                      [disabled]="!d.disponible" [attr.aria-checked]="heureDebut() === d.heure"
+                      [attr.title]="d.disponible ? null : 'Indisponible (réservé ou temps de battement)'"
+                      [attr.data-testid]="'debut-' + d.heure" (click)="choisirDebut(d)">
+                {{ d.heure }}
+              </button>
+            }
+          </div>
+
+          @if (heureDebut()) {
+            <p class="slots-label" id="fin-label">Heure de fin</p>
+            <div class="slots" role="radiogroup" aria-labelledby="fin-label" data-testid="fins">
+              @for (f of fins(); track f) {
+                <button type="button" role="radio" class="slot" [class.is-selected]="heureFin() === f"
+                        [attr.aria-checked]="heureFin() === f" [attr.data-testid]="'fin-' + f" (click)="choisirFin(f)">
+                  {{ f }}
+                </button>
+              }
+            </div>
+          }
+        }
+      } @else {
+        <p class="drawer__hint" data-testid="criteres-manquants">
+          Indiquez une date et le nombre de participants pour voir les créneaux disponibles.
+        </p>
+      }
+
+      @if (heureDebut() && heureFin()) {
+        <div class="choix" data-testid="choix" aria-live="polite">
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          <span><strong>{{ heureDebut() }} – {{ heureFin() }}</strong> ({{ dureeChoisie() }})</span>
+          @switch (validation().etat) {
+            @case ('encours') { <mat-progress-spinner mode="indeterminate" [diameter]="16" aria-label="Vérification" /> }
+            @case ('ok') { <span class="choix__ok" data-testid="validation-ok"><mat-icon aria-hidden="true">verified</mat-icon> Disponible</span> }
+          }
+        </div>
+        @if (validation(); as v) {
+          @if (v.etat === 'ko') {
+            <app-alert type="warning" testId="validation-ko">{{ v.message }}</app-alert>
+          }
+        }
+      }
+    </mat-dialog-content>
+
+    <footer class="drawer__foot">
+      <button type="button" class="cw-btn cw-btn--ghost" mat-dialog-close [disabled]="apercuLoading()">Annuler</button>
+      <button type="submit" class="cw-btn cw-btn--cta" data-testid="reservation-submit"
+              [disabled]="!peutConfirmer() || apercuLoading()" [attr.aria-busy]="apercuLoading()">
+        @if (apercuLoading()) {
+          <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Calcul…
+        } @else {
+          <mat-icon aria-hidden="true">receipt_long</mat-icon> Voir le récapitulatif
+        }
+      </button>
+    </footer>
+  </form>
+}

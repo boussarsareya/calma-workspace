@@ -1,0 +1,41 @@
+<header class="top">
+  <button type="button" class="top__burger" (click)="openMenu.emit()" aria-label="Ouvrir le menu">
+    <mat-icon aria-hidden="true">menu</mat-icon>
+  </button>
+
+  <a class="top__brand" routerLink="/parent/dashboard" aria-label="Calma WorkSpace">
+    <span class="top__brand-icon" aria-hidden="true">🌿</span>
+    <span class="top__brand-text">
+      <strong>Calma</strong>
+      <small>WORKSPACE</small>
+    </span>
+  </a>
+
+  <div class="top__spacer"></div>
+
+  <div class="top__actions">
+    <button type="button" class="top__profile" [matMenuTriggerFor]="profileMenu">
+      <span class="top__avatar" aria-hidden="true">{{ initials() }}</span>
+      <span class="top__profile-text">
+        <strong>{{ user()?.prenom }} {{ user()?.nom }}</strong>
+        <small>Espace parent</small>
+      </span>
+      <mat-icon class="top__caret" aria-hidden="true">expand_more</mat-icon>
+    </button>
+
+    <mat-menu #profileMenu="matMenu" xPosition="before">
+      <a mat-menu-item routerLink="/parent/dashboard">
+        <mat-icon>dashboard</mat-icon><span>Tableau de bord</span>
+      </a>
+      <a mat-menu-item routerLink="/parent/profil">
+        <mat-icon>account_circle</mat-icon><span>Mon profil</span>
+      </a>
+      <a mat-menu-item routerLink="/">
+        <mat-icon>public</mat-icon><span>Site public</span>
+      </a>
+      <button mat-menu-item type="button" (click)="logout.emit()">
+        <mat-icon>logout</mat-icon><span>Déconnexion</span>
+      </button>
+    </mat-menu>
+  </div>
+</header>

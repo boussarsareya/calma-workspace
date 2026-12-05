@@ -26,6 +26,12 @@ export class Register {
   private readonly router = inject(Router);
 
   protected readonly profils = PROFIL_OPTIONS;
+  protected readonly profilIcons: Record<Profil, string> = {
+    ETUDIANT: 'school',
+    ELEVE_SECONDAIRE: 'auto_stories',
+    DEVELOPPEUR: 'code',
+    ENTREPRENEUR: 'business_center',
+  };
 
   protected readonly form = this.fb.group({
     nom: ['', [Validators.required, Validators.maxLength(100)]],
@@ -63,6 +69,12 @@ export class Register {
 
   protected hasError(name: FieldName, error: string): boolean {
     return this.form.controls[name].hasError(error);
+  }
+
+  protected selectProfile(profil: Profil): void {
+    const control = this.form.controls.profil;
+    control.setValue(profil);
+    control.markAsDirty();
   }
 
   /** Message d'erreur renvoyé par le serveur pour ce champ (400 / 409), le cas échéant. */

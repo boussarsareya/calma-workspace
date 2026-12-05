@@ -1,0 +1,47 @@
+<section class="payments-page">
+  <header class="page-head">
+    <div><span class="eyebrow">ESPACE AGENT DE PAIEMENT</span><h1>Paiements des abonnements</h1>
+      <p>Vérifiez le règlement reçu en personne. Les avantages ne sont activés qu’après votre confirmation.</p></div>
+    <button class="refresh" type="button" (click)="load()" [disabled]="loading()"><mat-icon>refresh</mat-icon> Actualiser</button>
+  </header>
+
+  @if (error()) { <div class="notice notice--error" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="notice notice--success" role="status">{{ success() }}</div> }
+
+  <section class="panel">
+    <div class="panel-head"><div><span class="eyebrow">À TRAITER</span><h2>{{ payments().length }} paiement(s) en attente</h2></div>
+      <label class="method">Mode reçu
+        <select name="method" [(ngModel)]="method">
+          <option value="ESPECES">Espèces</option>
+          <option value="CARTE">Carte</option>
+        </select>
+      </label>
+    </div>
+    @if (loading()) {
+      <div class="loading">Chargement des demandes de paiement…</div>
+    } @else {
+      <div class="payment-list">
+        @for (payment of payments(); track payment.id) {
+          <article class="payment-card">
+            <div class="customer">
+              <span class="avatar">{{ payment.inscritNom.charAt(0) }}</span>
+              <div><strong>{{ payment.inscritNom }}</strong><small>{{ payment.inscritEmail }}</small></div>
+            </div>
+            <div class="plan"><strong>{{ payment.planName }}</strong><small>Demande reçue le {{ payment.createdAt | date:'dd/MM/yyyy à HH:mm' }}</small></div>
+            <div class="amount"><strong>{{ payment.amount | number:'1.2-3' }} {{ payment.currency }}</strong><small>Réf. {{ payment.reference }}</small></div>
+            <div class="actions">
+              <button type="button" class="button" (click)="confirm(payment)" [disabled]="busyId() !== null">
+                <mat-icon>verified</mat-icon>{{ busyId() === payment.id ? 'Traitement…' : 'Confirmer reçu' }}
+              </button>
+              <button type="button" class="button button--danger" (click)="fail(payment)" [disabled]="busyId() !== null">
+                <mat-icon>block</mat-icon>Échec
+              </button>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty"><mat-icon>task_alt</mat-icon><strong>Aucun paiement en attente</strong><span>Les nouvelles demandes apparaîtront ici.</span></div>
+        }
+      </div>
+    }
+  </section>
+</section>

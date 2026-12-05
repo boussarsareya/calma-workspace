@@ -1,0 +1,35 @@
+<article class="card" [attr.aria-labelledby]="'room-' + room().id">
+  <div class="card__media">
+    <app-room-photo-gallery [roomName]="room().nom" [photos]="room().photos" [compact]="true" />
+    <span class="card__status" [class.card__status--off]="!room().actif">
+      <span class="card__dot" aria-hidden="true"></span>
+      Réservation ouverte
+    </span>
+  </div>
+
+  <div class="card__body">
+    <div class="card__meta">
+      <span class="card__capacity">
+        <mat-icon aria-hidden="true">groups</mat-icon> {{ room().capacite }} personnes
+      </span>
+      <span class="card__price"><strong>{{ price() }}</strong></span>
+    </div>
+
+    <h3 class="card__title" [id]="'room-' + room().id">{{ room().nom }}</h3>
+    <p class="card__text">{{ room().typeLibelle }} · {{ room().photos.length }} photo{{ room().photos.length > 1 ? 's' : '' }}</p>
+
+    <ul class="card__features" aria-label="Équipements">
+      @for (equipment of room().equipements; track equipment.id) {
+        <li>{{ equipment.nom }}</li>
+      } @empty {
+        <li>Aucun équipement renseigné</li>
+      }
+    </ul>
+
+    <a class="card__action" [routerLink]="reserveLink()">
+      Consulter les disponibilités
+      <span class="card__arrow" aria-hidden="true"><mat-icon>arrow_forward</mat-icon></span>
+      <span class="visually-hidden"> : {{ room().nom }}</span>
+    </a>
+  </div>
+</article>

@@ -1,0 +1,151 @@
+:host {
+  --tone: var(--c-brand-navy);
+  --tone-bg: var(--c-primary-container);
+
+  display: block;
+  container-type: inline-size;
+}
+
+:host(.tone-orange) {
+  --tone: #b85c00;
+  --tone-bg: var(--c-accent-container);
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--c-border);
+  border-radius: 20px;
+  background: #fff;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.stat__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--tone-bg);
+  color: var(--tone);
+
+  mat-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 30px;
+  }
+}
+
+.stat__body {
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.stat__value {
+  color: var(--c-brand-navy);
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: var(--fw-bold);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__label {
+  color: var(--c-text);
+  font-weight: var(--fw-medium);
+}
+
+.stat__detail {
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.stat__side {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  min-width: 70px;
+}
+
+.stat__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  &--up mat-icon {
+    color: var(--c-success);
+  }
+
+  &--down mat-icon {
+    color: var(--c-error);
+  }
+}
+
+.stat__spark {
+  width: 100%;
+  max-width: 120px;
+  height: 36px;
+}
+
+.stat__spark-line {
+  fill: none;
+  stroke: var(--c-chart-line, #e07000);
+  stroke-width: 2;
+}
+
+.stat__spark-area {
+  fill: rgb(255 132 0 / 12%);
+}
+
+// Carte étroite (ex. 4 colonnes sur 1366 px) : icône + chiffres, tendance et mini-courbe en dessous
+@container (max-width: 330px) {
+  .stat {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .stat__icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .stat__side {
+    flex: 1 1 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat {
+    transition: none;
+  }
+
+  .stat:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,245 @@
+<div class="rap">
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <header class="rap__head">
+    <div>
+      <h1 class="rap__title">Rapports financiers</h1>
+      <p class="rap__sub">Analyse des encaissements · {{ all().length }} transaction(s) au total</p>
+    </div>
+    <button type="button" class="rap__export" (click)="exportCsv()">
+      <mat-icon aria-hidden="true">download</mat-icon> Export CSV
+    </button>
+  </header>
+
+  @if (loading()) {
+    <div class="rap__loading"><span class="spinner"></span> Chargement…</div>
+  } @else if (error()) {
+    <div class="rap__error" role="alert">
+      <mat-icon aria-hidden="true">warning</mat-icon> {{ error() }}
+      <button type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else {
+
+    <!-- ── KPI Row ───────────────────────────────────────────────── -->
+    <div class="rap__kpi-row">
+      <div class="rap__kpi rap__kpi--blue">
+        <div class="rap__kpi-icon"><mat-icon aria-hidden="true">account_balance_wallet</mat-icon></div>
+        <div class="rap__kpi-body">
+          <strong>{{ totalGlobal() | number:'1.2-2' }} DT</strong>
+          <span>Total encaissé</span>
+        </div>
+      </div>
+      <div class="rap__kpi rap__kpi--green">
+        <div class="rap__kpi-icon"><mat-icon aria-hidden="true">credit_card</mat-icon></div>
+        <div class="rap__kpi-body">
+          <strong>{{ totalCarte() | number:'1.2-2' }} DT</strong>
+          <span>Par carte ({{ pctCarte() }}%)</span>
+        </div>
+      </div>
+      <div class="rap__kpi rap__kpi--orange">
+        <div class="rap__kpi-icon"><mat-icon aria-hidden="true">payments</mat-icon></div>
+        <div class="rap__kpi-body">
+          <strong>{{ totalEspeces() | number:'1.2-2' }} DT</strong>
+          <span>En espèces ({{ pctEspeces() }}%)</span>
+        </div>
+      </div>
+      <div class="rap__kpi rap__kpi--purple">
+        <div class="rap__kpi-icon"><mat-icon aria-hidden="true">language</mat-icon></div>
+        <div class="rap__kpi-body">
+          <strong>{{ totalEnLigne() | number:'1.2-2' }} DT</strong>
+          <span>En ligne (historique) · {{ pctEnLigne() }}%</span>
+        </div>
+      </div>
+      <div class="rap__kpi rap__kpi--purple">
+        <div class="rap__kpi-icon"><mat-icon aria-hidden="true">bar_chart</mat-icon></div>
+        <div class="rap__kpi-body">
+          <strong>{{ moyenneParTx() | number:'1.2-2' }} DT</strong>
+          <span>Moyenne / transaction</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Row : Bar chart + Méthodes ───────────────────────────── -->
+    <div class="rap__row2">
+
+      <!-- Bar chart mensuel -->
+      <section class="rap__chart-card">
+        <div class="rap__card-head">
+          <h2 class="rap__card-title">Évolution mensuelle des encaissements</h2>
+          <p class="rap__card-sub">12 derniers mois · DT</p>
+        </div>
+
+        @if (parMois().length === 0) {
+          <div class="rap__no-data">
+            <mat-icon aria-hidden="true">bar_chart</mat-icon>
+            Aucune donnée disponible
+          </div>
+        } @else {
+          <div class="rap__bar-wrap">
+            <svg class="rap__bar-svg" [attr.viewBox]="'0 0 ' + (parMois().length * 56 + 48) + ' 200'" preserveAspectRatio="xMidYMid meet" aria-label="Graphique mensuel">
+              <!-- Y-axis labels -->
+              @for (i of [0,1,2,3,4]; track i) {
+                <text x="40" [attr.y]="168 - i * 35" text-anchor="end" font-size="9" fill="#94a3b8">
+                  {{ ((maxMois() * i / 4) | number:'1.0-0') }}
+                </text>
+                <line x1="44" [attr.x2]="parMois().length * 56 + 44" [attr.y1]="168 - i * 35" [attr.y2]="168 - i * 35" stroke="#e2e8f4" stroke-width="1"/>
+              }
+
+              <!-- Bars -->
+              @for (m of parMois(); track m.mois; let i = $index) {
+                <!-- Espèces bar (behind) -->
+                <rect
+                  [attr.x]="48 + i * 56"
+                  [attr.y]="168 - barHeight(m.especes)"
+                  [attr.width]="22"
+                  [attr.height]="barHeight(m.especes)"
+                  fill="#FF9D32" rx="4" opacity="0.85"/>
+                <!-- Carte bar -->
+                <rect
+                  [attr.x]="48 + i * 56 + 24"
+                  [attr.y]="168 - barHeight(m.carte)"
+                  [attr.width]="22"
+                  [attr.height]="barHeight(m.carte)"
+                  fill="#1455B8" rx="4" opacity="0.85"/>
+                <rect
+                  [attr.x]="48 + i * 56 + 12"
+                  [attr.y]="168 - barHeight(m.enLigne)"
+                  [attr.width]="10"
+                  [attr.height]="barHeight(m.enLigne)"
+                  fill="#8956E8" rx="4" opacity="0.85"/>
+                <!-- X label -->
+                <text
+                  [attr.x]="48 + i * 56 + 23"
+                  y="184"
+                  text-anchor="middle"
+                  font-size="9"
+                  fill="#94a3b8">
+                  {{ m.label }}
+                </text>
+              }
+            </svg>
+
+            <div class="rap__bar-legend">
+              <span class="rap__legend-dot" style="background:#1455B8"></span> Carte
+              <span class="rap__legend-dot" style="background:#FF9D32"></span> Espèces
+              <span class="rap__legend-dot" style="background:#8956E8"></span> En ligne (historique)
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Répartition par méthode -->
+      <section class="rap__method-card">
+        <h2 class="rap__card-title">Répartition par méthode</h2>
+        <p class="rap__card-sub">Total encaissé</p>
+
+        <!-- Donut SVG -->
+        <div class="rap__donut-fig">
+          <svg viewBox="0 0 120 120" class="rap__donut" aria-hidden="true">
+            <circle cx="60" cy="60" r="40" fill="none" stroke="#e8edf8" stroke-width="16"/>
+            <circle cx="60" cy="60" r="40" fill="none" stroke="#FF9D32" stroke-width="16"
+                    [attr.stroke-dasharray]="(pctEspeces() / 100 * 251.3) + ' ' + ((1 - pctEspeces() / 100) * 251.3)"
+                    transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="40" fill="none" stroke="#1455B8" stroke-width="16"
+                    [attr.stroke-dasharray]="(pctCarte() / 100 * 251.3) + ' ' + ((1 - pctCarte() / 100) * 251.3)"
+                    [attr.stroke-dashoffset]="-(pctEspeces() / 100 * 251.3)"
+                    transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="40" fill="none" stroke="#8956E8" stroke-width="16"
+                    [attr.stroke-dasharray]="(pctEnLigne() / 100 * 251.3) + ' ' + ((1 - pctEnLigne() / 100) * 251.3)"
+                    [attr.stroke-dashoffset]="-((pctEspeces() + pctCarte()) / 100 * 251.3)"
+                    transform="rotate(-90 60 60)"/>
+            <text x="60" y="56" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">
+              {{ all().length }}
+            </text>
+            <text x="60" y="67" text-anchor="middle" font-size="8" fill="#64748b">transactions</text>
+          </svg>
+        </div>
+
+        <ul class="rap__method-list">
+          <li class="rap__method-item">
+            <span class="rap__method-dot" style="background:#1455B8"></span>
+            <div class="rap__method-body">
+              <span>Carte bancaire</span>
+              <small>{{ all().filter(p => p.modePaiement === 'CARTE').length }} tx</small>
+            </div>
+            <div class="rap__method-vals">
+              <strong>{{ totalCarte() | number:'1.2-2' }} DT</strong>
+              <span>{{ pctCarte() }}%</span>
+            </div>
+          </li>
+          <li class="rap__method-item">
+            <span class="rap__method-dot" style="background:#FF9D32"></span>
+            <div class="rap__method-body">
+              <span>Espèces</span>
+              <small>{{ all().filter(p => p.modePaiement === 'ESPECES').length }} tx</small>
+            </div>
+            <div class="rap__method-vals">
+              <strong>{{ totalEspeces() | number:'1.2-2' }} DT</strong>
+              <span>{{ pctEspeces() }}%</span>
+            </div>
+          </li>
+          <li class="rap__method-item">
+            <span class="rap__method-dot" style="background:#8956E8"></span>
+            <div class="rap__method-body">
+              <span>En ligne (historique)</span>
+              <small>{{ all().filter(p => p.modePaiement === 'EN_LIGNE').length }} tx</small>
+            </div>
+            <div class="rap__method-vals">
+              <strong>{{ totalEnLigne() | number:'1.2-2' }} DT</strong>
+              <span>{{ pctEnLigne() }}%</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+    </div>
+
+    <!-- ── Tableau mensuel ───────────────────────────────────────── -->
+    <section class="rap__table-card">
+      <div class="rap__card-head">
+        <h2 class="rap__card-title">
+          <mat-icon aria-hidden="true">table_chart</mat-icon>
+          Détail par mois
+        </h2>
+      </div>
+
+      <div class="rap__table-wrap">
+        <table class="rap__table">
+          <thead>
+            <tr>
+              <th>Mois</th>
+              <th>Transactions</th>
+              <th>Total (DT)</th>
+              <th>Carte (DT)</th>
+              <th>Espèces (DT)</th>
+              <th>En ligne - historique (DT)</th>
+              <th>% Carte</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of parMois().slice().reverse(); track m.mois) {
+              <tr>
+                <td class="rap__mois-lbl">{{ m.label }}</td>
+                <td>{{ m.nbTx }}</td>
+                <td class="rap__total-val">{{ m.total | number:'1.2-2' }}</td>
+                <td>{{ m.carte | number:'1.2-2' }}</td>
+                <td>{{ m.especes | number:'1.2-2' }}</td>
+                <td>{{ m.enLigne | number:'1.2-2' }}</td>
+                <td>
+                  <div class="rap__pct-bar">
+                    <div class="rap__pct-fill" [style.width.%]="m.total > 0 ? (m.carte / m.total) * 100 : 0"></div>
+                    <span>{{ m.total > 0 ? ((m.carte / m.total) * 100 | number:'1.0-0') : 0 }}%</span>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="rap__empty">Aucune donnée</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  }
+
+</div>

@@ -1,0 +1,54 @@
+:host { display: block; }
+
+.pay-shell {
+  --side-w: 0px;
+  min-height: 100dvh;
+  background: #F3F7FF;
+
+  @media (min-width: 1024px) {
+    --side-w: 260px;
+    &.is-collapsed { --side-w: 84px; }
+  }
+}
+
+.pay-shell__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgb(18 59 104 / 45%);
+  @media (min-width: 1024px) { display: none; }
+}
+
+.pay-shell__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+  margin-left: var(--side-w);
+  transition: margin-left 0.28s ease;
+}
+
+.pay-shell__content {
+  flex: 1;
+  min-width: 0;
+  padding: 0 clamp(1rem, 2vw, 1.5rem) 2rem;
+  &:focus { outline: none; }
+}
+
+.pay-shell__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem clamp(1rem, 2vw, 1.5rem);
+  border-top: 1px solid #e2e8f4;
+  background: #fff;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  p { margin: 0; }
+  strong { color: #123B68; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-shell__main { transition: none; }
+}

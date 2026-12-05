@@ -13,7 +13,7 @@ import {
 } from '../models/auth.models';
 
 /** URL de base de l'API (à déplacer dans un fichier d'environnement au moment du déploiement). */
-export const API_BASE_URL = 'http://localhost:8080/api';
+export const API_BASE_URL = 'http://localhost:8081/api';
 
 export const SESSION_STORAGE_KEY = 'calma.session';
 
@@ -71,6 +71,21 @@ export class AuthService {
         }
       }),
     );
+  }
+
+  /**
+   * Après modification du profil : si le serveur a émis un nouveau token (email changé), il remplace la session ;
+   * sinon seules les informations affichées (nom, profil) sont rafraîchies.
+   */
+  applyProfilUpdate(user: UserResponse, session: LoginResponse | null): void {
+    if (session) {
+      this.startSession(session);
+      return;
+    }
+    const current = this.session();
+    if (current) {
+      this.persist({ ...current, user: { ...current.user, nom: user.nom, prenom: user.prenom, profil: user.profil } });
+    }
   }
 
   /** Token à envoyer au serveur, ou null s'il n'y a pas de session valide (expirée = supprimée). */

@@ -1,0 +1,148 @@
+<div class="page container">
+
+  <header class="page__header">
+    <div>
+      <h1>Suivi des salles</h1>
+      <p>Occupation en temps réel — rafraîchissement automatique toutes les 60 secondes.</p>
+    </div>
+    <div class="page__actions">
+      @if (lastRefresh()) {
+        <span class="refresh-info">
+          <mat-icon aria-hidden="true">update</mat-icon>
+          Mise à jour : {{ lastRefresh() }}
+        </span>
+      }
+      <button type="button" class="btn-refresh" (click)="load()">
+        <mat-icon aria-hidden="true">refresh</mat-icon> Actualiser
+      </button>
+    </div>
+  </header>
+
+  @if (error(); as msg) {
+    <app-alert type="error">{{ msg }}</app-alert>
+  }
+
+  <!-- Résumé -->
+  @if (data() !== null) {
+    <div class="summary">
+      <div class="summary__item summary__item--occupee">
+        <span class="summary__num">{{ occupees() }}</span>
+        <span class="summary__label">Occupées</span>
+      </div>
+      <div class="summary__sep"></div>
+      <div class="summary__item summary__item--venir">
+        <span class="summary__num">{{ aVenir() }}</span>
+        <span class="summary__label">À venir</span>
+      </div>
+      <div class="summary__sep"></div>
+      <div class="summary__item summary__item--libre">
+        <span class="summary__num">{{ libres() }}</span>
+        <span class="summary__label">Libres</span>
+      </div>
+      <div class="summary__sep"></div>
+      <div class="summary__item">
+        <span class="summary__num">{{ tauxOccupation() }}%</span>
+        <span class="summary__label">Taux d'occupation</span>
+      </div>
+    </div>
+  }
+
+  <!-- Filtres -->
+  <div class="filters">
+    <button type="button" class="filter-btn" [class.is-active]="filterStatut() === ''"
+            (click)="filterStatut.set('')">Tout</button>
+    <button type="button" class="filter-btn filter-btn--occupee" [class.is-active]="filterStatut() === 'OCCUPEE'"
+            (click)="filterStatut.set('OCCUPEE')">
+      <mat-icon aria-hidden="true">person</mat-icon>Occupées
+    </button>
+    <button type="button" class="filter-btn filter-btn--venir" [class.is-active]="filterStatut() === 'RESERVATION_A_VENIR'"
+            (click)="filterStatut.set('RESERVATION_A_VENIR')">
+      <mat-icon aria-hidden="true">schedule</mat-icon>À venir
+    </button>
+    <button type="button" class="filter-btn filter-btn--libre" [class.is-active]="filterStatut() === 'LIBRE'"
+            (click)="filterStatut.set('LIBRE')">
+      <mat-icon aria-hidden="true">check_circle</mat-icon>Libres
+    </button>
+  </div>
+
+  <!-- Grille des salles -->
+  @if (data() === null && !error()) {
+    <div class="salle-grid">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="salle-card salle-card--skeleton">
+          <div class="sk-header"></div>
+          <div class="sk-body">
+            <span class="sk-line" style="width:55%"></span>
+            <span class="sk-line" style="width:38%"></span>
+            <span class="sk-line" style="width:70%"></span>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="salle-grid">
+      @for (s of filtered(); track s.salleId) {
+        <article class="salle-card" [attr.data-statut]="s.statut.toLowerCase()">
+          <div class="salle-card__header">
+            <div class="salle-card__icon-wrap">
+              <mat-icon aria-hidden="true">meeting_room</mat-icon>
+            </div>
+            <span class="badge" [attr.data-statut]="s.statut.toLowerCase()">
+              <mat-icon aria-hidden="true">{{ statutIcon(s.statut) }}</mat-icon>
+              {{ OCCUPATION_LABELS[s.statut] }}
+            </span>
+          </div>
+
+          <div class="salle-card__body">
+            <h3 class="salle-card__nom">{{ s.salleNom }}</h3>
+            <p class="salle-card__meta">
+              {{ s.salleTypeLibelle }} &nbsp;·&nbsp; {{ s.capacite }} pers.
+            </p>
+
+            @if (s.statut === 'OCCUPEE') {
+              <div class="detail-row">
+                <mat-icon aria-hidden="true">account_circle</mat-icon>
+                <span>{{ s.inscritNomActuel }}</span>
+              </div>
+              <div class="detail-row">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+                <span>{{ s.heureDebutActuelle }} – {{ s.heureFinActuelle }}</span>
+              </div>
+              <div class="detail-row detail-row--warn">
+                <mat-icon aria-hidden="true">hourglass_bottom</mat-icon>
+                <span>Libération prévue à {{ s.heureFinActuelle }}</span>
+              </div>
+            }
+
+            @if (s.statut === 'RESERVATION_A_VENIR') {
+              <div class="detail-row">
+                <mat-icon aria-hidden="true">account_circle</mat-icon>
+                <span>{{ s.inscritNomProchain }}</span>
+              </div>
+              <div class="detail-row">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+                <span>{{ s.heureDebutProchaine }} – {{ s.heureFinProchaine }}</span>
+              </div>
+              <div class="detail-row detail-row--blue">
+                <mat-icon aria-hidden="true">info</mat-icon>
+                <span>À accueillir dès {{ s.heureDebutProchaine }}</span>
+              </div>
+            }
+
+            @if (s.statut === 'LIBRE') {
+              <p class="libre-msg">
+                <mat-icon aria-hidden="true">check_circle</mat-icon>
+                Disponible
+              </p>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">
+          <mat-icon aria-hidden="true">search_off</mat-icon>
+          Aucune salle ne correspond au filtre sélectionné.
+        </p>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,222 @@
+<div class="imp">
+
+  <!-- ── En-tête ──────────────────────────────────────────────────── -->
+  <header class="imp__head">
+    <div>
+      <h1 class="imp__title">
+        <mat-icon aria-hidden="true">notification_important</mat-icon>
+        Réservations impayées
+      </h1>
+      <p class="imp__sub">
+        {{ filtered().length }} réservation(s) en attente · Montant total dû :
+        <strong>{{ totalMontant() | number:'1.3-3' }} TND</strong>
+      </p>
+    </div>
+    <button type="button" class="imp__refresh" (click)="load()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Actualiser
+    </button>
+  </header>
+
+  <!-- ── Statistiques ─────────────────────────────────────────────── -->
+  <div class="imp__stats">
+    <div class="imp__stat imp__stat--orange">
+      <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+      <div>
+        <strong>{{ all().length }}</strong>
+        <small>En attente de paiement</small>
+      </div>
+    </div>
+    <div class="imp__stat imp__stat--red">
+      <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+      <div>
+        <strong>{{ totalMontant() | number:'1.3-3' }} TND</strong>
+        <small>Montant total impayé</small>
+      </div>
+    </div>
+    <div class="imp__stat imp__stat--blue">
+      <mat-icon aria-hidden="true">people</mat-icon>
+      <div>
+        <strong>{{ all().length }}</strong>
+        <small>Inscrits à relancer</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Recherche ─────────────────────────────────────────────────── -->
+  <div class="imp__toolbar">
+    <div class="imp__search-wrap">
+      <mat-icon class="imp__search-icon" aria-hidden="true">search</mat-icon>
+      <input class="imp__search"
+             type="text"
+             placeholder="Rechercher par inscrit, salle…"
+             [ngModel]="recherche()"
+             (ngModelChange)="recherche.set($event)"
+             aria-label="Rechercher">
+    </div>
+  </div>
+
+  <!-- ── États chargement / erreur ───────────────────────────────── -->
+  @if (loading()) {
+    <div class="imp__loading">
+      <span class="spinner"></span> Chargement des réservations impayées…
+    </div>
+  } @else if (error()) {
+    <div class="imp__error" role="alert">
+      <mat-icon aria-hidden="true">warning</mat-icon> {{ error() }}
+      <button type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else {
+
+    <div class="imp__layout" [class.has-detail]="detailRow() !== null">
+
+      <!-- ── Tableau ───────────────────────────────────────────────── -->
+      <div class="imp__table-wrap">
+        <table class="imp__table">
+          <thead>
+            <tr>
+              <th>Inscrit</th>
+              <th>Salle</th>
+              <th>Date &amp; Horaire</th>
+              <th>Montant dû</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of filtered(); track r.id) {
+              <tr class="imp__row" [class.is-selected]="detailRow()?.id === r.id">
+                <td class="imp__client">
+                  <span class="imp__avatar">{{ r.inscritPrenom.charAt(0) }}{{ r.inscritNom.charAt(0) }}</span>
+                  <div>
+                    <span class="imp__client-name">{{ r.inscritPrenom }} {{ r.inscritNom }}</span>
+                    <a class="imp__client-email" [href]="'mailto:' + r.inscritEmail" title="Envoyer un rappel par e-mail">
+                      <mat-icon aria-hidden="true">mail_outline</mat-icon>
+                      {{ r.inscritEmail }}
+                    </a>
+                  </div>
+                </td>
+                <td class="imp__salle">
+                  <span class="imp__salle-name">{{ r.salleNom }}</span>
+                  <span class="imp__salle-type">{{ r.salleTypeLibelle }}</span>
+                </td>
+                <td class="imp__date">
+                  <span class="imp__date-day">{{ formatDate(r.date) }}</span>
+                  <span class="imp__date-heure">{{ formatHeure(r.heureDebut) }} – {{ formatHeure(r.heureFin) }}</span>
+                </td>
+                <td class="imp__montant">
+                  @if (r.montantTotal !== null) {
+                    {{ r.montantTotal | number:'1.3-3' }} <small>TND</small>
+                  } @else {
+                    <span class="imp__montant-nd">Non calculé</span>
+                  }
+                </td>
+                <td class="imp__actions">
+                  <button type="button" class="imp__btn imp__btn--detail" (click)="openDetail(r)">
+                    <mat-icon aria-hidden="true">visibility</mat-icon>
+                    Détails
+                  </button>
+                  <button type="button"
+                          class="imp__btn imp__btn--encaisser"
+                          [disabled]="r.montantTotal === null"
+                          (click)="encaisser(r)">
+                    <mat-icon aria-hidden="true">add_card</mat-icon>
+                    Encaisser
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="imp__empty">
+                  <mat-icon aria-hidden="true">task_alt</mat-icon>
+                  <span>Aucune réservation impayée</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ── Panneau de détail ─────────────────────────────────────── -->
+      @if (detailRow(); as r) {
+        <aside class="imp__detail" role="complementary" aria-label="Détail de la réservation">
+          <div class="imp__detail-head">
+            <h2>Fiche réservation #{{ r.id }}</h2>
+            <button type="button" class="imp__detail-close" (click)="closeDetail()" aria-label="Fermer le panneau">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          </div>
+
+          <section class="imp__detail-section">
+            <h3><mat-icon aria-hidden="true">person</mat-icon> Inscrit</h3>
+            <dl>
+              <dt>Nom complet</dt>
+              <dd>{{ r.inscritPrenom }} {{ r.inscritNom }}</dd>
+              <dt>E-mail</dt>
+              <dd>
+                <a [href]="'mailto:' + r.inscritEmail" class="imp__mailto">
+                  <mat-icon aria-hidden="true">mail_outline</mat-icon>
+                  {{ r.inscritEmail }}
+                </a>
+              </dd>
+              <dt>Profil</dt>
+              <dd>
+                <span class="imp__badge imp__badge--profil">{{ profilLabel(r.inscritProfil) }}</span>
+              </dd>
+            </dl>
+          </section>
+
+          <section class="imp__detail-section">
+            <h3><mat-icon aria-hidden="true">meeting_room</mat-icon> Salle</h3>
+            <dl>
+              <dt>Nom</dt>
+              <dd>{{ r.salleNom }}</dd>
+              <dt>Type</dt>
+              <dd>{{ r.salleTypeLibelle }}</dd>
+            </dl>
+          </section>
+
+          <section class="imp__detail-section">
+            <h3><mat-icon aria-hidden="true">event</mat-icon> Créneau</h3>
+            <dl>
+              <dt>Date</dt>
+              <dd>{{ formatDate(r.date) }}</dd>
+              <dt>Horaire</dt>
+              <dd>{{ formatHeure(r.heureDebut) }} – {{ formatHeure(r.heureFin) }}</dd>
+            </dl>
+          </section>
+
+          <section class="imp__detail-section">
+            <h3><mat-icon aria-hidden="true">receipt_long</mat-icon> Facturation</h3>
+            <dl>
+              <dt>Montant dû</dt>
+              <dd class="imp__montant-detail">
+                @if (r.montantTotal !== null) {
+                  {{ r.montantTotal | number:'1.3-3' }} TND
+                } @else {
+                  <span class="imp__montant-nd">Non calculé</span>
+                }
+              </dd>
+              <dt>Statut</dt>
+              <dd><span class="imp__badge imp__badge--attente">EN ATTENTE</span></dd>
+            </dl>
+          </section>
+
+          <div class="imp__detail-footer">
+            <a class="imp__btn imp__btn--relance" [href]="'mailto:' + r.inscritEmail + '?subject=Rappel de paiement – ' + r.salleNom">
+              <mat-icon aria-hidden="true">send</mat-icon>
+              Envoyer un rappel par e-mail
+            </a>
+            <button type="button"
+                    class="imp__btn imp__btn--encaisser"
+                    [disabled]="r.montantTotal === null"
+                    (click)="encaisser(r)">
+              <mat-icon aria-hidden="true">add_card</mat-icon>
+              Encaisser maintenant
+            </button>
+          </div>
+        </aside>
+      }
+
+    </div>
+  }
+
+</div>

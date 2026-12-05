@@ -1,0 +1,354 @@
+<div class="dash container page">
+
+  <!-- ── En-tête ──────────────────────────────────────────────────────── -->
+  <header class="dash__header">
+    <div class="dash__title">
+      <h1>Bonjour, {{ prenom() }}&nbsp;👋</h1>
+      <p>Voici un aperçu de l'occupation des salles et de votre planning aujourd'hui.</p>
+    </div>
+    <div class="date-chip">
+      <mat-icon aria-hidden="true">today</mat-icon>
+      <span>{{ today }}</span>
+      <mat-icon aria-hidden="true" class="date-chip__caret">expand_more</mat-icon>
+    </div>
+  </header>
+
+  @if (planningError(); as msg) { <app-alert type="error">{{ msg }}</app-alert> }
+  @if (occupationError(); as msg) { <app-alert type="error">{{ msg }}</app-alert> }
+  @if (catalogueError(); as msg) { <app-alert type="error">{{ msg }}</app-alert> }
+
+  <!-- ── KPI cards ──────────────────────────────────────────────────── -->
+  <section class="kpi-row" aria-label="Chiffres clés">
+
+    <div class="kpi kpi--navy">
+      <div class="kpi__icon"><mat-icon aria-hidden="true">meeting_room</mat-icon></div>
+      <div class="kpi__body">
+        @if (!loaded()) { <span class="kpi__val--sk"></span> }
+        @else {
+          <span class="kpi__val">{{ sallesOccupees() }}<span class="kpi__total"> / {{ totalSalles() }}</span></span>
+        }
+        <span class="kpi__label">Salles occupées</span>
+        <div class="kpi__bar"><div class="kpi__bar-fill" [style.width.%]="tauxOccupation()"></div></div>
+        <span class="kpi__pct">{{ tauxOccupation() }}%</span>
+      </div>
+    </div>
+
+    <div class="kpi kpi--green">
+      <div class="kpi__icon"><mat-icon aria-hidden="true">check_circle</mat-icon></div>
+      <div class="kpi__body">
+        @if (!loaded()) { <span class="kpi__val--sk"></span> }
+        @else { <span class="kpi__val">{{ sallesLibres() }}</span> }
+        <span class="kpi__label">Salles libres</span>
+        <div class="kpi__bar">
+          <div class="kpi__bar-fill" [style.width.%]="totalSalles() > 0 ? (sallesLibres() / totalSalles()) * 100 : 0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi kpi--orange">
+      <div class="kpi__icon"><mat-icon aria-hidden="true">event</mat-icon></div>
+      <div class="kpi__body">
+        @if (!loaded()) { <span class="kpi__val--sk"></span> }
+        @else { <span class="kpi__val">{{ aVenir() }}</span> }
+        <span class="kpi__label">Réservations à venir</span>
+        <div class="kpi__bar">
+          <div class="kpi__bar-fill" [style.width.%]="totalSalles() > 0 ? (aVenir() / totalSalles()) * 100 : 0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi kpi--purple">
+      <div class="kpi__icon">
+        <mat-icon aria-hidden="true">notifications</mat-icon>
+        @if (sallesOccupees() > 0) { <span class="kpi__notif-dot"></span> }
+      </div>
+      <div class="kpi__body">
+        @if (planningData() === null) { <span class="kpi__val--sk"></span> }
+        @else { <span class="kpi__val">{{ sallesOccupees() }}</span> }
+        <span class="kpi__label">Alerte aujourd'hui</span>
+        <div class="kpi__bar"><div class="kpi__bar-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── Occupation en temps réel (US19) ──────────────────────────── -->
+  <section class="occ-section" aria-labelledby="occupation-title">
+    <div class="occ-section__inner">
+
+      <!-- Left : title + salle grid -->
+      <div class="occ-left">
+        <div class="occ-left__head">
+          <h2 class="section-title" id="occupation-title">
+            <mat-icon aria-hidden="true">show_chart</mat-icon>
+            Occupation des salles en temps réel
+          </h2>
+          <div class="section-actions">
+            @if (lastRefresh()) {
+              <span class="refresh-ts">
+                Mise à jour : {{ lastRefresh() }}
+                <button type="button" class="refresh-btn" (click)="chargerOccupation()" aria-label="Actualiser">
+                  <mat-icon aria-hidden="true">refresh</mat-icon>
+                </button>
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="salle-grid">
+          @if (occupationData() === null && !occupationError()) {
+            @for (i of [1,2,3,4,5]; track i) {
+              <div class="salle-card salle-card--sk">
+                <div class="sk-img"></div>
+                <div class="sk-body">
+                  <span class="sk-line" style="width:55%"></span>
+                  <span class="sk-line" style="width:38%"></span>
+                </div>
+              </div>
+            }
+          } @else {
+            @for (s of occupationData() ?? []; track s.salleId) {
+              <article class="salle-card" [attr.data-s]="s.statut.toLowerCase()">
+                <!-- Photo header -->
+                <div class="salle-card__photo">
+                  @if (sallePhotoUrl(s.salleId); as photoUrl) {
+                    <img class="salle-card__image" [src]="photoUrl" [alt]="'Photo de la salle ' + s.salleNom" loading="lazy" />
+                  } @else {
+                    <div class="salle-card__photo-placeholder" role="img" [attr.aria-label]="'Photo non renseignée pour ' + s.salleNom">
+                      <mat-icon aria-hidden="true">meeting_room</mat-icon>
+                      <span>Photo non renseignée</span>
+                    </div>
+                  }
+                  <div class="salle-card__photo-overlay"></div>
+                  <h3 class="salle-card__photo-name">{{ s.salleNom }}</h3>
+                  <span class="salle-card__badge" [attr.data-s]="s.statut.toLowerCase()">
+                    <span class="badge-dot"></span>
+                    {{ OCCUPATION_LABELS[s.statut] }}
+                  </span>
+                </div>
+
+                <div class="salle-card__body">
+                  @if (s.statut === 'OCCUPEE') {
+                    <p class="salle-card__info">Jusqu'à {{ s.heureFinActuelle }}</p>
+                  }
+                  @if (s.statut === 'RESERVATION_A_VENIR') {
+                    <p class="salle-card__info">À partir de {{ s.heureDebutProchaine }}</p>
+                  }
+                  @if (s.statut === 'LIBRE') {
+                    <p class="salle-card__info salle-card__info--libre">Disponible</p>
+                  }
+                  <p class="salle-card__meta">
+                    <mat-icon aria-hidden="true">group</mat-icon>{{ s.capacite }}&nbsp;pers.
+                  </p>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty-msg"><mat-icon aria-hidden="true">meeting_room</mat-icon>Aucune salle active.</p>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Right : donut chart -->
+      @if (loaded() && totalSalles() > 0) {
+        <aside class="repartition" aria-label="Répartition des salles">
+          <h3 class="repartition__title">Répartition des salles</h3>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 120 120" class="donut" role="img" aria-label="Diagramme d'occupation">
+              <circle cx="60" cy="60" r="45" fill="none" stroke="var(--c-border)" stroke-width="14"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="var(--c-success)" stroke-width="14"
+                      [attr.stroke-dasharray]="donutLibreDash()"
+                      stroke-dashoffset="0"
+                      transform="rotate(-90 60 60)" class="donut__seg"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="var(--c-brand-navy)" stroke-width="14"
+                      [attr.stroke-dasharray]="donutAVenirDash()"
+                      [attr.stroke-dashoffset]="donutAVenirOffset()"
+                      transform="rotate(-90 60 60)" class="donut__seg"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#e65100" stroke-width="14"
+                      [attr.stroke-dasharray]="donutOccupeesDash()"
+                      [attr.stroke-dashoffset]="donutOccupeesOffset()"
+                      transform="rotate(-90 60 60)" class="donut__seg"/>
+              <text x="60" y="55" class="donut__pct" text-anchor="middle" dominant-baseline="middle">{{ tauxOccupation() }}%</text>
+              <text x="60" y="72" class="donut__label" text-anchor="middle">Occupées</text>
+            </svg>
+          </div>
+          <ul class="legend">
+            <li class="legend__item"><span class="legend__dot legend__dot--red"></span>Occupées <strong>{{ sallesOccupees() }}</strong></li>
+            <li class="legend__item"><span class="legend__dot legend__dot--green"></span>Libres <strong>{{ sallesLibres() }}</strong></li>
+            <li class="legend__item"><span class="legend__dot legend__dot--navy"></span>À venir <strong>{{ aVenir() }}</strong></li>
+          </ul>
+        </aside>
+      }
+
+    </div>
+  </section>
+
+  <!-- ── Planning + Activité récente + Actions rapides ───────────────── -->
+  <div class="bottom-row">
+
+    <!-- Planning du jour (US18) -->
+    <section class="panel panel--planning" aria-labelledby="planning-title">
+      <div class="panel__head">
+        <h2 class="section-title" id="planning-title">
+          <mat-icon aria-hidden="true">calendar_today</mat-icon>
+          Planning du jour par salle
+        </h2>
+        <div class="section-actions">
+          <select class="filter-sel" [value]="filterSalle()"
+                  (change)="filterSalle.set($any($event.target).value)" aria-label="Filtrer par salle">
+            <option value="">Toutes les salles</option>
+            @for (s of sallesOptions(); track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+          <a class="btn-link" routerLink="/suivi/planning">
+            Voir tout <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </div>
+      </div>
+
+      @if (planningData() === null && !planningError()) {
+        <div class="table-sk">
+          @for (i of [1,2,3,4,5]; track i) { <div class="table-sk__row"></div> }
+        </div>
+      } @else if (creneauxFiltres().length === 0) {
+        <p class="panel__empty">
+          <mat-icon aria-hidden="true">event_available</mat-icon>
+          Aucune réservation confirmée pour aujourd'hui.
+        </p>
+      } @else {
+        <div class="table-wrap">
+          <table class="planning-table" role="table">
+            <thead>
+              <tr>
+                <th>Salle</th><th>Créneau horaire</th><th>Type</th>
+                <th>Utilisateur</th><th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of creneauxFiltres(); track c.reservationId) {
+                <tr [class.row--now]="isNow(c.heureDebut, c.heureFin)"
+                    [class.row--past]="isPast(c.heureFin)">
+                  <td><span class="cell-salle">{{ c.salleNom }}</span></td>
+                  <td class="cell-time">{{ c.heureDebut }} – {{ c.heureFin }}</td>
+                  <td>
+                    <span class="chip" [class.chip--groupe]="c.typeReservation === 'GROUPE'">
+                      {{ c.typeReservation === 'GROUPE' ? 'Groupe' : 'Individuelle' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="cell-user">{{ c.inscritNom }}</span>
+                    @if (c.inscritProfil) {
+                      <small>{{ PROFIL_LABELS[c.inscritProfil] ?? c.inscritProfil }}</small>
+                    }
+                  </td>
+                  <td>
+                    @if (isNow(c.heureDebut, c.heureFin)) {
+                      <span class="chip chip--occupee">Occupée</span>
+                    } @else if (isPast(c.heureFin)) {
+                      <span class="chip chip--libre">Libre</span>
+                    } @else {
+                      <span class="chip chip--avenir">À venir</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Activité récente + Actions rapides -->
+    <div class="right-col">
+
+      <!-- Activité récente -->
+      <section class="panel panel--activite" aria-labelledby="activite-title">
+        <div class="panel__head">
+          <h2 class="section-title" id="activite-title">
+            <mat-icon aria-hidden="true">history</mat-icon>Activité récente
+          </h2>
+          <a class="btn-link" routerLink="/suivi/planning">
+            Voir plus <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </div>
+        <ul class="activite-list">
+          @if (activites().length === 0 && planningData() !== null) {
+            <li class="activite-list__empty">Aucune activité pour aujourd'hui.</li>
+          } @else if (planningData() === null) {
+            @for (i of [1,2,3]; track i) {
+              <li class="activite-item">
+                <span class="sk-circle"></span>
+                <div class="activite-item__body">
+                  <span class="sk-line" style="width:70%"></span>
+                  <span class="sk-line" style="width:50%; margin-top:4px;"></span>
+                </div>
+              </li>
+            }
+          } @else {
+            @for (a of activites(); track $index) {
+              <li class="activite-item">
+                <div class="activite-item__timeline">
+                  <span class="activite-item__dot" [attr.data-color]="a.color"></span>
+                  @if (!$last) { <span class="activite-item__line"></span> }
+                </div>
+                <div class="activite-item__content">
+                  <div class="activite-item__row">
+                    <strong>{{ a.titre }}</strong>
+                    <span class="activite-item__heure">{{ a.heure }}</span>
+                  </div>
+                  <small>{{ a.detail }}</small>
+                </div>
+              </li>
+            }
+          }
+        </ul>
+      </section>
+
+      <!-- Actions rapides -->
+      <section class="panel panel--actions" aria-labelledby="actions-title">
+        <div class="panel__head panel__head--actions">
+          <span class="actions-flash"><mat-icon aria-hidden="true">bolt</mat-icon></span>
+          <h2 class="section-title" id="actions-title">Actions rapides</h2>
+        </div>
+        <ul class="actions">
+          <li>
+            <a class="action action--navy" routerLink="/suivi/planning">
+              <span class="action__icon"><mat-icon>calendar_today</mat-icon></span>
+              Consulter le planning
+            </a>
+          </li>
+          <li>
+            <a class="action" routerLink="/suivi/occupation">
+              <span class="action__icon"><mat-icon>list_alt</mat-icon></span>
+              Voir les réservations
+            </a>
+          </li>
+          <li>
+            <a class="action" routerLink="/suivi/occupation">
+              <span class="action__icon"><mat-icon>meeting_room</mat-icon></span>
+              Gérer les salles
+            </a>
+          </li>
+          <li>
+            <a class="action" routerLink="/suivi/rapports">
+              <span class="action__icon"><mat-icon>insert_chart</mat-icon></span>
+              Générer un rapport
+            </a>
+          </li>
+        </ul>
+        @if (loaded()) {
+          <div class="assist-banner">
+            <mat-icon aria-hidden="true">calendar_today</mat-icon>
+            <div>
+              <p>Tout est sous contrôle&nbsp;!</p>
+              <small>Continuez votre suivi.</small>
+            </div>
+          </div>
+        }
+      </section>
+
+    </div>
+  </div>
+
+</div>

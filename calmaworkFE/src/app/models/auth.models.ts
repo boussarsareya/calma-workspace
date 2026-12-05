@@ -1,7 +1,7 @@
 export type Profil = 'ETUDIANT' | 'ELEVE_SECONDAIRE' | 'DEVELOPPEUR' | 'ENTREPRENEUR';
 
 /** Rôle applicatif ; d'autres valeurs (GERANT, AGENT_SUIVI, AGENT_PAIEMENT) arriveront avec US03. */
-export type Role = 'INSCRIT' | 'GERANT' | 'AGENT_SUIVI' | 'AGENT_PAIEMENT';
+export type Role = 'INSCRIT' | 'GERANT' | 'AGENT_SUIVI' | 'AGENT_PAIEMENT' | 'PARENT';
 
 /** Libellés d'affichage des rôles. */
 export const ROLE_LABELS: Record<Role, string> = {
@@ -9,6 +9,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   GERANT: 'Gérant',
   AGENT_SUIVI: 'Agent de suivi',
   AGENT_PAIEMENT: 'Agent de paiement',
+  PARENT: 'Parent',
 };
 
 export interface ProfilOption {
@@ -65,6 +66,8 @@ export interface LoginRequest {
 export interface UserSummary {
   id: number;
   nom: string;
+  /** Absent des sessions ouvertes avant son ajout : utiliser `nom` à défaut. */
+  prenom?: string;
   profil: Profil;
   role: Role;
 }

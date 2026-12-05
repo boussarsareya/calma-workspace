@@ -50,10 +50,27 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // préflight CORS
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/salles", "/api/public/tarifs").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/salles/*/photos/*/content").permitAll()
                         // Cloisonnement par préfixe d'URL (complété par @PreAuthorize sur les contrôleurs)
                         .requestMatchers("/api/gerant/**").hasRole(Role.GERANT.name())
                         .requestMatchers("/api/suivi/**").hasRole(Role.AGENT_SUIVI.name())
                         .requestMatchers("/api/paiement/**").hasRole(Role.AGENT_PAIEMENT.name())
+                        // US2 : autorisation parentale via jeton — accessible sans compte ni JWT
+                        .requestMatchers("/api/autorisations/public/**").permitAll()
+                        // US20 : accessible aussi au gérant pour consulter les impayés
+                        .requestMatchers(HttpMethod.GET, "/api/paiements/impayees")
+                                .hasAnyRole(Role.AGENT_PAIEMENT.name(), Role.GERANT.name())
+                        .requestMatchers("/api/paiements/**").hasRole(Role.AGENT_PAIEMENT.name())
+                        // US06 : règles de réservation lisibles par tout utilisateur connecté, modifiables par le gérant
+                        .requestMatchers(HttpMethod.GET, "/api/regles-reservation/**").authenticated()
+                        .requestMatchers("/api/regles-reservation/**").hasRole(Role.GERANT.name())
+                        // US14 : tarifs lisibles par tout utilisateur connecté, modifiables par le gérant
+                        .requestMatchers(HttpMethod.GET, "/api/tarifs/**").authenticated()
+                        .requestMatchers("/api/tarifs/**").hasRole(Role.GERANT.name())
+                        // US09 : seule une personne inscrite réserve ; le catalogue complet reste réservé aux connectés
+                        .requestMatchers("/api/reservations/**").hasRole(Role.INSCRIT.name())
+                        .requestMatchers(HttpMethod.GET, "/api/salles/**").authenticated()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, blacklist, userRepository),
                         UsernamePasswordAuthenticationFilter.class);

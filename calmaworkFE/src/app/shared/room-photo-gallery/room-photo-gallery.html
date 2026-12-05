@@ -1,0 +1,64 @@
+<div class="gallery" [class.gallery--compact]="compact()" [attr.aria-label]="'Photos de ' + roomName()">
+  @if (activePhoto(); as photo) {
+    <figure class="gallery__figure">
+      <img [src]="imageUrl(photo.url)" [alt]="'Photo ' + (currentIndex() + 1) + ' de ' + roomName()" loading="lazy" />
+
+      @if (photos().length > 1) {
+        <button type="button" class="gallery__control gallery__control--previous" (click)="previous()"
+                [attr.aria-label]="'Photo précédente de ' + roomName()">
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        <button type="button" class="gallery__control gallery__control--next" (click)="next()"
+                [attr.aria-label]="'Photo suivante de ' + roomName()">
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      }
+
+      @if (photo.principale) {
+        <span class="gallery__primary">Photo principale</span>
+      }
+      <button type="button" class="gallery__fullscreen" (click)="fullscreen.set(true)"
+              [attr.aria-label]="'Afficher la photo de ' + roomName() + ' en plein écran'">
+        <mat-icon aria-hidden="true">fullscreen</mat-icon>
+      </button>
+      <figcaption class="visually-hidden">{{ photo.nomFichier }} · {{ currentIndex() + 1 }} sur {{ photos().length }}</figcaption>
+    </figure>
+
+    @if (!compact() && photos().length > 1) {
+      <div class="gallery__thumbnails" role="group" [attr.aria-label]="'Miniatures des photos de ' + roomName()">
+        @for (thumbnail of photos(); track thumbnail.id; let i = $index) {
+          <button type="button" class="gallery__thumbnail" [class.is-active]="i === currentIndex()" (click)="select(i)"
+                  [attr.aria-label]="'Afficher la photo ' + (i + 1) + ' de ' + roomName()"
+                  [attr.aria-pressed]="i === currentIndex()">
+            <img [src]="imageUrl(thumbnail.url)" alt="" loading="lazy" />
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <div class="gallery__empty" role="img" [attr.aria-label]="'Aucune photo enregistrée pour ' + roomName()">
+      <mat-icon aria-hidden="true">meeting_room</mat-icon>
+      @if (!compact()) { <span>Aucune photo disponible</span> }
+    </div>
+  }
+
+  @if (fullscreen() && activePhoto(); as photo) {
+    <div class="gallery__overlay" role="dialog" aria-modal="true" [attr.aria-label]="'Photo de ' + roomName()"
+         (keydown.escape)="fullscreen.set(false)">
+      <button type="button" class="gallery__close" (click)="fullscreen.set(false)" aria-label="Fermer le plein écran">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+      @if (photos().length > 1) {
+        <button type="button" class="gallery__control gallery__control--previous" (click)="previous()" aria-label="Photo précédente">
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+      }
+      <img class="gallery__full-image" [src]="imageUrl(photo.url)" [alt]="'Photo de ' + roomName()" />
+      @if (photos().length > 1) {
+        <button type="button" class="gallery__control gallery__control--next" (click)="next()" aria-label="Photo suivante">
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      }
+    </div>
+  }
+</div>

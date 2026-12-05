@@ -1,0 +1,84 @@
+<div class="brand-ui container page secondary-dash">
+  <header class="secondary-hero">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Espace révisions</p>
+      <h1>Bonjour {{ firstName() }} !</h1>
+      <p>Un espace calme pour apprendre, réviser et avancer à votre rythme.</p>
+      <a class="btn btn--cta" routerLink="/reserver">
+        <mat-icon aria-hidden="true">add</mat-icon> Trouver une salle
+      </a>
+    </div>
+    <div class="secondary-hero__illustration" aria-hidden="true">
+      <mat-icon>auto_stories</mat-icon>
+      <span>Un pas à la fois</span>
+    </div>
+  </header>
+
+  <section class="secondary-stats" aria-label="Résumé de votre espace">
+    <article class="cw-card">
+      <span class="secondary-stats__icon"><mat-icon aria-hidden="true">event_upcoming</mat-icon></span>
+      <div><p>Prochaines réservations</p><strong>{{ upcoming().length }}</strong></div>
+    </article>
+    <article class="cw-card">
+      <span class="secondary-stats__icon secondary-stats__icon--secondary"><mat-icon aria-hidden="true">meeting_room</mat-icon></span>
+      <div><p>Salles disponibles</p><strong>{{ roomCount() ?? '—' }}</strong></div>
+    </article>
+    <article class="cw-card">
+      <span class="secondary-stats__icon secondary-stats__icon--accent"><mat-icon aria-hidden="true">family_restroom</mat-icon></span>
+      <div><p>Accords parentaux à suivre</p><strong>{{ waitingAuthorization() }}</strong></div>
+    </article>
+  </section>
+
+  <div class="secondary-content">
+    <section class="cw-card secondary-panel" aria-labelledby="secondary-bookings-title">
+      <header class="secondary-panel__head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Votre planning</p>
+          <h2 id="secondary-bookings-title">Vos prochaines séances</h2>
+        </div>
+        <a routerLink="/mes-reservations">Tout voir <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      </header>
+
+      @if (data.reservationsError()) {
+        <app-alert type="error">Impossible de charger vos réservations.</app-alert>
+        <button class="btn btn--outline" type="button" (click)="data.load()">Réessayer</button>
+      } @else if (data.reservations(); as reservations) {
+        @for (reservation of upcoming(); track reservation.id) {
+          <article class="secondary-booking">
+            <div class="secondary-booking__date">{{ formatDate(reservation.date) }}</div>
+            <div class="secondary-booking__details">
+              <strong>{{ reservation.salleNom }}</strong>
+              <span>{{ reservation.heureDebut }} – {{ reservation.heureFin }} · {{ reservation.nombreParticipants }} participant{{ reservation.nombreParticipants === 1 ? '' : 's' }}</span>
+            </div>
+            <span class="cw-status"
+              [class.cw-status--warning]="reservation.statut === 'EN_ATTENTE_AUTORISATION'"
+              [class.cw-status--success]="reservation.statut === 'CONFIRMEE'"
+              [class.cw-status--neutral]="reservation.statut !== 'CONFIRMEE' && reservation.statut !== 'EN_ATTENTE_AUTORISATION'">
+              {{ reservation.statut === 'EN_ATTENTE_AUTORISATION' ? 'Accord en attente' : reservation.statut === 'CONFIRMEE' ? 'Confirmée' : 'À vérifier' }}
+            </span>
+          </article>
+        } @empty {
+          <div class="secondary-empty">
+            <mat-icon aria-hidden="true">event_available</mat-icon>
+            <strong>Pas encore de séance prévue</strong>
+            <span>Choisissez une salle et un créneau pour commencer.</span>
+            <a routerLink="/reserver">Voir les salles</a>
+          </div>
+        }
+      } @else {
+        <div class="secondary-loading"><mat-progress-spinner mode="indeterminate" [diameter]="28" aria-label="Chargement des réservations" /></div>
+      }
+    </section>
+
+    <aside class="cw-card secondary-help">
+      <span class="secondary-help__icon"><mat-icon aria-hidden="true">shield</mat-icon></span>
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Pour les élèves mineurs</p>
+      <h2>L’autorisation parentale, en toute simplicité</h2>
+      <p>Retrouvez ici l’état de vos demandes et les réponses de vos parents.</p>
+      <a routerLink="/mes-autorisations">Consulter mes autorisations <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    </aside>
+  </div>
+
+  <app-rooms-gallery-section title="Salles pour réviser et apprendre" [rooms]="data.rooms()"
+                             [error]="data.roomsError()" (retry)="data.load()" />
+</div>
