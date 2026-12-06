@@ -32,6 +32,11 @@
     object-fit: cover;
     transition: transform 0.6s ease;
   }
+
+  app-room-photo-gallery {
+    position: absolute;
+    inset: 0;
+  }
 }
 
 .card__status {
@@ -98,7 +103,7 @@
 
   strong {
     font-family: var(--font-heading);
-    font-size: 1.35rem;
+    font-size: var(--fs-sm);
   }
 
   span {

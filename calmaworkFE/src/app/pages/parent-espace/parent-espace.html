@@ -1,0 +1,71 @@
+<section class="pe">
+  <header class="pe__head">
+    <h1>{{ vue === 'dashboard' ? 'Espace parent' : 'Autorisations' }}</h1>
+    <p>
+      {{ vue === 'dashboard'
+        ? 'Les réservations faites par vos enfants et les demandes qui attendent votre accord.'
+        : 'Acceptez ou refusez les réservations de vos enfants.' }}
+    </p>
+  </header>
+
+  @if (loading()) {
+    <div class="pe__state"><mat-spinner diameter="32" /></div>
+  } @else if (error(); as msg) {
+    <div class="pe__state pe__state--error" role="alert">
+      {{ msg }} <button type="button" (click)="charger()">Réessayer</button>
+    </div>
+  } @else {
+    @if (vue === 'dashboard') {
+      <div class="pe__stats">
+        <div class="pe__stat"><strong>{{ enfants() }}</strong><span>Enfant(s)</span></div>
+        <div class="pe__stat pe__stat--warn"><strong>{{ enAttente().length }}</strong><span>À autoriser</span></div>
+        <div class="pe__stat"><strong>{{ confirmees() }}</strong><span>Réservations confirmées</span></div>
+      </div>
+    }
+
+    @if (actionError(); as msg) {
+      <div class="pe__state pe__state--error" role="alert">{{ msg }}</div>
+    }
+
+    <h2 id="a-traiter">À traiter ({{ enAttente().length }})</h2>
+    @if (enAttente().length === 0) {
+      <p class="pe__empty">Aucune demande en attente.</p>
+    }
+    @for (d of enAttente(); track d.id) {
+      <article class="pe__card pe__card--pending">
+        <div class="pe__card-main">
+          <h3>{{ d.enfantPrenom }} {{ d.enfantNom }}</h3>
+          <p>{{ d.salleNom }} · {{ dateFr(d.date) }} · {{ d.heureDebut }} – {{ d.heureFin }}</p>
+          <p class="pe__muted">Répondre avant le {{ d.dateExpiration }}</p>
+        </div>
+        <div class="pe__actions">
+          <button type="button" class="pe__btn pe__btn--ok" [disabled]="enCours() === d.id"
+                  (click)="decider(d, 'APPROUVEE')">
+            <mat-icon aria-hidden="true">check</mat-icon> Accepter
+          </button>
+          <button type="button" class="pe__btn pe__btn--no" [disabled]="enCours() === d.id"
+                  (click)="decider(d, 'REFUSEE')">
+            <mat-icon aria-hidden="true">close</mat-icon> Refuser
+          </button>
+        </div>
+      </article>
+    }
+
+    <h2>Réservations de mes enfants</h2>
+    @if (autres().length === 0) {
+      <p class="pe__empty">Aucune réservation pour le moment.</p>
+    }
+    @for (d of autres(); track d.id) {
+      <article class="pe__card">
+        <div class="pe__card-main">
+          <h3>{{ d.enfantPrenom }} {{ d.enfantNom }}</h3>
+          <p>{{ d.salleNom }} · {{ dateFr(d.date) }} · {{ d.heureDebut }} – {{ d.heureFin }}</p>
+          @if (d.commentaire) { <p class="pe__muted">« {{ d.commentaire }} »</p> }
+        </div>
+        <span class="pe__badge pe__badge--{{ statut(d).color }}">
+          <mat-icon aria-hidden="true">{{ statut(d).icon }}</mat-icon> {{ statut(d).label }}
+        </span>
+      </article>
+    }
+  }
+</section>

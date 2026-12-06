@@ -1,0 +1,70 @@
+<div class="brand-ui container page business-dash">
+  <header class="business-hero">
+    <div>
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Espace professionnel</p>
+      <h1>Bonjour {{ firstName() }}, faisons avancer vos projets.</h1>
+      <p>Organisez vos réunions et retrouvez vos réservations professionnelles au même endroit.</p>
+      <a class="btn btn--cta" routerLink="/reserver"><mat-icon aria-hidden="true">add</mat-icon> Organiser une réunion</a>
+    </div>
+    <div class="business-hero__mark" aria-hidden="true"><mat-icon>calendar_month</mat-icon><span>RÉUNIR · PLANIFIER · AVANCER</span></div>
+  </header>
+
+  <section class="business-stats" aria-label="Indicateurs professionnels">
+    <article class="cw-card"><span class="business-stat__icon"><mat-icon aria-hidden="true">groups</mat-icon></span><div><p>Réunions à venir</p><strong>{{ meetings().length }}</strong><small>{{ participants() }} places réservées</small></div></article>
+    <article class="cw-card"><span class="business-stat__icon business-stat__icon--accent"><mat-icon aria-hidden="true">payments</mat-icon></span><div><p>Paiements à suivre</p><strong>{{ unpaid().length }}</strong><small>{{ formatAmount(unpaidAmount()) }}</small></div></article>
+    <article class="cw-card"><span class="business-stat__icon business-stat__icon--secondary"><mat-icon aria-hidden="true">meeting_room</mat-icon></span><div><p>Salles disponibles</p><strong>{{ roomCount() ?? '—' }}</strong><small>Espaces actifs</small></div></article>
+  </section>
+
+  <div class="business-grid">
+    <section class="cw-card business-panel" aria-labelledby="business-meetings-title">
+      <header class="business-panel__head">
+        <div><p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Agenda professionnel</p><h2 id="business-meetings-title">Vos prochaines réservations</h2></div>
+        <a routerLink="/mes-reservations">Gérer l’agenda <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      </header>
+
+      @if (data.reservationsError()) {
+        <app-alert type="error">Impossible de charger vos réservations.</app-alert>
+        <button type="button" class="btn btn--outline" (click)="data.load()">Réessayer</button>
+      } @else if (data.reservations(); as reservations) {
+        @for (reservation of upcoming().slice(0, 4); track reservation.id) {
+          <article class="business-meeting">
+            <div class="business-meeting__date"><strong>{{ reservation.date.slice(8, 10) }}</strong><span>{{ formatDate(reservation.date).split(' ')[0] }}</span></div>
+            <div class="business-meeting__details">
+              <strong>{{ reservation.salleNom }}</strong>
+              <span>{{ formatDate(reservation.date) }} · {{ reservation.heureDebut }}–{{ reservation.heureFin }}</span>
+              <small><mat-icon aria-hidden="true">groups</mat-icon>{{ reservation.nombreParticipants }} participant{{ reservation.nombreParticipants === 1 ? '' : 's' }}</small>
+            </div>
+            <span class="cw-status"
+              [class.cw-status--warning]="reservation.statutPaiement === 'EN_ATTENTE'"
+              [class.cw-status--success]="reservation.statutPaiement === 'PAYE'"
+              [class.cw-status--neutral]="reservation.statutPaiement !== 'PAYE' && reservation.statutPaiement !== 'EN_ATTENTE'">
+              {{ reservation.statutPaiement === 'PAYE' ? 'Payée' : 'À régler' }}
+            </span>
+          </article>
+        } @empty {
+          <div class="business-empty"><mat-icon aria-hidden="true">event_note</mat-icon><strong>Aucune réunion programmée</strong><span>Réservez une salle pour votre prochain rendez-vous.</span><a routerLink="/reserver">Trouver une salle</a></div>
+        }
+      } @else {
+        <div class="business-empty"><mat-progress-spinner mode="indeterminate" [diameter]="28" aria-label="Chargement de l’agenda" /></div>
+      }
+    </section>
+
+    <aside class="business-side">
+      <section class="cw-card business-payment">
+        <span class="business-payment__icon"><mat-icon aria-hidden="true">account_balance_wallet</mat-icon></span>
+        <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Suivi financier</p>
+        <h2>Restez maître de votre budget</h2>
+        <p>Consultez le statut de paiement de chaque réservation dans votre historique.</p>
+        <a routerLink="/mes-reservations">Voir les transactions <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      </section>
+      <section class="cw-card business-shortcuts">
+        <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Accès rapide</p>
+        <a routerLink="/reserver"><mat-icon aria-hidden="true">meeting_room</mat-icon><span>Réserver une salle de réunion</span><mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        <a routerLink="/mes-reservations"><mat-icon aria-hidden="true">history</mat-icon><span>Historique des réservations</span><mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      </section>
+    </aside>
+  </div>
+
+  <app-rooms-gallery-section title="Espaces pour vos réunions" [rooms]="data.rooms()"
+                             [error]="data.roomsError()" (retry)="data.load()" />
+</div>

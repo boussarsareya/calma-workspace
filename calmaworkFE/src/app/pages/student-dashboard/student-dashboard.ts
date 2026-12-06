@@ -1,4 +1,3 @@
-import { NgOptimizedImage } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,13 +13,13 @@ import {
   STATUT_PAIEMENT_LABELS,
   STATUT_RESERVATION_LABELS,
 } from '../../models/reservation.models';
-import { SALLE_IMAGES, SalleImage } from '../../models/salle-images';
 import { Salle } from '../../models/salle.models';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
 import { ReservationService } from '../../services/reservation.service';
 import { Alert } from '../../shared/alert/alert';
 import { ReservationDialog, ReservationDialogData } from '../../shared/reservation-dialog/reservation-dialog';
+import { RoomPhotoGallery } from '../../shared/room-photo-gallery/room-photo-gallery';
 import { ActivitePoint, ReservationsChart } from './reservations-chart/reservations-chart';
 
 /** Catégories de salles recommandées, par taille de groupe. */
@@ -31,21 +30,20 @@ interface Categorie {
   usage: string;
   min: number;
   max: number;
-  image: SalleImage;
 }
 
 const CATEGORIES: readonly Categorie[] = [
   {
     id: 'focus', titre: 'Salle Focus', capacite: '1–2 personnes', min: 1, max: 2,
-    usage: 'Concentration, révisions en solo ou en binôme.', image: SALLE_IMAGES.SALLE_INDIVIDUELLE,
+    usage: 'Concentration, révisions en solo ou en binôme.',
   },
   {
     id: 'collaboration', titre: 'Salle Collaboration', capacite: '3–8 personnes', min: 3, max: 8,
-    usage: 'Travail de groupe, projets et réunions.', image: SALLE_IMAGES.SALLE_REUNION,
+    usage: 'Travail de groupe, projets et réunions.',
   },
   {
     id: 'formation', titre: 'Salle Formation', capacite: '9–20 personnes', min: 9, max: 20,
-    usage: 'Ateliers, formations et présentations.', image: SALLE_IMAGES.SALLE_FORMATION_GROUPE,
+    usage: 'Ateliers, formations et présentations.',
   },
 ];
 
@@ -66,7 +64,7 @@ const NB_MOIS = 6;
  */
 @Component({
   selector: 'app-student-dashboard',
-  imports: [NgOptimizedImage, RouterLink, MatIconModule, MatProgressSpinnerModule, Alert, ReservationsChart],
+  imports: [RouterLink, MatIconModule, MatProgressSpinnerModule, Alert, ReservationsChart, RoomPhotoGallery],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss',
 })
@@ -79,7 +77,6 @@ export class StudentDashboard {
 
   protected readonly statutLabels = STATUT_RESERVATION_LABELS;
   protected readonly paiementLabels = STATUT_PAIEMENT_LABELS;
-  protected readonly salleImages = SALLE_IMAGES;
   protected readonly formatDuree = formatDuree;
 
   protected readonly prenom = computed(() => this.auth.currentUser()?.prenom || this.auth.currentUser()?.nom || '');
@@ -91,6 +88,7 @@ export class StudentDashboard {
   protected readonly data = signal<MesReservations | null>(null);
   protected readonly dataError = signal(false);
   protected readonly salles = signal<Salle[] | null>(null);
+  protected readonly featuredSalle = computed(() => this.salles()?.[0] ?? null);
   protected readonly sallesError = signal(false);
   protected readonly disponibilites = signal<Record<number, Disponibilite>>({});
 
@@ -207,6 +205,10 @@ export class StudentDashboard {
 
   protected dispo(salle: Salle): Disponibilite {
     return this.disponibilites()[salle.id] ?? { etat: 'chargement' };
+  }
+
+  protected salleForReservation(salleId: number): Salle | null {
+    return this.salles()?.find((salle) => salle.id === salleId) ?? null;
   }
 
   /** Disponibilité du jour (créneaux valides US13) pour les salles recommandées. */

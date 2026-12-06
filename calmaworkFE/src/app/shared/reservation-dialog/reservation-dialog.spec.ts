@@ -11,7 +11,7 @@ import { ReservationDialog, ReservationDialogData } from './reservation-dialog';
 
 const SALLE: Salle = {
   id: 3, nom: 'Salle Atlas', capacite: 6, type: 'SALLE_REVISION', typeLibelle: 'Salle de révision',
-  equipements: [], actif: true, dateCreation: '2026-01-10T10:00:00',
+  equipements: [], actif: true, dateCreation: '2026-01-10T10:00:00', photos: [],
 };
 const JOUR = '2030-03-15';
 const CRENEAUX_URL = `${API_BASE_URL}/salles/3/creneaux-valides`;

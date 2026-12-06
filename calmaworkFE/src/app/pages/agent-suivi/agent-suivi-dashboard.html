@@ -1,0 +1,156 @@
+<div class="dash">
+
+  <!-- Welcome -->
+  <section class="welcome" aria-labelledby="welcome-title">
+    <div class="welcome__copy">
+      <p class="welcome__eyebrow">
+        <mat-icon aria-hidden="true">today</mat-icon>
+        {{ today }}
+      </p>
+      <h1 class="welcome__title" id="welcome-title">
+        Bonjour, <span class="nowrap">{{ prenom() }}&nbsp;!</span>
+      </h1>
+      <p class="welcome__text">
+        Consultez le planning du jour pour accueillir et orienter les inscrits vers leurs salles réservées.
+      </p>
+      <a class="btn-cta" routerLink="/planning">
+        Voir le planning complet <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </div>
+    <div class="welcome__badge" aria-hidden="true">
+      <span class="welcome__badge-icon"><mat-icon>fact_check</mat-icon></span>
+    </div>
+  </section>
+
+  @if (loadError(); as message) {
+    <app-alert type="error">{{ message }}</app-alert>
+  }
+
+  <!-- Stat cards -->
+  <section class="stats" aria-label="Chiffres clés du jour">
+    <app-stat-card icon="meeting_room"   label="Salles actives"   [value]="totalSalles()"   tone="navy" />
+    <app-stat-card icon="event_note"     label="Salles occupées"  [value]="sallesOccupees()" tone="navy" />
+    <app-stat-card icon="schedule"       label="Créneaux ce jour" [value]="totalCreneaux()"  tone="orange" />
+    <app-stat-card icon="hourglass_top"  label="À encaisser"      [value]="aEncaisser()"     tone="orange" />
+  </section>
+
+  <!-- Timeline des créneaux + actions rapides -->
+  <div class="grid">
+
+    <!-- Créneaux du jour -->
+    <section class="panel" aria-labelledby="timeline-title">
+      <h2 class="panel__title" id="timeline-title">
+        <mat-icon aria-hidden="true">timeline</mat-icon>
+        Créneaux du jour
+        @if (totalCreneaux() !== null) {
+          <span class="panel__count">{{ totalCreneaux() }}</span>
+        }
+      </h2>
+
+      @if (planningData() === null && !loadError()) {
+        <ul class="timeline skeleton-list">
+          @for (i of [1,2,3,4]; track i) {
+            <li class="timeline__item">
+              <span class="skeleton skeleton--line"></span>
+            </li>
+          }
+        </ul>
+      } @else if (prochains().length === 0) {
+        <p class="panel__empty">
+          <mat-icon aria-hidden="true">event_available</mat-icon>
+          Aucune réservation confirmée pour aujourd'hui.
+        </p>
+      } @else {
+        <ul class="timeline">
+          @for (c of prochains(); track c.reservationId) {
+            <li class="timeline__item"
+                [class.timeline__item--now]="isNow(c.heureDebut, c.heureFin)"
+                [class.timeline__item--past]="isPast(c.heureFin)">
+              <!-- Heure -->
+              <div class="timeline__time">
+                <span class="timeline__heure">{{ c.heureDebut }}</span>
+                <span class="timeline__sep">–</span>
+                <span class="timeline__heure">{{ c.heureFin }}</span>
+              </div>
+
+              <!-- Salle + Inscrit -->
+              <div class="timeline__body">
+                <span class="timeline__salle">
+                  <mat-icon aria-hidden="true">meeting_room</mat-icon>{{ c.salleNom }}
+                </span>
+                <strong class="timeline__inscrit">{{ c.inscritNom }}</strong>
+                @if (c.inscritProfil) {
+                  <span class="timeline__profil">{{ PROFIL_LABELS[c.inscritProfil] ?? c.inscritProfil }}</span>
+                }
+              </div>
+
+              <!-- Badges -->
+              <div class="timeline__badges">
+                @if (c.typeReservation === 'GROUPE') {
+                  <span class="chip chip--accent">
+                    <mat-icon aria-hidden="true">group</mat-icon>{{ c.nombreParticipants }} pers.
+                  </span>
+                }
+                @if (c.statutPaiement === 'PAYE') {
+                  <span class="chip chip--success">
+                    <mat-icon aria-hidden="true">check_circle</mat-icon>Payé
+                  </span>
+                } @else {
+                  <span class="chip chip--warn">
+                    <mat-icon aria-hidden="true">hourglass_top</mat-icon>À encaisser
+                  </span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if ((creneauxDuJour().length) > 6) {
+          <a class="panel__more" routerLink="/planning">
+            + {{ creneauxDuJour().length - 6 }} autre{{ creneauxDuJour().length - 6 > 1 ? 's' : '' }} créneau{{ creneauxDuJour().length - 6 > 1 ? 'x' : '' }}
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        }
+      }
+    </section>
+
+    <!-- Actions rapides -->
+    <section class="panel panel--actions" aria-labelledby="actions-title">
+      <h2 class="panel__title" id="actions-title">
+        <mat-icon aria-hidden="true">bolt</mat-icon> Actions rapides
+      </h2>
+      <ul class="actions">
+        <li>
+          <a class="action" routerLink="/planning">
+            <span class="action__icon"><mat-icon>today</mat-icon></span>
+            Planning du jour
+          </a>
+        </li>
+        <li>
+          <a class="action action--orange" [routerLink]="['/planning']" [queryParams]="{date: todayIso}">
+            <span class="action__icon"><mat-icon>event_note</mat-icon></span>
+            Réservations confirmées
+          </a>
+        </li>
+        <li>
+          <a class="action" routerLink="/profil">
+            <span class="action__icon"><mat-icon>account_circle</mat-icon></span>
+            Mon profil
+          </a>
+        </li>
+      </ul>
+
+      <!-- Promo encaissement -->
+      @if (aEncaisser() && aEncaisser()! > 0) {
+        <div class="alert-banner">
+          <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+          <span>
+            <strong>{{ aEncaisser() }}</strong>
+            créneau{{ aEncaisser()! > 1 ? 'x' : '' }} en attente de paiement aujourd'hui.
+          </span>
+        </div>
+      }
+    </section>
+
+  </div>
+</div>

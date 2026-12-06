@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, Input, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -8,7 +8,8 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { PROFIL_OPTIONS, ROLE_LABELS } from '../../models/auth.models';
 import { Reservation } from '../../models/reservation.models';
 import { AuthService } from '../../services/auth.service';
-import { ReservationService } from '../../services/reservation.service';
+import { NotificationItem } from '../../models/notification.models';
+import { NotificationApiService } from '../../services/notification-api.service';
 import { Logo } from '../../shared/logo/logo';
 import { NAV_ITEMS } from './nav-items';
 
@@ -29,16 +30,22 @@ const RAPPEL_MS = 48 * 3600 * 1000;
 })
 export class Navbar {
   private readonly authService = inject(AuthService);
-  private readonly reservationService = inject(ReservationService);
+  private readonly notificationService = inject(NotificationApiService);
   private readonly router = inject(Router);
 
   protected readonly isAuthenticated = this.authService.isAuthenticated;
   protected readonly user = this.authService.currentUser;
+  @Input() showNavigation = true;
 
   /** Liens visibles pour le rôle de l'utilisateur connecté. */
   protected readonly items = computed(() => {
     const role = this.user()?.role;
-    return NAV_ITEMS.filter((item) => !item.roles || (role !== undefined && item.roles.includes(role)));
+    const profil = this.user()?.profil;
+    return NAV_ITEMS.filter(
+      (item) =>
+        (!item.roles || (role !== undefined && item.roles.includes(role))) &&
+        (!item.profils || (profil != null && item.profils.includes(profil))),
+    );
   });
 
   /** Prénom (ou nom pour une session ouverte avant l'ajout du prénom). */
@@ -65,14 +72,22 @@ export class Navbar {
   protected readonly isInscrit = computed(() => this.user()?.role === 'INSCRIT');
 
   /** null : pas encore chargées (chargement à l'ouverture du menu). */
-  protected readonly notifications = signal<NavNotification[] | null>(null);
+  protected readonly notifications = signal<NotificationItem[] | null>(null);
   protected readonly notificationsError = signal(false);
+  protected readonly unreadCount = signal(0);
 
-  /** Rappels calculés à partir des réservations à venir : début proche, paiement en attente. */
+  constructor() {
+    if (this.isInscrit()) this.refreshUnreadCount();
+  }
+
+  /** Charge l'historique persistant de l'utilisateur et le compteur non lu. */
   protected loadNotifications(): void {
     this.notificationsError.set(false);
-    this.reservationService.mesReservations().subscribe({
-      next: ({ aVenir }) => this.notifications.set(buildNotifications(aVenir, Date.now())),
+    this.notificationService.inbox().subscribe({
+      next: (notifications) => {
+        this.notifications.set(notifications);
+        this.refreshUnreadCount();
+      },
       error: () => {
         this.notifications.set([]);
         this.notificationsError.set(true);
@@ -80,8 +95,39 @@ export class Navbar {
     });
   }
 
+  protected openNotification(notification: NotificationItem): void {
+    if (!notification.read) {
+      this.notificationService.markRead(notification.id).subscribe({
+        next: () => {
+          notification.read = true;
+          this.unreadCount.update((count) => Math.max(0, count - 1));
+        },
+        error: () => this.notificationsError.set(true),
+      });
+    }
+    if (notification.reservationId !== null) {
+      void this.router.navigate(['/mes-reservations'], {
+        fragment: `reservation-${notification.reservationId}`,
+      });
+    }
+  }
+
+  protected notificationIcon(type: string): string {
+    if (type.includes('CANCELLED')) return 'event_busy';
+    if (type.includes('REMINDER')) return 'alarm';
+    if (type.includes('MODIFIED')) return 'edit_calendar';
+    return 'event_available';
+  }
+
   protected logout(): void {
     this.authService.logout().subscribe(() => void this.router.navigate(['/login']));
+  }
+
+  private refreshUnreadCount(): void {
+    this.notificationService.unreadCount().subscribe({
+      next: (count) => this.unreadCount.set(count),
+      error: () => this.notificationsError.set(true),
+    });
   }
 }
 

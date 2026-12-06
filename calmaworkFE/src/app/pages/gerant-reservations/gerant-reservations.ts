@@ -1,118 +1,119 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { forkJoin } from 'rxjs';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 
-import { ApiError } from '../../models/auth.models';
-import { ReservationSupervision } from '../../models/reservation-supervision.models';
-import { Salle } from '../../models/salle.models';
-import { STATUT_PAIEMENT_LABELS, formatDateFr } from '../../models/reservation.models';
+import { GerantReservation } from '../../models/gerant-reservation.models';
+import {
+  STATUT_PAIEMENT_LABELS,
+  STATUT_RESERVATION_LABELS,
+  StatutPaiement,
+  StatutReservation,
+} from '../../models/reservation.models';
 import { formatMontant } from '../../models/tarif.models';
-import { ReservationSupervisionService } from '../../services/reservation-supervision.service';
-import { SalleService } from '../../services/salle.service';
+import { GerantReservationService } from '../../services/gerant-reservation.service';
 import { Alert } from '../../shared/alert/alert';
+import { EmptyState } from '../../shared/empty-state/empty-state';
+import { LoadingState } from '../../shared/loading-state/loading-state';
 import { PageHero } from '../../shared/page-hero/page-hero';
-import { ReservationDetailsDialog, ReservationDetailsDialogData } from './reservation-details-dialog/reservation-details-dialog';
+import { StatCard } from '../gerant-dashboard/stat-card/stat-card';
 
+type FiltreStatut = 'TOUS' | StatutReservation;
+type FiltrePaiement = 'TOUS' | StatutPaiement;
+
+/** US-gérant : tableau de bord de toutes les réservations avec filtres et statistiques. */
 @Component({
   selector: 'app-gerant-reservations',
-  imports: [MatIconModule, MatProgressSpinnerModule, Alert, PageHero],
+  imports: [
+    MatIconModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule,
+    RouterLink,
+    Alert,
+    EmptyState,
+    LoadingState,
+    PageHero,
+    StatCard,
+  ],
   templateUrl: './gerant-reservations.html',
   styleUrl: './gerant-reservations.scss',
 })
 export class GerantReservations {
-  private readonly reservationService = inject(ReservationSupervisionService);
-  private readonly salleService = inject(SalleService);
-  private readonly dialog = inject(MatDialog);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly service = inject(GerantReservationService);
 
-  protected readonly paiementLabels = STATUT_PAIEMENT_LABELS;
-  protected readonly formatDate = formatDateFr;
+  protected readonly reservations = signal<GerantReservation[] | null>(null);
+  protected readonly loadError = signal<string | null>(null);
+  protected readonly recherche = signal('');
+  protected readonly filtreStatut = signal<FiltreStatut>('TOUS');
+  protected readonly filtrePaiement = signal<FiltrePaiement>('TOUS');
+
+  protected readonly STATUT_LABELS = STATUT_RESERVATION_LABELS;
+  protected readonly PAIEMENT_LABELS = STATUT_PAIEMENT_LABELS;
   protected readonly formatMontant = formatMontant;
 
-  protected readonly reservations = signal<ReservationSupervision[] | null>(null);
-  protected readonly salles = signal<Salle[]>([]);
-  protected readonly loading = signal(true);
-  protected readonly errorMessage = signal<string | null>(null);
-  protected readonly date = signal('');
-  protected readonly salleId = signal('');
-  protected readonly inscrit = signal('');
-  protected readonly detailEnCours = signal<number | null>(null);
-  protected readonly hasFilters = computed(() => !!this.date() || !!this.salleId() || !!this.inscrit().trim());
+  protected readonly statutOptions: { value: FiltreStatut; label: string }[] = [
+    { value: 'TOUS', label: 'Tous' },
+    { value: 'CONFIRMEE', label: 'Confirmées' },
+    { value: 'ANNULEE', label: 'Annulées' },
+  ];
+
+  protected readonly paiementOptions: { value: FiltrePaiement; label: string }[] = [
+    { value: 'TOUS', label: 'Tous' },
+    { value: 'EN_ATTENTE', label: 'En attente' },
+    { value: 'PAYE', label: 'Payées' },
+  ];
+
+  protected readonly stats = computed(() => {
+    const list = this.reservations() ?? [];
+    return {
+      total: list.length,
+      confirmees: list.filter((r) => r.statut === 'CONFIRMEE').length,
+      aEncaisser: list.filter((r) => r.statut !== 'ANNULEE' && r.statutPaiement === 'EN_ATTENTE').length,
+      payees: list.filter((r) => r.statutPaiement === 'PAYE').length,
+    };
+  });
+
+  protected readonly reservationsFiltrees = computed(() => {
+    const q = this.recherche().toLowerCase().trim();
+    const st = this.filtreStatut();
+    const sp = this.filtrePaiement();
+
+    return (this.reservations() ?? []).filter((r) => {
+      if (st !== 'TOUS' && r.statut !== st) return false;
+      if (sp !== 'TOUS' && r.statutPaiement !== sp) return false;
+      if (!q) return true;
+      return (
+        r.salleNom.toLowerCase().includes(q) ||
+        r.inscritNom.toLowerCase().includes(q) ||
+        r.inscritEmail.toLowerCase().includes(q) ||
+        r.date.includes(q)
+      );
+    });
+  });
+
+  protected readonly activeFilterCount = computed(() =>
+    (this.filtreStatut() !== 'TOUS' ? 1 : 0) +
+    (this.filtrePaiement() !== 'TOUS' ? 1 : 0) +
+    (this.recherche().trim() !== '' ? 1 : 0),
+  );
 
   constructor() {
-    this.chargerInitialement();
+    this.charger();
   }
 
-  protected appliquerFiltres(): void {
-    this.loading.set(true);
+  protected charger(): void {
+    this.loadError.set(null);
     this.reservations.set(null);
-    this.errorMessage.set(null);
-    this.reservationService.rechercher({
-      date: this.date() || undefined,
-      salleId: this.salleId() ? Number(this.salleId()) : undefined,
-      inscrit: this.inscrit().trim() || undefined,
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (reservations) => {
-        this.reservations.set(reservations);
-        this.loading.set(false);
-      },
-      error: (error: HttpErrorResponse) => this.onLoadError(error),
+    this.service.list().subscribe({
+      next: (list) => this.reservations.set(list),
+      error: () => this.loadError.set('Impossible de charger les réservations.'),
     });
   }
 
   protected reinitialiserFiltres(): void {
-    this.date.set('');
-    this.salleId.set('');
-    this.inscrit.set('');
-    this.appliquerFiltres();
-  }
-
-  protected voirDetails(reservationId: number): void {
-    this.detailEnCours.set(reservationId);
-    this.errorMessage.set(null);
-    this.reservationService.obtenir(reservationId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (reservation) => {
-        this.detailEnCours.set(null);
-        this.dialog.open<ReservationDetailsDialog, ReservationDetailsDialogData>(ReservationDetailsDialog, {
-          data: { reservation },
-          panelClass: 'calma-details-dialog',
-          width: 'min(760px, 96vw)',
-          maxWidth: '96vw',
-        });
-      },
-      error: (error: HttpErrorResponse) => {
-        this.detailEnCours.set(null);
-        const body = error.error as Partial<ApiError> | null;
-        this.errorMessage.set(body?.message ?? 'Impossible de charger les détails de cette réservation.');
-      },
-    });
-  }
-
-  private chargerInitialement(): void {
-    this.errorMessage.set(null);
-    forkJoin({
-      reservations: this.reservationService.rechercher(),
-      salles: this.salleService.listSalles(),
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: ({ reservations, salles }) => {
-        this.reservations.set(reservations);
-        this.salles.set(salles);
-        this.loading.set(false);
-      },
-      error: (error: HttpErrorResponse) => this.onLoadError(error),
-    });
-  }
-
-  private onLoadError(error: HttpErrorResponse): void {
-    this.loading.set(false);
-    this.reservations.set([]);
-    const body = error.error as Partial<ApiError> | null;
-    this.errorMessage.set(error.status === 0
-      ? 'Impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.'
-      : body?.message ?? 'Impossible de charger les réservations.');
+    this.recherche.set('');
+    this.filtreStatut.set('TOUS');
+    this.filtrePaiement.set('TOUS');
   }
 }

@@ -13,6 +13,7 @@ import { NotificationService } from '../../services/notification.service';
 import { SalleService } from '../../services/salle.service';
 import { Alert } from '../../shared/alert/alert';
 import { PageHero } from '../../shared/page-hero/page-hero';
+import { RoomPhotoGallery } from '../../shared/room-photo-gallery/room-photo-gallery';
 import { StatCard } from '../gerant-dashboard/stat-card/stat-card';
 import { SalleEditDialog, SalleEditDialogData } from './salle-edit-dialog/salle-edit-dialog';
 
@@ -28,7 +29,7 @@ const VUE_KEY = 'calma.salles.vue';
  */
 @Component({
   selector: 'app-gerant-salles',
-  imports: [MatIconModule, MatTooltipModule, Alert, PageHero, StatCard],
+  imports: [MatIconModule, MatTooltipModule, Alert, PageHero, StatCard, RoomPhotoGallery],
   templateUrl: './gerant-salles.html',
   styleUrl: './gerant-salles.scss',
 })

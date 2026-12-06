@@ -1,0 +1,116 @@
+<div class="page-wrap">
+  <app-page-hero [eyebrow]="espaceGerant ? 'Gérant' : 'Mon espace'" eyebrowIcon="family_restroom"
+                 title="Autorisations parentales"
+                 [description]="espaceGerant
+                   ? 'Historique des demandes d\'autorisation des élèves mineurs. Les décisions appartiennent exclusivement aux parents.'
+                   : 'Suivez les demandes d\'autorisation envoyées à votre parent ou tuteur légal.'" />
+
+  <app-alert type="info" testId="historique-consultatif">
+    Historique consultatif : les décisions sont prises uniquement par le parent, depuis le lien reçu par e-mail.
+  </app-alert>
+
+  @if (loadError(); as message) {
+    <app-alert type="error" testId="load-error">{{ message }}</app-alert>
+    <button type="button" class="cw-btn cw-btn--ghost hist__retry" (click)="charger()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+    </button>
+  } @else if (demandes() === null) {
+    <app-loading-state label="Chargement de l'historique…" />
+  } @else {
+    <section class="stats" aria-label="Synthèse des demandes">
+      <div class="stat"><span>Total</span><strong>{{ stats().total }}</strong></div>
+      <div class="stat stat--warning"><span>En attente</span><strong>{{ stats().enAttente }}</strong></div>
+      <div class="stat stat--success"><span>Acceptées</span><strong>{{ stats().acceptees }}</strong></div>
+      <div class="stat stat--muted"><span>Refusées, expirées ou closes</span><strong>{{ stats().autres }}</strong></div>
+    </section>
+
+    <div class="hist__toolbar">
+      <label class="hist__search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input type="search" [placeholder]="espaceGerant ? 'Élève, salle…' : 'Salle…'"
+               [value]="recherche()" (input)="recherche.set($any($event.target).value)"
+               aria-label="Rechercher une demande" />
+      </label>
+
+      <label class="hist__date">
+        <mat-icon aria-hidden="true">calendar_today</mat-icon>
+        <input type="date" [value]="filtreDate()" (change)="filtreDate.set($any($event.target).value)"
+               aria-label="Filtrer par date de réservation" />
+      </label>
+
+      <fieldset class="seg" role="group" aria-label="Statut">
+        @for (opt of statutOptions; track opt.value) {
+          <button type="button" [class.is-on]="filtreStatut() === opt.value"
+                  [attr.aria-pressed]="filtreStatut() === opt.value"
+                  (click)="filtreStatut.set(opt.value)">{{ opt.label }}</button>
+        }
+      </fieldset>
+
+      <div class="hist__meta">
+        <span class="hist__count" role="status" aria-live="polite">
+          {{ demandesFiltrees().length }} / {{ demandes()?.length ?? 0 }}
+        </span>
+        @if (filtresActifs()) {
+          <button type="button" class="cw-btn cw-btn--ghost hist__reset" (click)="reinitialiserFiltres()">
+            <mat-icon aria-hidden="true">filter_alt_off</mat-icon> Réinitialiser
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (demandesFiltrees().length === 0) {
+      @if ((demandes()?.length ?? 0) === 0) {
+        <app-empty-state icon="family_restroom" title="Aucune demande"
+                         message="Aucune demande d'autorisation parentale n'a encore été envoyée." />
+      } @else {
+        <app-empty-state icon="search_off" title="Aucun résultat"
+                         message="Aucune demande ne correspond aux filtres actifs." />
+      }
+    } @else {
+      <div class="hist__table-wrap">
+        <table class="hist__table" aria-label="Historique des autorisations parentales">
+          <thead>
+            <tr>
+              <th scope="col">Élève</th>
+              <th scope="col">Salle</th>
+              <th scope="col">Date</th>
+              <th scope="col">Horaires</th>
+              <th scope="col">Demande envoyée</th>
+              <th scope="col">Réponse du parent</th>
+              <th scope="col">Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of demandesFiltrees(); track d.id) {
+              @let s = statutHistorique(d);
+              <tr class="hist__row">
+                <td><strong>{{ d.enfantPrenom }} {{ d.enfantNom }}</strong></td>
+                <td>{{ d.salleNom }}</td>
+                <td class="hist__nowrap">{{ formatDate(d.date) }}</td>
+                <td class="hist__nowrap">{{ d.heureDebut }} – {{ d.heureFin }}</td>
+                <td class="hist__nowrap">{{ formatDateHeure(d.dateDemande) }}</td>
+                <td class="hist__nowrap">
+                  @if (d.statut === 'EN_ATTENTE') {
+                    <span class="hist__sub">Expire le {{ formatDateHeure(d.dateExpiration) }}</span>
+                  } @else if (d.statut === 'EXPIREE' || d.statut === 'ANNULEE') {
+                    —
+                  } @else {
+                    {{ formatDateHeure(d.dateDecision) }}
+                  }
+                  @if (d.commentaire) {
+                    <span class="hist__sub hist__comment" [title]="d.commentaire">« {{ d.commentaire }} »</span>
+                  }
+                </td>
+                <td>
+                  <span class="chip chip--{{ s.color }}" [attr.data-testid]="'statut-' + d.id">
+                    <mat-icon aria-hidden="true">{{ s.icon }}</mat-icon> {{ s.label }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

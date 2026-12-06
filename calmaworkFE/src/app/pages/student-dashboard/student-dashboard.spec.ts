@@ -16,7 +16,7 @@ function jour(offset: number): string {
 }
 
 const salle = (id: number, nom: string, capacite: number, type: Salle['type'] = 'SALLE_REUNION'): Salle => ({
-  id, nom, capacite, type, typeLibelle: 'Salle', equipements: [{ id: 1, nom: 'Wi-Fi' }], actif: true, dateCreation: '',
+  id, nom, capacite, type, typeLibelle: 'Salle', equipements: [{ id: 1, nom: 'Wi-Fi' }], actif: true, dateCreation: '', photos: [],
 });
 
 function resa(id: number, patch: Partial<Reservation>): Reservation {
@@ -76,6 +76,7 @@ describe('StudentDashboard', () => {
   it('accueil personnalisé avec le prénom et le profil', () => {
     flushAll();
     expect(text('hero-title')).toContain('Bonjour Eya');
+    expect(el.querySelector('.hero__photo img')?.getAttribute('src')).toBe('images/IMG_2316.JPG');
     expect(el.textContent).toContain('Espace Étudiant');
     expect(text('cta-reserver')).toContain('Réserver une salle');
   });

@@ -1,0 +1,33 @@
+@use 'drawer';
+
+.recu__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 0;
+  color: var(--c-text-muted);
+}
+
+.recu__ref {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: var(--fw-semibold);
+  color: var(--c-brand-orange, #e65100);
+  margin-bottom: 1rem;
+}
+
+.recu__section {
+  font-weight: var(--fw-semibold);
+  color: var(--c-brand-navy);
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 1.25rem 0 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--c-brand-navy);
+}
+
+.recu__montant {
+  color: var(--c-primary);
+}

@@ -1,0 +1,45 @@
+<section class="al">
+  <header class="al__head">
+    <div>
+      <p class="al__eyebrow">Suivi des salles</p>
+      <h1>Alertes du jour</h1>
+      <p class="al__lead">Retards, absences et arrivées à surveiller, calculés à partir des réservations et des check-ins.</p>
+    </div>
+    <div class="al__upd">
+      @if (majA()) { <span>Mis à jour : {{ majA() }}</span> }
+      <button type="button" (click)="charger()" aria-label="Actualiser"><mat-icon aria-hidden="true">refresh</mat-icon></button>
+    </div>
+  </header>
+
+  <div class="al__filters" role="group" aria-label="Filtrer par gravité">
+    <button type="button" [class.is-on]="filtre() === ''" (click)="filtre.set('')">Toutes ({{ alertes()?.length ?? 0 }})</button>
+    <button type="button" class="s-haute" [class.is-on]="filtre() === 'HAUTE'" (click)="filtre.set('HAUTE')">Urgentes ({{ compte('HAUTE') }})</button>
+    <button type="button" class="s-moyenne" [class.is-on]="filtre() === 'MOYENNE'" (click)="filtre.set('MOYENNE')">À traiter ({{ compte('MOYENNE') }})</button>
+    <button type="button" class="s-info" [class.is-on]="filtre() === 'INFO'" (click)="filtre.set('INFO')">Information ({{ compte('INFO') }})</button>
+  </div>
+
+  @if (error(); as msg) {
+    <p class="al__error" role="alert">{{ msg }}</p>
+  } @else if (alertes() === null) {
+    <p class="al__empty">Chargement…</p>
+  } @else if (visibles().length === 0) {
+    <div class="al__empty">
+      <mat-icon aria-hidden="true">task_alt</mat-icon>
+      <p>Aucune alerte pour le moment. Tout est en ordre.</p>
+    </div>
+  } @else {
+    <ul class="al__list">
+      @for (a of visibles(); track a.type + a.reservationId) {
+        <li class="al__card" [attr.data-s]="a.severite.toLowerCase()">
+          <mat-icon class="al__icon" aria-hidden="true">{{ icone(a.type) }}</mat-icon>
+          <div class="al__body">
+            <h2>{{ a.titre }}</h2>
+            <p>{{ a.message }}</p>
+            <p class="al__meta">{{ a.inscritNom }} · {{ a.salleNom }} · {{ a.heureDebut }} – {{ a.heureFin }}</p>
+          </div>
+          <a class="al__link" routerLink="/suivi/check-in">Check-in</a>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,0 +1,101 @@
+<section class="manager-page">
+  <header class="page-head">
+    <div><span class="eyebrow">ESPACE GÉRANT</span><h1>Gestion des abonnements</h1>
+      <p>Configurez les offres et suivez les souscriptions et les revenus enregistrés.</p></div>
+    <button class="refresh" type="button" (click)="load()" [disabled]="loading()"><mat-icon>refresh</mat-icon> Actualiser</button>
+  </header>
+
+  @if (error()) { <div class="notice notice--error" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="notice notice--success" role="status">{{ success() }}</div> }
+
+  <section class="filter-bar" aria-label="Filtres des statistiques">
+    <label>Période du<input type="date" [ngModel]="dateDebut()" (ngModelChange)="dateDebut.set($event)"></label>
+    <label>Au<input type="date" [ngModel]="dateFin()" (ngModelChange)="dateFin.set($event)"></label>
+    <label>Formule<select [ngModel]="planFilter()" (ngModelChange)="planFilter.set($event || null)">
+      <option [ngValue]="null">Toutes les formules</option>
+      @for (plan of plans(); track plan.id) { <option [ngValue]="plan.id">{{ plan.name }}</option> }
+    </select></label>
+    <label>Statut<select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+      <option value="">Tous les statuts</option>
+      @for (status of statuses; track status.value) { <option [value]="status.value">{{ status.label }}</option> }
+    </select></label>
+    <button class="button" type="button" (click)="appliquerFiltres()">Appliquer</button>
+  </section>
+
+  @if (stats(); as summary) {
+    <div class="stats-grid">
+      <article><mat-icon>groups</mat-icon><strong>{{ summary.totalSubscribers }}</strong><span>Abonnements enregistrés</span></article>
+      <article><mat-icon>verified</mat-icon><strong>{{ summary.activeSubscriptions }}</strong><span>Actifs</span></article>
+      <article><mat-icon>event_busy</mat-icon><strong>{{ summary.expiredSubscriptions }}</strong><span>Expirés</span></article>
+      <article><mat-icon>payments</mat-icon><strong>{{ summary.monthlyRevenue | number:'1.2-3' }} TND</strong><span>Revenus ce mois</span></article>
+      <article><mat-icon>error_outline</mat-icon><strong>{{ summary.failedPayments }}</strong><span>Paiements échoués</span></article>
+    </div>
+  }
+
+  <section class="panel">
+    <div class="panel-head"><div><span class="eyebrow">CATALOGUE</span><h2>{{ editingId() ? 'Modifier une formule' : 'Créer une formule' }}</h2></div></div>
+    <div class="form-grid">
+      <label>Nom de la formule<input name="planName" [(ngModel)]="draft.name" maxlength="100" required></label>
+      <label>Description<textarea name="planDescription" [(ngModel)]="draft.description" maxlength="1000" rows="2" required></textarea></label>
+      <label>Prix mensuel<input name="monthlyPrice" type="number" min="0.001" step="0.001" [(ngModel)]="draft.monthlyPrice" required></label>
+      <label>Devise<input name="currency" [(ngModel)]="draft.currency" maxlength="3" required></label>
+      <label>Heures incluses / mois<input name="includedHours" type="number" min="0" step="0.5" [(ngModel)]="draft.includedHours" placeholder="Sans limite incluse"></label>
+      <label>Réduction sur les heures supplémentaires (%)<input name="discountPercentage" type="number" min="0" max="100" step="0.5" [(ngModel)]="draft.discountPercentage"></label>
+      <label>Nombre maximum de réservations<input name="maxReservations" type="number" min="1" step="1" [(ngModel)]="draft.maxReservations" placeholder="Sans limite"></label>
+      <label class="check-line"><input name="active" type="checkbox" [(ngModel)]="draft.active"> Formule disponible à la souscription</label>
+      <fieldset class="room-types"><legend>Types de salles éligibles</legend>
+        @for (option of typeOptions; track option.value) {
+          <label><input type="checkbox" [checked]="hasRoomType(option.value)" (change)="toggleRoomType(option.value, $event)"> {{ option.label }}</label>
+        }
+      </fieldset>
+      <label class="terms">Conditions d’utilisation<textarea name="terms" [(ngModel)]="draft.terms" maxlength="4000" rows="3" required></textarea></label>
+    </div>
+    <div class="form-actions">
+      @if (editingId()) { <button type="button" class="button button--quiet" (click)="reset()">Annuler</button> }
+      <button type="button" class="button" (click)="save()" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : editingId() ? 'Enregistrer les modifications' : 'Créer la formule' }}</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><span class="eyebrow">FORMULES</span><h2>Offres configurées</h2></div><span>{{ plans().length }} offre(s)</span></div>
+    @if (loading()) { <p class="loading">Chargement…</p> } @else {
+      <div class="plans-grid">
+        @for (plan of plans(); track plan.id) {
+          <article class="plan-card" [class.plan-card--inactive]="!plan.active">
+            <header><div><h3>{{ plan.name }}</h3><span class="badge" [class.badge--inactive]="!plan.active">{{ plan.active ? 'Active' : 'Archivée / inactive' }}</span></div>
+              <strong>{{ plan.monthlyPrice | number:'1.2-3' }} {{ plan.currency }}<small> / mois</small></strong></header>
+            <p>{{ plan.description }}</p>
+            <div class="benefits">{{ plan.includedHours ?? '—' }} h incluses · {{ plan.discountPercentage }} % remise
+              · {{ plan.subscriberCount }} souscription(s)</div>
+            <div class="card-actions">
+              <button type="button" class="button button--quiet" (click)="edit(plan)"><mat-icon>edit</mat-icon> Modifier</button>
+              @if (archiveId() === plan.id) {
+                <span>Archiver cette formule ?</span>
+                <button type="button" class="button button--danger" (click)="archive(plan.id)">Confirmer</button>
+                <button type="button" class="text-button" (click)="archiveId.set(null)">Garder</button>
+              } @else if (plan.active) {
+                <button type="button" class="text-button" (click)="archiveId.set(plan.id)">Archiver</button>
+              }
+            </div>
+          </article>
+        } @empty { <p class="empty">Aucune formule configurée.</p> }
+      </div>
+    }
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><span class="eyebrow">ABONNÉS</span><h2>Suivi des souscriptions</h2></div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Inscrit</th><th>Formule</th><th>Statut</th><th>Période en cours</th><th>Prix mensuel</th></tr></thead>
+      <tbody>
+        @for (subscription of filteredSubscribers(); track subscription.id) {
+          <tr><td>{{ subscription.payments[0]?.inscritNom || 'Inscrit' }}<small>{{ subscription.payments[0]?.inscritEmail || '' }}</small></td>
+            <td>{{ subscription.planName }}</td><td><span class="badge">{{ statusLabel(subscription.status) }}</span></td>
+            <td>{{ subscription.currentPeriodStart ? (subscription.currentPeriodStart | date:'dd/MM/yy') : '—' }} –
+              {{ subscription.currentPeriodEnd ? (subscription.currentPeriodEnd | date:'dd/MM/yy') : '—' }}</td>
+            <td>{{ subscription.monthlyPrice | number:'1.2-3' }} {{ subscription.currency }}</td></tr>
+        } @empty { <tr><td colspan="5" class="empty">Aucune souscription enregistrée.</td></tr> }
+      </tbody>
+    </table></div>
+  </section>
+</section>

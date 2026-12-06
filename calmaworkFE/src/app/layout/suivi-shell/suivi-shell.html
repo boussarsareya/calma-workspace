@@ -1,0 +1,19 @@
+<div class="suivi" [class.is-collapsed]="collapsed()">
+  <app-suivi-sidebar [collapsed]="collapsed()" [mobileOpen]="mobileOpen()"
+                     (toggleCollapse)="toggleCollapse()" (closeMobile)="mobileOpen.set(false)" (logout)="logout()" />
+
+  @if (mobileOpen()) {
+    <div class="suivi__scrim" (click)="mobileOpen.set(false)" aria-hidden="true"></div>
+  }
+
+  <div class="suivi__main">
+    <app-suivi-topbar (openMenu)="mobileOpen.set(true)" (logout)="logout()" />
+    <main id="main-content" class="suivi__content" tabindex="-1">
+      <ng-content />
+    </main>
+    <footer class="suivi__footer">
+      <p><strong>Calma WorkSpace</strong> · Un espace calme pour travailler et réviser.</p>
+      <p>© {{ year }} Calma WorkSpace · Projet universitaire</p>
+    </footer>
+  </div>
+</div>

@@ -1,4 +1,3 @@
-import { NgOptimizedImage } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
@@ -26,13 +25,13 @@ import {
   sallesProches,
   trier,
 } from '../../models/room-finder.models';
-import { SALLE_IMAGES } from '../../models/salle-images';
 import { TypeSalle } from '../../models/salle.models';
 import { formatMontant } from '../../models/tarif.models';
 import { NotificationService } from '../../services/notification.service';
 import { ReservationService } from '../../services/reservation.service';
 import { Alert } from '../../shared/alert/alert';
 import { ReservationDialog, ReservationDialogData } from '../../shared/reservation-dialog/reservation-dialog';
+import { RoomPhotoGallery } from '../../shared/room-photo-gallery/room-photo-gallery';
 import { AvailabilityTimeline } from './availability-timeline/availability-timeline';
 
 /** Libellés courts des types pour les filtres. */
@@ -53,7 +52,7 @@ const PARTICIPANTS_MAX = 20;
  */
 @Component({
   selector: 'app-reserver',
-  imports: [NgOptimizedImage, MatIconModule, MatProgressSpinnerModule, Alert, AvailabilityTimeline],
+  imports: [MatIconModule, MatProgressSpinnerModule, Alert, AvailabilityTimeline, RoomPhotoGallery],
   templateUrl: './reserver.html',
   styleUrl: './reserver.scss',
 })
@@ -66,7 +65,6 @@ export class Reserver {
   protected readonly types = TYPES;
   protected readonly triOptions = TRI_OPTIONS;
   protected readonly participantsMax = PARTICIPANTS_MAX;
-  protected readonly images = SALLE_IMAGES;
   protected readonly typeIcons = TYPE_SALLE_ICONS;
   protected readonly equipementIcon = equipementIcon;
   protected readonly hhmm = hhmm;

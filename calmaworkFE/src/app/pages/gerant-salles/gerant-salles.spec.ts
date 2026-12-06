@@ -19,15 +19,15 @@ const EQUIPEMENTS: Equipement[] = [{ id: 1, nom: 'Projecteur' }, { id: 2, nom: '
 
 const ATLAS: Salle = {
   id: 10, nom: 'Salle Atlas', capacite: 12, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion',
-  equipements: [{ id: 1, nom: 'Projecteur' }, { id: 2, nom: 'Wi-Fi' }], actif: true, dateCreation: '2026-01-15T10:00:00',
+  equipements: [{ id: 1, nom: 'Projecteur' }, { id: 2, nom: 'Wi-Fi' }], actif: true, dateCreation: '2026-01-15T10:00:00', photos: [],
 };
 const BRUME: Salle = {
   id: 11, nom: 'Salle Brume', capacite: 4, type: 'SALLE_INDIVIDUELLE', typeLibelle: 'Salle individuelle',
-  equipements: [], actif: false, dateCreation: '2026-01-14T10:00:00',
+  equipements: [], actif: false, dateCreation: '2026-01-14T10:00:00', photos: [],
 };
 const CEDRE: Salle = {
   id: 12, nom: 'Salle Cèdre', capacite: 30, type: 'SALLE_FORMATION_GROUPE', typeLibelle: 'Salle de formation de groupe',
-  equipements: [{ id: 2, nom: 'Wi-Fi' }], actif: true, dateCreation: '2026-01-13T10:00:00',
+  equipements: [{ id: 2, nom: 'Wi-Fi' }], actif: true, dateCreation: '2026-01-13T10:00:00', photos: [],
 };
 
 describe('GerantSalles', () => {

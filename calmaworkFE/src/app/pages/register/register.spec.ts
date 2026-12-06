@@ -13,13 +13,18 @@ describe('Register', () => {
   let http: HttpTestingController;
   let navigate: ReturnType<typeof vi.spyOn>;
 
-  const input = (id: string) => el.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
+  const input = (id: string) => el.querySelector<HTMLInputElement>(`#${id}`)!;
   const text = (testId: string) => el.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim();
 
   function setValue(id: string, value: string): void {
+    if (id === 'profil') {
+      el.querySelector<HTMLButtonElement>(`[data-profile="${value}"]`)!.click();
+      fixture.detectChanges();
+      return;
+    }
     const field = input(id);
     field.value = value;
-    field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input'));
+    field.dispatchEvent(new Event('input'));
   }
 
   function fillValidForm(): void {
@@ -51,15 +56,16 @@ describe('Register', () => {
 
   afterEach(() => http.verify());
 
-  it('propose les quatre profils dans la liste déroulante', () => {
-    const labels = Array.from(input('profil').querySelectorAll('option')).map((o) => o.textContent?.trim());
+  it('propose quatre cartes de profil sélectionnables', () => {
+    const cards = Array.from(el.querySelectorAll<HTMLButtonElement>('[data-testid="profil-option"]'));
+    const labels = cards.map((card) => card.querySelector('span')?.textContent?.trim());
     expect(labels).toEqual([
-      'Sélectionnez votre profil',
       'Étudiant',
       'Élève du secondaire',
       'Développeur',
       'Entrepreneur',
     ]);
+    expect(cards.every((card) => card.type === 'button')).toBe(true);
   });
 
   it('affiche les erreurs client et n\'appelle pas le serveur si le formulaire est invalide', async () => {

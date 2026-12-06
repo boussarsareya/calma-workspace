@@ -1,0 +1,302 @@
+:host {
+  display: block;
+}
+
+.page-wrap {
+  display: grid;
+  gap: 1.25rem;
+  padding-top: 0.25rem;
+}
+
+// ---- Toolbar ----------------------------------------------------------------
+
+.planning__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.planning__date-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  transition: border-color 0.15s;
+  cursor: pointer;
+
+  &:focus-within {
+    border-color: var(--c-brand-navy);
+  }
+
+  mat-icon {
+    flex: none;
+    color: var(--c-text-muted);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.planning__date-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+.planning__today-btn {
+  font-size: var(--fs-sm);
+  padding: 0.5rem 0.9rem;
+}
+
+.planning__search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 180px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  transition: border-color 0.15s;
+
+  &:focus-within {
+    border-color: var(--c-brand-navy);
+  }
+
+  mat-icon {
+    flex: none;
+    color: var(--c-text-muted);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    color: var(--c-text);
+
+    &::placeholder {
+      color: var(--c-text-muted);
+    }
+  }
+}
+
+.planning__summary {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.planning__retry {
+  margin-top: 0.5rem;
+}
+
+// ---- Grille des salles -------------------------------------------------------
+
+.planning__grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+
+// ---- Carte salle -------------------------------------------------------------
+
+.salle-card {
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--c-surface);
+  transition: box-shadow 0.15s;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+  }
+
+  &--vide {
+    opacity: 0.72;
+  }
+}
+
+.salle-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--c-pastel);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.salle-card__icon {
+  flex: none;
+  color: var(--c-brand-navy);
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.salle-card__nom {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+  line-height: 1.2;
+}
+
+.salle-card__meta {
+  margin: 2px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.salle-card__badge {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 10px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  background: var(--c-surface-2);
+  color: var(--c-text-muted);
+
+  &--occupee {
+    background: color-mix(in srgb, var(--c-brand-navy) 12%, transparent);
+    color: var(--c-brand-navy);
+  }
+}
+
+.salle-card__vide {
+  padding: 1.25rem 1.1rem;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  font-style: italic;
+}
+
+// ---- Liste de créneaux -------------------------------------------------------
+
+.salle-card__creneaux {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.creneau {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.9rem 1.1rem;
+  border-top: 1px solid var(--c-border);
+  transition: background 0.1s;
+
+  &:first-child {
+    border-top: none;
+  }
+
+  &:hover {
+    background: var(--c-surface-2);
+  }
+}
+
+.creneau__horaire {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: var(--fw-semibold);
+  color: var(--c-brand-navy);
+  font-size: var(--fs-sm);
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.creneau__inscrit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.creneau__nom {
+  font-size: var(--fs-sm);
+  color: var(--c-text);
+}
+
+.creneau__profil {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+.creneau__email {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  width: 100%;
+}
+
+.creneau__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+// ---- Chip variants locaux (réutilise les tokens globaux) ---------------------
+
+.chip--accent {
+  background: color-mix(in srgb, var(--c-brand-navy) 12%, transparent);
+  color: var(--c-brand-navy);
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chip--muted {
+  background: var(--c-surface-2);
+  color: var(--c-text-muted);
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chip--success {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chip--warn {
+  background: #fff3e0;
+  color: #e65100;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}

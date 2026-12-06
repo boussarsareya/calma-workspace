@@ -42,6 +42,9 @@ describe('Navbar', () => {
     http = TestBed.inject(HttpTestingController);
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
+    if (withSession && role === 'INSCRIT') {
+      http.expectOne(`${API_BASE_URL}/notifications/me/unread-count`).flush(0);
+    }
   }
 
   it('le bouton de déconnexion est masqué quand l\'utilisateur n\'est pas connecté', async () => {

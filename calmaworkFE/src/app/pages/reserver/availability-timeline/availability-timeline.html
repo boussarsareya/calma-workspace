@@ -19,7 +19,11 @@
       <div class="tl__row" [class.is-libre]="l.libre" [attr.data-testid]="'ligne-' + l.dispo.salle.id">
         <button type="button" class="tl__label" (click)="salleClick.emit(l.dispo)"
                 [attr.aria-label]="l.dispo.salle.nom + ', ' + l.dispo.salle.capacite + ' places, ' + (l.libre ? 'libre sur votre créneau' : 'non disponible sur votre créneau')">
-          <img class="tl__thumb" [src]="images[l.dispo.salle.type].src" alt="" width="44" height="44" loading="lazy" />
+          @if (photoPrincipale(l.dispo); as photo) {
+            <img class="tl__thumb" [src]="photo" alt="" width="44" height="44" loading="lazy" />
+          } @else {
+            <span class="tl__thumb tl__thumb--empty" aria-hidden="true"><mat-icon>meeting_room</mat-icon></span>
+          }
           <span class="tl__name">
             <strong>{{ l.dispo.salle.nom }}</strong>
             <small>{{ l.dispo.salle.capacite }} pl. · {{ l.dispo.salle.typeLibelle }}</small>

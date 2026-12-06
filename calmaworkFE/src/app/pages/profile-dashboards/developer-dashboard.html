@@ -1,0 +1,79 @@
+<div class="brand-ui container page developer-dash">
+  <header class="developer-hero">
+    <div class="developer-hero__copy">
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Espace développeur</p>
+      <h1>Bonjour {{ firstName() }}<span class="developer-cursor" aria-hidden="true">_</span></h1>
+      <p>Un espace adapté à votre prochaine session : du calme pour coder, de la place pour collaborer.</p>
+      <a class="btn btn--cta" routerLink="/reserver"><mat-icon aria-hidden="true">search</mat-icon> Trouver un espace</a>
+    </div>
+    <div class="developer-console" aria-label="Résumé de la prochaine session">
+      <div class="developer-console__bar"><i></i><i></i><i></i><span>CALMA · SESSION DE TRAVAIL</span></div>
+      @if (nextSession(); as session) {
+        <p><span>$</span> prochaine-session --afficher</p>
+        <strong>{{ session.salleNom }}</strong>
+        <code>{{ formatDate(session.date) }} · {{ session.heureDebut }}–{{ session.heureFin }}</code>
+        <small>{{ session.typeReservation === 'INDIVIDUELLE' ? 'Session de concentration' : 'Session en équipe' }}</small>
+      } @else {
+        <p><span>$</span> prochaine-session --afficher</p>
+        <strong>Aucune session planifiée</strong>
+        <code>Prêt à démarrer lorsque vous le souhaitez.</code>
+        <small>Choisissez un espace pour planifier votre prochaine session.</small>
+      }
+    </div>
+  </header>
+
+  <section class="developer-metrics" aria-label="Votre activité de travail">
+    <article class="cw-card"><span class="developer-metric__icon"><mat-icon aria-hidden="true">center_focus_strong</mat-icon></span><div><p>Temps de concentration réservé</p><strong>{{ focusTime() }}</strong></div></article>
+    <article class="cw-card"><span class="developer-metric__icon developer-metric__icon--secondary"><mat-icon aria-hidden="true">person</mat-icon></span><div><p>Sessions individuelles</p><strong>{{ individualSessions() }}</strong></div></article>
+    <article class="cw-card"><span class="developer-metric__icon developer-metric__icon--accent"><mat-icon aria-hidden="true">groups</mat-icon></span><div><p>Sessions d’équipe</p><strong>{{ teamSessions() }}</strong></div></article>
+  </section>
+
+  <div class="developer-grid">
+    <section class="cw-card developer-panel" aria-labelledby="developer-sessions-title">
+      <header class="developer-panel__head">
+        <div><p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Agenda</p><h2 id="developer-sessions-title">Sessions à venir</h2></div>
+        <a routerLink="/mes-reservations">Voir l’historique <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      </header>
+
+      @if (data.reservationsError()) {
+        <app-alert type="error">Impossible de charger les sessions.</app-alert>
+        <button type="button" class="btn btn--outline" (click)="data.load()">Réessayer</button>
+      } @else if (data.reservations(); as reservations) {
+        @for (session of upcoming().slice(0, 4); track session.id) {
+          <article class="developer-session">
+            <span class="developer-session__icon"><mat-icon aria-hidden="true">{{ session.typeReservation === 'INDIVIDUELLE' ? 'code' : 'groups' }}</mat-icon></span>
+            <div class="developer-session__main">
+              <strong>{{ session.salleNom }}</strong>
+              <span>{{ formatDate(session.date) }} · {{ session.heureDebut }}–{{ session.heureFin }}</span>
+            </div>
+            <span class="chip" [class.chip--accent]="session.typeReservation === 'GROUPE'">{{ session.typeReservation === 'INDIVIDUELLE' ? 'Individuelle' : 'Équipe' }}</span>
+          </article>
+        } @empty {
+          <div class="developer-empty"><mat-icon aria-hidden="true">event_available</mat-icon><strong>Votre agenda est libre</strong><span>Réservez un espace pour votre prochaine session de travail.</span></div>
+        }
+      } @else {
+        <div class="developer-empty"><mat-progress-spinner mode="indeterminate" [diameter]="28" aria-label="Chargement de l’agenda" /></div>
+      }
+    </section>
+
+    <aside class="cw-card developer-toolbox">
+      <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span> Choisir votre espace</p>
+      <h2>Quel espace vous faut-il ?</h2>
+      <a class="developer-option" routerLink="/reserver">
+        <span><mat-icon aria-hidden="true">headphones</mat-icon></span>
+        <div><strong>Mode concentration</strong><small>Un espace individuel pour avancer sans distraction.</small></div>
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+      <a class="developer-option" routerLink="/reserver">
+        <span><mat-icon aria-hidden="true">hub</mat-icon></span>
+        <div><strong>Mode équipe</strong><small>Une salle pour partager une idée ou coder ensemble.</small></div>
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+      <app-rooms-gallery-section title="Espaces pour vos sessions de développement" [rooms]="data.rooms()"
+                                 [error]="data.roomsError()" (retry)="data.load()" />
+      @if (roomCount() !== null) {
+        <p class="developer-availability"><mat-icon aria-hidden="true">meeting_room</mat-icon>{{ roomCount() }} salle{{ roomCount() === 1 ? '' : 's' }} active{{ roomCount() === 1 ? '' : 's' }} à découvrir</p>
+      }
+    </aside>
+  </div>
+</div>

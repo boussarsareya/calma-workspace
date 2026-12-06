@@ -1,0 +1,140 @@
+<div class="res">
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <header class="res__head">
+    <div>
+      <h1 class="res__title">Réservations à encaisser</h1>
+      <p class="res__sub">{{ filtered().length }} réservation(s) · Montant dû : {{ totalMontant() | number:'1.2-2' }} DT</p>
+    </div>
+    <button type="button" class="res__refresh" (click)="load()">
+      <mat-icon aria-hidden="true">refresh</mat-icon> Actualiser
+    </button>
+  </header>
+
+  <!-- ── Stats ──────────────────────────────────────────────────── -->
+  <div class="res__stats">
+    <div class="res__stat res__stat--blue">
+      <mat-icon aria-hidden="true">event_note</mat-icon>
+      <div>
+        <strong>{{ all().length }}</strong>
+        <small>Total à encaisser</small>
+      </div>
+    </div>
+    <div class="res__stat res__stat--green">
+      <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+      <div>
+        <strong>{{ totalMontant() | number:'1.2-2' }} DT</strong>
+        <small>Montant total dû</small>
+      </div>
+    </div>
+    <div class="res__stat res__stat--red">
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+      <div>
+        <strong>{{ countRetard() }}</strong>
+        <small>En retard</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Filters ─────────────────────────────────────────────────── -->
+  <div class="res__filters">
+    <div class="res__search-wrap">
+      <mat-icon class="res__search-icon" aria-hidden="true">search</mat-icon>
+      <input class="res__search"
+             type="text"
+             placeholder="Rechercher par salle, client…"
+             [ngModel]="recherche()"
+             (ngModelChange)="recherche.set($event)"
+             aria-label="Rechercher">
+    </div>
+    <label class="res__toggle">
+      <input type="checkbox"
+             [ngModel]="filterRetard()"
+             (ngModelChange)="filterRetard.set($event)">
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+      Retards uniquement
+    </label>
+  </div>
+
+  @if (loading()) {
+    <div class="res__loading">
+      <span class="spinner"></span> Chargement…
+    </div>
+  } @else if (error()) {
+    <div class="res__error" role="alert">
+      <mat-icon aria-hidden="true">warning</mat-icon> {{ error() }}
+      <button type="button" (click)="load()">Réessayer</button>
+    </div>
+  } @else {
+    <!-- ── Tableau ─────────────────────────────────────────────── -->
+    <div class="res__table-wrap">
+      <table class="res__table">
+        <thead>
+          <tr>
+            <th>Salle</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Horaire</th>
+            <th>Montant dû</th>
+            <th>Statut</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filtered(); track r.id) {
+            <tr class="res__row" [class.is-retard]="isEnRetard(r)">
+              <td class="res__salle">
+                <span class="res__salle-name">{{ r.salleNom }}</span>
+                <span class="res__salle-type">{{ r.salleTypeLibelle }}</span>
+              </td>
+              <td class="res__client">
+                <span class="res__avatar">{{ r.inscritNom.charAt(0) }}</span>
+                <div>
+                  <span class="res__client-name">{{ r.inscritNom }}</span>
+                  <span class="res__client-email">{{ r.inscritEmail }}</span>
+                </div>
+              </td>
+              <td class="res__date">{{ formatDate(r.date) }}</td>
+              <td class="res__heure">{{ formatHeure(r.heureDebut) }} – {{ formatHeure(r.heureFin) }}</td>
+              <td class="res__montant">
+                @if (r.montantTotal !== null) {
+                  {{ r.montantTotal | number:'1.2-2' }} <small>{{ r.devise }}</small>
+                } @else {
+                  <span class="res__montant-nd">Non défini</span>
+                }
+              </td>
+              <td>
+                @if (isEnRetard(r)) {
+                  <span class="res__badge res__badge--retard">
+                    <mat-icon aria-hidden="true">schedule</mat-icon> En retard
+                  </span>
+                } @else {
+                  <span class="res__badge res__badge--attente">
+                    <mat-icon aria-hidden="true">hourglass_empty</mat-icon> En attente
+                  </span>
+                }
+              </td>
+              <td>
+                <button type="button"
+                        class="res__btn-encaisser"
+                        [disabled]="r.montantTotal === null"
+                        (click)="encaisser(r)">
+                  <mat-icon aria-hidden="true">add_card</mat-icon>
+                  Encaisser
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="res__empty">
+                <mat-icon aria-hidden="true">event_available</mat-icon>
+                <span>Aucune réservation à encaisser</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

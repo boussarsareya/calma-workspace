@@ -93,7 +93,12 @@ export class Login {
     if (returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//')) {
       return returnUrl;
     }
-    return this.authService.currentUser()?.role === 'GERANT' ? '/gerant/dashboard' : '/accueil';
+    const role = this.authService.currentUser()?.role;
+    if (role === 'GERANT')         return '/gerant/dashboard';
+    if (role === 'AGENT_SUIVI')    return '/suivi/dashboard';
+    if (role === 'AGENT_PAIEMENT') return '/paiement/dashboard';
+    if (role === 'PARENT')         return '/parent/dashboard';
+    return '/accueil';
   }
 
   private onError(error: HttpErrorResponse): void {

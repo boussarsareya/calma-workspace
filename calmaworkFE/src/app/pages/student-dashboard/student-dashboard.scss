@@ -7,8 +7,8 @@
 .dash {
   display: grid;
   grid-template-columns: minmax(0, 1fr); // la colonne ne s'élargit jamais au contenu
-  gap: 1.75rem;
-  padding-block: 1.75rem 2.5rem;
+  gap: 1.25rem;
+  padding-block: 0.25rem 2rem;
 }
 
 .state {
@@ -20,20 +20,15 @@
 // ---------------------------------------------------------------- Accueil
 .hero {
   display: grid;
-  gap: 1.5rem;
-  align-items: stretch;
-  padding: 1.25rem;
-  border: 1px solid var(--c-border);
-  border-radius: 18px;
-  background: var(--c-surface);
-  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(110deg, #f6e8da 0%, #f9f1e8 45%, #fbf6f0 100%);
 
   grid-template-columns: minmax(0, 1fr);
 
-  @include bp.up(bp.$md) {
+  @media (min-width: 900px) {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: 2rem;
-    padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+    min-height: 280px;
   }
 }
 
@@ -42,6 +37,9 @@
   flex-direction: column;
   justify-content: center;
   gap: 1rem;
+  position: relative;
+  z-index: 1;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .eyebrow {
@@ -101,17 +99,39 @@
 
 .hero__photo {
   position: relative;
-  min-height: 240px;
+  min-height: 200px;
   margin: 0;
-  overflow: hidden;
-  border-radius: 14px;
+  clip-path: ellipse(100% 140% at 100% 50%);
+  background: var(--c-surface-3);
 
-  @include bp.up(bp.$md) {
-    min-height: 320px;
+  @media (min-width: 900px) {
+    min-height: 280px;
+  }
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-left: 3px solid var(--c-brand-orange);
+    border-radius: 50% 0 0 50% / 100% 0 0 100%;
+    content: '';
+    pointer-events: none;
   }
 
   img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
+    object-position: 50% 62%;
+  }
+
+  @media (max-width: 899px) {
+    clip-path: none;
+
+    &::after {
+      display: none;
+    }
   }
 }
 
@@ -130,6 +150,7 @@
   border: 1px solid var(--c-border);
   border-radius: 16px;
   background: var(--c-surface);
+  box-shadow: var(--shadow-sm);
 
   p {
     margin: 0;
@@ -205,7 +226,7 @@
 .card {
   padding: 1.25rem 1.4rem 1.4rem;
   border: 1px solid var(--c-border);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--c-surface);
   box-shadow: var(--shadow-sm);
 }
@@ -268,6 +289,11 @@
 
   img {
     object-fit: cover;
+  }
+
+  app-room-photo-gallery {
+    position: absolute;
+    inset: 0;
   }
 }
 
@@ -483,7 +509,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--c-border);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--c-surface);
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -500,6 +526,11 @@
 
   img {
     object-fit: cover;
+  }
+
+  app-room-photo-gallery {
+    position: absolute;
+    inset: 0;
   }
 }
 

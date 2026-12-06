@@ -31,10 +31,15 @@
     gap: 0.55rem;
     min-height: 48px;
     padding: 0 1.4rem;
+    border: 0;
     border-radius: var(--radius-pill);
+    background: transparent;
+    color: inherit;
+    font: inherit;
     font-weight: var(--fw-bold);
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 
     mat-icon {
@@ -182,6 +187,47 @@
 
     &:hover:not(:disabled) {
       background: var(--c-pastel);
+    }
+  }
+}
+
+.brand-ui {
+  .cw-card {
+    padding: 1.25rem 1.4rem 1.4rem;
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+    background: var(--c-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cw-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-0-5);
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+
+    &--success {
+      background: var(--c-success-bg);
+      color: var(--c-success);
+    }
+
+    &--warning {
+      background: var(--c-warning-bg);
+      color: var(--c-warning);
+    }
+
+    &--error {
+      background: var(--c-error-bg);
+      color: var(--c-error);
+    }
+
+    &--neutral {
+      background: var(--c-neutral-bg);
+      color: var(--c-neutral);
     }
   }
 }

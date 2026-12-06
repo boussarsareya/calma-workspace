@@ -5,7 +5,7 @@ import { SalleDisponibilite, Selection } from '../../../models/room-finder.model
 import { AvailabilityTimeline } from './availability-timeline';
 
 const DISPO: SalleDisponibilite = {
-  salle: { id: 1, nom: 'Salle Atlas', capacite: 8, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion', equipements: [], actif: true, dateCreation: '' },
+  salle: { id: 1, nom: 'Salle Atlas', capacite: 8, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion', equipements: [], actif: true, dateCreation: '', photos: [] },
   regles: { heureOuverture: '08:00', heureFermeture: '20:00', dureeMaxMinutes: 240, tempsBattementMinutes: 15, pasMinutes: 30 },
   occupations: [{ heureDebut: '10:00', heureFin: '11:00' }],
   plagesLibres: [{ heureDebut: '08:00', heureFin: '09:45' }, { heureDebut: '11:15', heureFin: '20:00' }],

@@ -89,6 +89,11 @@ describe('MesReservationsPage (US12)', () => {
     expect(text('[data-testid="empty-state"]')).toContain('Aucune réservation passée');
   });
 
+  it('propose le QR Code sécurisé pour une réservation confirmée', async () => {
+    await create({ aVenir: [resa(9, { qrCodeToken: 'jeton-signe' })], passees: [] });
+    expect(el.querySelector('[data-testid="qr-show-9"]')?.textContent).toContain('Afficher mon QR Code');
+  });
+
   it('erreur de chargement : message et bouton Réessayer', async () => {
     await TestBed.configureTestingModule({
       imports: [MesReservationsPage],

@@ -1,98 +1,88 @@
-import { Profil } from './auth.models';
-import { StatutPaiement, StatutReservation, TypeReservation } from './reservation.models';
-import { TypeSalle } from './salle.models';
+export type ModePaiement = 'ESPECES' | 'CARTE' | 'EN_LIGNE';
 
-/** Mode de règlement accepté à l'encaissement (US16). */
-export type ModePaiement = 'ESPECES' | 'CARTE';
+export const MODE_PAIEMENT_LABELS: Record<ModePaiement, string> = {
+  ESPECES: 'Espèces',
+  CARTE:   'Carte bancaire',
+  EN_LIGNE: 'Paiement en ligne (historique)',
+};
 
-export interface ModePaiementOption {
-  value: ModePaiement;
-  label: string;
-  hint: string;
-  icon: string;
-}
-
-export const MODE_PAIEMENT_OPTIONS: readonly ModePaiementOption[] = [
-  { value: 'ESPECES', label: 'Espèces', hint: 'Règlement direct au guichet', icon: 'payments' },
-  { value: 'CARTE', label: 'Carte', hint: 'Terminal de paiement (TPE)', icon: 'credit_card' },
-];
-
-export interface CreatePaiementRequest {
-  reservationId: number;
-  modePaiement: ModePaiement;
-}
-
-export interface Paiement {
+export interface ReservationAEncaisser {
   id: number;
-  reservationId: number;
-  agentId: number;
-  agentNomComplet: string;
-  montant: number;
-  modePaiement: ModePaiement;
-  modePaiementLibelle: string;
-  datePaiement: string;
-  referenceRecu: string;
-  devise: string;
-}
-
-export interface PaiementCreated {
-  message: string;
-  paiement: Paiement;
-  reservation: {
-    id: number;
-    statutPaiement: StatutPaiement;
-    montantTotal: number | null;
-  };
-}
-
-export interface RecuPaiement {
-  centreNom: string;
-  paiementId: number;
-  referenceRecu: string;
-  datePaiement: string;
-  client: {
-    nom: string;
-    prenom: string;
-    email: string;
-    profil: Profil | null;
-    profilLibelle: string | null;
-  } | null;
-  reservation: {
-    salleNom: string;
-    date: string;
-    heureDebut: string;
-    heureFin: string;
-    typeReservation: TypeReservation;
-    typeReservationLibelle: string;
-    nombreParticipants: number;
-  };
-  montant: number;
-  devise: string;
-  modePaiement: ModePaiement;
-  modePaiementLibelle: string;
-  agentNomComplet: string;
-}
-
-export interface ReservationPaiement {
-  id: number;
-  salleId: number;
   salleNom: string;
-  salleType: TypeSalle;
   salleTypeLibelle: string;
   date: string;
   heureDebut: string;
   heureFin: string;
-  typeReservation: TypeReservation;
-  typeReservationLibelle: string;
-  nombreParticipants: number;
-  statut: StatutReservation;
-  statutPaiement: StatutPaiement;
+  inscritNom: string;
+  inscritEmail: string;
   montantTotal: number | null;
   devise: string;
-  clientNom: string | null;
-  clientPrenom: string | null;
-  clientEmail: string | null;
-  clientProfil?: Profil | null;
-  clientProfilLibelle?: string | null;
-  paiement: Paiement | null;
+}
+
+/** US20 : réservation non annulée en attente de paiement (relance). */
+export interface ReservationImpayee {
+  id: number;
+  salleNom: string;
+  salleTypeLibelle: string;
+  date: string;
+  heureDebut: string;
+  heureFin: string;
+  inscritNom: string;
+  inscritPrenom: string;
+  inscritEmail: string;
+  inscritProfil: string | null;
+  montantTotal: number | null;
+  devise: string;
+}
+
+export interface EnregistrerPaiementRequest {
+  reservationId: number;
+  modePaiement: ModePaiement;
+}
+
+export interface PaiementResponse {
+  id: number;
+  reservationId: number;
+  salleNom: string;
+  inscritNom: string;
+  montant: number;
+  modePaiement: ModePaiement;
+  datePaiement: string;
+  referenceRecu: string;
+}
+
+/** US17 : données complètes d'un reçu de paiement (JSON de l'API). */
+export interface RecuData {
+  paiementId: number;
+  referenceRecu: string;
+  datePaiement: string;
+  modePaiement: ModePaiement;
+  agentNom: string;
+  reservationId: number;
+  inscritNom: string;
+  inscritEmail: string;
+  inscritProfil: string | null;
+  salleNom: string;
+  salleTypeLibelle: string;
+  date: string;
+  heureDebut: string;
+  heureFin: string;
+  typeReservation: string;
+  nombreParticipants: number;
+  montant: number;
+  devise: string;
+}
+
+/** US17 : entrée de l'historique des paiements. */
+export interface PaiementHistorique {
+  paiementId: number;
+  referenceRecu: string;
+  datePaiement: string;
+  modePaiement: ModePaiement;
+  reservationId: number;
+  salleNom: string;
+  inscritNom: string;
+  inscritEmail: string;
+  montant: number;
+  devise: string;
 }

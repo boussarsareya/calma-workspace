@@ -17,8 +17,8 @@
       </div>
     </div>
     <figure class="hero__photo">
-      <img ngSrc="images/IMG_2316.JPG" fill priority sizes="(min-width: 960px) 45vw, 100vw"
-           alt="Espace de travail lumineux avec bureaux en bois, chaises ergonomiques et plantes" />
+      <img src="images/IMG_2316.JPG"
+           alt="Espace de travail lumineux avec bureaux en bois, chaises ergonomiques et plantes" fetchpriority="high" />
     </figure>
   </section>
 
@@ -84,7 +84,8 @@
       } @else if (prochaine(); as r) {
         <article class="resa" data-testid="prochaine">
           <div class="resa__photo">
-            <img [ngSrc]="salleImages[r.salleType].src" [alt]="salleImages[r.salleType].alt" fill sizes="(min-width: 960px) 22vw, 100vw" />
+            <app-room-photo-gallery [roomName]="r.salleNom"
+                                    [photos]="salleForReservation(r.salleId)?.photos ?? []" [compact]="true" />
             <span class="resa__echeance">{{ echeance(r) }}</span>
           </div>
           <div class="resa__body">
@@ -164,7 +165,8 @@
         @for (reco of recos; track reco.categorie.id) {
           <article class="room" [attr.data-testid]="'reco-' + reco.categorie.id">
             <div class="room__photo">
-              <img [ngSrc]="reco.categorie.image.src" [alt]="reco.categorie.image.alt" fill sizes="(min-width: 960px) 30vw, 100vw" />
+              <app-room-photo-gallery [roomName]="reco.salle?.nom ?? reco.categorie.titre"
+                                      [photos]="reco.salle?.photos ?? []" [compact]="true" />
               <span class="room__capacite"><mat-icon aria-hidden="true">groups</mat-icon>{{ reco.categorie.capacite }}</span>
             </div>
             <div class="room__body">

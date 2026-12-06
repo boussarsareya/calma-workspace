@@ -1,0 +1,126 @@
+<section class="subscription-page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">ESPACE PERSONNEL</span>
+      <h1>Mon abonnement</h1>
+      <p>Choisissez une formule, puis réglez-la auprès de l’agent de paiement. L’abonnement sera activé après confirmation.</p>
+    </div>
+    <button class="refresh" type="button" (click)="load()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon> Actualiser
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="notice notice--error" role="alert">{{ error() }}</div>
+  }
+  @if (loading()) {
+    <div class="loading">Chargement des informations réelles…</div>
+  } @else {
+    @if (selectedPlan(); as plan) {
+      <section class="confirm-card" aria-live="polite">
+        <div>
+          <span class="eyebrow">RÉCAPITULATIF</span>
+          <h2>{{ plan.name }} · {{ plan.monthlyPrice | number:'1.2-3' }} {{ plan.currency }} / mois</h2>
+          <p>Votre demande restera en attente jusqu’à la confirmation du paiement par un agent.</p>
+        </div>
+        <div class="confirm-actions">
+          <button type="button" class="button button--quiet" (click)="cancelSelection()" [disabled]="busy()">Retour</button>
+          <button type="button" class="button" (click)="confirmSubscription()" [disabled]="busy()">
+            {{ busy() ? 'Enregistrement…' : 'Confirmer la demande' }}
+          </button>
+        </div>
+      </section>
+    }
+
+    <section class="section-block">
+      <div class="section-title">
+        <div><span class="eyebrow">FORMULES</span><h2>Choisissez votre rythme</h2></div>
+        <span>{{ plans().length }} offre(s) disponible(s)</span>
+      </div>
+      <div class="plan-grid">
+        @for (plan of plans(); track plan.id) {
+          <article class="plan-card">
+            <div class="plan-card__top">
+              <span class="plan-icon"><mat-icon>workspace_premium</mat-icon></span>
+              <span class="plan-price">{{ plan.monthlyPrice | number:'1.2-3' }} <small>{{ plan.currency }} / mois</small></span>
+            </div>
+            <h3>{{ plan.name }}</h3>
+            <p class="description">{{ plan.description }}</p>
+            <ul class="benefits">
+              @if (plan.includedHours !== null) {
+                <li><mat-icon>schedule</mat-icon>{{ plan.includedHours }} h incluses par mois</li>
+              }
+              @if (plan.discountPercentage > 0) {
+                <li><mat-icon>sell</mat-icon>{{ plan.discountPercentage }} % de réduction supplémentaire</li>
+              }
+              @if (plan.maxReservations !== null) {
+                <li><mat-icon>event_available</mat-icon>{{ plan.maxReservations }} réservations maximum / mois</li>
+              }
+              <li><mat-icon>meeting_room</mat-icon>{{ plan.allowedRoomTypes.length }} type(s) de salle éligible(s)</li>
+            </ul>
+            <details><summary>Conditions d’utilisation</summary><p>{{ plan.terms }}</p></details>
+            <button type="button" class="button plan-cta" (click)="requestSubscription(plan)" [disabled]="busy() || !!selectedPlan()">
+              Choisir cette formule <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </article>
+        } @empty {
+          <div class="empty">Aucune formule active n’est proposée pour le moment.</div>
+        }
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-title"><div><span class="eyebrow">SUIVI</span><h2>Mes abonnements</h2></div></div>
+      <div class="subscription-list">
+        @for (subscription of subscriptions(); track subscription.id) {
+          <article class="history-card">
+            <div class="history-main">
+              <div class="history-icon"><mat-icon>card_membership</mat-icon></div>
+              <div>
+                <h3>{{ subscription.planName }}</h3>
+                <p>{{ subscription.monthlyPrice | number:'1.2-3' }} {{ subscription.currency }} / mois
+                  @if (subscription.currentPeriodEnd) { · Échéance {{ subscription.currentPeriodEnd | date:'dd/MM/yyyy' }} }
+                </p>
+                <small>Heures utilisées : {{ subscription.usedIncludedHours }} / {{ subscription.includedHours ?? '—' }} h</small>
+              </div>
+            </div>
+            <span class="status" [class.status--active]="subscription.status === 'ACTIF'">
+              {{ statusLabel(subscription.status) }}
+            </span>
+            <div class="history-actions">
+              @if (subscription.cancelAtPeriodEnd) {
+                <small>Fin prévue à l’échéance</small>
+              } @else if (canCancel(subscription)) {
+                @if (cancelConfirmationId() === subscription.id) {
+                  <span>Confirmer l’annulation ?</span>
+                  <button class="button button--danger" type="button" (click)="confirmCancellation(subscription.id)" [disabled]="busy()">Confirmer</button>
+                  <button class="button button--quiet" type="button" (click)="cancelCancellation()">Garder</button>
+                } @else {
+                  <button class="button button--quiet" type="button" (click)="beginCancellation(subscription.id)">Annuler l’abonnement</button>
+                }
+              } @else if (canRenew(subscription)) {
+                <button class="button" type="button" (click)="renew(subscription.id)" [disabled]="busy()">Demander un renouvellement</button>
+              }
+            </div>
+            @if (subscription.payments.length) {
+              <details class="payments">
+                <summary>Historique des paiements ({{ subscription.payments.length }})</summary>
+                @for (payment of subscription.payments; track payment.id) {
+                  <p>{{ payment.createdAt | date:'dd/MM/yyyy' }} · {{ payment.amount | number:'1.2-3' }} {{ payment.currency }}
+                      · {{ payment.status === 'PAYE' ? 'Payé' : payment.status === 'ECHEC' ? 'Échec' : payment.status === 'ANNULE' ? 'Annulé' : 'En attente' }}
+                    @if (payment.reference) { · Réf. {{ payment.reference }} }
+                      @if (payment.status === 'PAYE') {
+                        <button type="button" class="receipt-link" (click)="downloadReceipt(payment.id)">Télécharger le reçu PDF</button>
+                      }
+                  </p>
+                }
+              </details>
+            }
+          </article>
+        } @empty {
+          <div class="empty">Vous n’avez pas encore d’abonnement.</div>
+        }
+      </div>
+    </section>
+  }
+</section>

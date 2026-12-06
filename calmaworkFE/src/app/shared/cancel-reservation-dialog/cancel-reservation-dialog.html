@@ -1,0 +1,52 @@
+<h2 mat-dialog-title class="cancel-dialog__title">
+  <mat-icon aria-hidden="true" class="cancel-dialog__icon">warning_amber</mat-icon>
+  Annuler la réservation
+</h2>
+
+<mat-dialog-content class="cancel-dialog__content">
+  <p class="cancel-dialog__warning">
+    Cette action est <strong>irréversible</strong>. La réservation sera définitivement annulée.
+  </p>
+
+  <div class="cancel-dialog__recap">
+    <div class="cancel-dialog__recap-row">
+      <mat-icon aria-hidden="true">meeting_room</mat-icon>
+      <div>
+        <span class="cancel-dialog__recap-label">Salle</span>
+        <span class="cancel-dialog__recap-value">{{ r.salleNom }} <small>{{ r.salleTypeLibelle }}</small></span>
+      </div>
+    </div>
+    <div class="cancel-dialog__recap-row">
+      <mat-icon aria-hidden="true">calendar_today</mat-icon>
+      <div>
+        <span class="cancel-dialog__recap-label">Date</span>
+        <span class="cancel-dialog__recap-value">{{ formatDate(r.date) }}</span>
+      </div>
+    </div>
+    <div class="cancel-dialog__recap-row">
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+      <div>
+        <span class="cancel-dialog__recap-label">Horaire</span>
+        <span class="cancel-dialog__recap-value">{{ r.heureDebut }} – {{ r.heureFin }}</span>
+      </div>
+    </div>
+  </div>
+
+  @if (errorMsg()) {
+    <app-alert type="error">{{ errorMsg() }}</app-alert>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="cancel-dialog__actions" align="end">
+  <button type="button" class="cw-btn cw-btn--ghost" (click)="conserver()" [disabled]="reserving()">
+    <mat-icon aria-hidden="true">undo</mat-icon> Conserver ma réservation
+  </button>
+  <button type="button" class="cw-btn cw-btn--danger" (click)="confirmer()" [disabled]="reserving()">
+    @if (reserving()) {
+      <mat-progress-spinner mode="indeterminate" [diameter]="16" />
+    } @else {
+      <mat-icon aria-hidden="true">cancel</mat-icon>
+    }
+    Confirmer l'annulation
+  </button>
+</mat-dialog-actions>

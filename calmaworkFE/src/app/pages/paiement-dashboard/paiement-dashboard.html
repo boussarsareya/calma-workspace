@@ -1,0 +1,379 @@
+<!-- ══════════════════════════════════════════════════════════════
+     Paiement Dashboard
+══════════════════════════════════════════════════════════════ -->
+<div class="dash">
+
+  <!-- ── Loading overlay ────────────────────────────────────────── -->
+  @if (loading()) {
+    <div class="dash__loader" aria-live="polite">
+      <span class="dash__spinner"></span>
+      <span>Chargement…</span>
+    </div>
+  }
+
+  <!-- ── Error banner ───────────────────────────────────────────── -->
+  @if (error()) {
+    <div class="dash__error" role="alert">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      {{ error() }}
+      <button type="button" class="dash__error-retry" (click)="load()">Réessayer</button>
+    </div>
+  }
+
+  <!-- ═══ Header ════════════════════════════════════════════════════ -->
+  <header class="dash__head">
+    <div class="dash__head-left">
+      <h1 class="dash__title">Tableau de bord</h1>
+      <p class="dash__sub">Bienvenue, {{ prenom() }} — voici l'état de vos paiements</p>
+    </div>
+
+    <div class="dash__head-right">
+      <!-- Période -->
+      <div class="dash__period" role="group" aria-label="Période d'affichage">
+        @for (p of [7, 30, 90]; track p) {
+          <button type="button"
+                  class="dash__period-btn"
+                  [class.is-active]="periode() === p"
+                  (click)="setPeriode($any(p))">
+            {{ p }}j
+          </button>
+        }
+      </div>
+
+      <!-- Refresh -->
+      <button type="button" class="dash__refresh" (click)="load()" aria-label="Actualiser">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ KPI Cards ════════════════════════════════════════════════ -->
+  <section class="kpi-row" aria-label="Indicateurs clés">
+
+    <!-- Total paiements -->
+    <article class="kpi-card kpi-card--blue">
+      <div class="kpi-card__top">
+        <div class="kpi-card__icon-wrap kpi-card__icon-wrap--blue">
+          <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+        </div>
+        <span class="kpi-card__evo kpi-card__evo--up">
+          <mat-icon aria-hidden="true">trending_up</mat-icon>
+          +{{ kpi()?.evoPct ?? 0 }}%
+        </span>
+      </div>
+      <div class="kpi-card__val">{{ kpi()?.totalPaiements ?? 0 | number:'1.0-0' }} {{ kpi()?.devise ?? 'DT' }}</div>
+      <div class="kpi-card__lbl">Total paiements</div>
+      <svg class="kpi-card__spark" viewBox="0 0 80 28" preserveAspectRatio="none" aria-hidden="true">
+        <path [attr.d]="sparkPaiements" class="kpi-card__spark-line kpi-card__spark-line--blue" fill="none"/>
+      </svg>
+    </article>
+
+    <!-- Paiements confirmés -->
+    <article class="kpi-card kpi-card--green">
+      <div class="kpi-card__top">
+        <div class="kpi-card__icon-wrap kpi-card__icon-wrap--green">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+        </div>
+        <span class="kpi-card__evo kpi-card__evo--up">
+          <mat-icon aria-hidden="true">trending_up</mat-icon>
+          +{{ kpi()?.evoPctConfirmes ?? 0 }}%
+        </span>
+      </div>
+      <div class="kpi-card__val">{{ kpi()?.paiementsConfirmes ?? 0 | number:'1.0-0' }} {{ kpi()?.devise ?? 'DT' }}</div>
+      <div class="kpi-card__lbl">Paiements confirmés</div>
+      <svg class="kpi-card__spark" viewBox="0 0 80 28" preserveAspectRatio="none" aria-hidden="true">
+        <path [attr.d]="sparkConfirmes" class="kpi-card__spark-line kpi-card__spark-line--green" fill="none"/>
+      </svg>
+    </article>
+
+    <!-- En attente -->
+    <article class="kpi-card kpi-card--orange">
+      <div class="kpi-card__top">
+        <div class="kpi-card__icon-wrap kpi-card__icon-wrap--orange">
+          <mat-icon aria-hidden="true">pending_actions</mat-icon>
+        </div>
+        <span class="kpi-card__evo kpi-card__evo--down">
+          <mat-icon aria-hidden="true">trending_down</mat-icon>
+          {{ kpi()?.evoPctAttente ?? 0 }}%
+        </span>
+      </div>
+      <div class="kpi-card__val">{{ kpi()?.paiementsEnAttente ?? 0 | number:'1.0-0' }} {{ kpi()?.devise ?? 'DT' }}</div>
+      <div class="kpi-card__lbl">En attente d'encaissement</div>
+      <svg class="kpi-card__spark" viewBox="0 0 80 28" preserveAspectRatio="none" aria-hidden="true">
+        <path [attr.d]="sparkAttente" class="kpi-card__spark-line kpi-card__spark-line--orange" fill="none"/>
+      </svg>
+    </article>
+
+    <!-- Réservations payées -->
+    <article class="kpi-card kpi-card--purple">
+      <div class="kpi-card__top">
+        <div class="kpi-card__icon-wrap kpi-card__icon-wrap--purple">
+          <mat-icon aria-hidden="true">event_available</mat-icon>
+        </div>
+        <span class="kpi-card__evo kpi-card__evo--up">
+          <mat-icon aria-hidden="true">trending_up</mat-icon>
+          +{{ kpi()?.evoPctReservations ?? 0 }}%
+        </span>
+      </div>
+      <div class="kpi-card__val">{{ kpi()?.reservationsPaye ?? 0 }}</div>
+      <div class="kpi-card__lbl">Réservations payées</div>
+      <svg class="kpi-card__spark" viewBox="0 0 80 28" preserveAspectRatio="none" aria-hidden="true">
+        <path [attr.d]="sparkReservations" class="kpi-card__spark-line kpi-card__spark-line--purple" fill="none"/>
+      </svg>
+    </article>
+
+  </section>
+
+  <!-- ═══ Row 2 : Line chart + Donut ══════════════════════════════ -->
+  <div class="dash__row2">
+
+    <!-- ── Line chart ──────────────────────────────────────────── -->
+    <section class="chart-card" aria-label="Évolution des encaissements">
+      <div class="chart-card__head">
+        <div>
+          <h2 class="chart-card__title">Évolution des encaissements</h2>
+          <p class="chart-card__sub">Montants encaissés vs objectif</p>
+        </div>
+        <div class="chart-card__legend">
+          <span class="chart-card__dot chart-card__dot--blue"></span> Encaissé
+          <span class="chart-card__dot chart-card__dot--orange"></span> Objectif
+        </div>
+      </div>
+
+      <div class="chart-card__wrap">
+        <svg class="line-chart" viewBox="0 0 596 180" aria-label="Graphique évolution encaissements">
+          <!-- Grid lines -->
+          @for (i of [0,1,2,3,4]; track i) {
+            <line [attr.x1]="48" [attr.x2]="548" [attr.y1]="10 + i*40" [attr.y2]="10 + i*40"
+                  stroke="#e2e8f4" stroke-width="1"/>
+          }
+          <!-- Y labels -->
+          @for (i of [0,1,2,3,4]; track i) {
+            <text [attr.x]="44" [attr.y]="14 + i*40"
+                  text-anchor="end" font-size="10" fill="#94a3b8">
+              {{ ((4 - i) * chartMaxY() / 4) | number:'1.0-0' }}
+            </text>
+          }
+          <!-- X labels -->
+          @for (d of chartDots(); track d.lbl; let i = $index) {
+            <text [attr.x]="d.cx" [attr.y]="175" text-anchor="middle" font-size="10" fill="#94a3b8">
+              {{ d.lbl }}
+            </text>
+          }
+          <!-- Objectif (orange dashed) -->
+          @if (chartGoalPath()) {
+            <path [attr.d]="chartGoalPath()"
+                  stroke="#FF9D32" stroke-width="2" fill="none"
+                  stroke-dasharray="5 3" stroke-linecap="round"/>
+          }
+          <!-- Encaissé (blue solid) -->
+          @if (chartPath()) {
+            <path [attr.d]="chartPath()"
+                  stroke="#1455B8" stroke-width="2.5" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          }
+          <!-- Dots on encaissé -->
+          @for (d of chartDots(); track d.lbl) {
+            <circle [attr.cx]="d.cx" [attr.cy]="d.cy" r="4"
+                    fill="#1455B8" stroke="#fff" stroke-width="2"/>
+          }
+        </svg>
+      </div>
+    </section>
+
+    <!-- ── Donut chart ──────────────────────────────────────────── -->
+    <section class="donut-card" aria-label="Répartition des paiements">
+      <h2 class="donut-card__title">Répartition des paiements</h2>
+      <p class="donut-card__sub">Confirmés vs en attente</p>
+
+      <div class="donut-card__fig">
+        <svg viewBox="0 0 120 120" class="donut-chart" aria-hidden="true">
+          <!-- Track -->
+          <circle cx="60" cy="60" r="40" fill="none" stroke="#e8edf8" stroke-width="16"/>
+          <!-- Attente (behind) -->
+          <circle cx="60" cy="60" r="40" fill="none"
+                  stroke="#FF9D32" stroke-width="16"
+                  stroke-dasharray="251.3 0"
+                  stroke-linecap="round"
+                  transform="rotate(-90 60 60)"/>
+          <!-- Confirmés (front) -->
+          <circle cx="60" cy="60" r="40" fill="none"
+                  stroke="#1455B8" stroke-width="16"
+                  [attr.stroke-dasharray]="donutConfDash()"
+                  stroke-linecap="round"
+                  transform="rotate(-90 60 60)"/>
+          <!-- Centre text -->
+          <text x="60" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">
+            {{ donutPct() }}%
+          </text>
+          <text x="60" y="68" text-anchor="middle" font-size="8" fill="#64748b">confirmés</text>
+        </svg>
+      </div>
+
+      <ul class="donut-card__legend">
+        <li class="donut-card__legend-item">
+          <span class="donut-card__legend-dot" style="background:#1455B8"></span>
+          <span class="donut-card__legend-lbl">Confirmés</span>
+          <span class="donut-card__legend-val">{{ donutPct() }}%</span>
+        </li>
+        <li class="donut-card__legend-item">
+          <span class="donut-card__legend-dot" style="background:#FF9D32"></span>
+          <span class="donut-card__legend-lbl">En attente</span>
+          <span class="donut-card__legend-val">{{ 100 - donutPct() }}%</span>
+        </li>
+      </ul>
+    </section>
+
+  </div>
+
+  <!-- ═══ Row 3 : Alertes + Transactions ══════════════════════════ -->
+  <div class="dash__row3">
+
+    <!-- ── Alertes ─────────────────────────────────────────────── -->
+    <section class="alert-card" aria-label="Alertes importantes">
+      <div class="alert-card__head">
+        <h2 class="alert-card__title">
+          <mat-icon aria-hidden="true">notifications_active</mat-icon>
+          Alertes importantes
+        </h2>
+        @if (alertes().length > 0) {
+          <span class="alert-card__badge">{{ alertes().length }}</span>
+        }
+      </div>
+
+      @if (alertes().length === 0) {
+        <div class="alert-card__empty">
+          <mat-icon aria-hidden="true">check_circle_outline</mat-icon>
+          <span>Aucune alerte en cours</span>
+        </div>
+      } @else {
+        <ul class="alert-list">
+          @for (a of alertes(); track a.id) {
+            <li class="alert-item">
+              <div class="alert-item__icon">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+              </div>
+              <div class="alert-item__body">
+                <strong>#R{{ a.id }}</strong>
+                <span class="alert-item__salle">{{ a.salleNom }}</span>
+                <span class="alert-item__info">{{ a.montantTotal | number:'1.0-0' }} DT · en attente</span>
+              </div>
+              <button type="button" class="alert-item__action"
+                      [routerLink]="['/paiement/paiements']">
+                Encaisser
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- ── Actions rapides ─────────────────────────────────────── -->
+    <section class="quick-card" aria-label="Actions rapides">
+      <h2 class="quick-card__title">
+        <mat-icon aria-hidden="true">bolt</mat-icon>
+        Actions rapides
+      </h2>
+      <div class="quick-grid">
+        <a class="quick-item" routerLink="/paiement/paiements">
+          <div class="quick-item__icon quick-item__icon--blue">
+            <mat-icon aria-hidden="true">add_card</mat-icon>
+          </div>
+          <span class="quick-item__lbl">Enregistrer<br>un paiement</span>
+        </a>
+        <a class="quick-item" routerLink="/paiement/reservations">
+          <div class="quick-item__icon quick-item__icon--green">
+            <mat-icon aria-hidden="true">event_note</mat-icon>
+          </div>
+          <span class="quick-item__lbl">Consulter<br>réservations</span>
+        </a>
+        <a class="quick-item" routerLink="/paiement/rapports">
+          <div class="quick-item__icon quick-item__icon--purple">
+            <mat-icon aria-hidden="true">bar_chart</mat-icon>
+          </div>
+          <span class="quick-item__lbl">Générer<br>un rapport</span>
+        </a>
+        <a class="quick-item" routerLink="/paiement/rapports">
+          <div class="quick-item__icon quick-item__icon--orange">
+            <mat-icon aria-hidden="true">download</mat-icon>
+          </div>
+          <span class="quick-item__lbl">Exporter<br>les données</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ═══ Dernières transactions (aperçu 3 lignes) ════════════════ -->
+  <section class="tx-preview-card" aria-label="Aperçu transactions">
+    <div class="tx-card__head">
+      <h2 class="tx-card__title">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        Dernières transactions
+      </h2>
+      <a class="tx-card__see-all" routerLink="/paiement/paiements">
+        Voir tout <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </div>
+    <ul class="tx-preview-list">
+      @for (tx of txList().slice(0,3); track tx.paiementId) {
+        <li class="tx-preview-item">
+          <span class="tx-avatar">{{ initiales(tx.inscritNom) }}</span>
+          <div class="tx-preview-body">
+            <strong>{{ tx.inscritNom }}</strong>
+            <small>{{ tx.salleNom }} · {{ formatDate(tx.datePaiement) }}</small>
+          </div>
+          <span class="tx-preview-amount">+{{ tx.montant | number:'1.2-2' }} {{ tx.devise }}</span>
+        </li>
+      } @empty {
+        <li class="tx-preview-empty">
+          <mat-icon aria-hidden="true">receipt_long</mat-icon>
+          Aucune transaction enregistrée
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- ═══ Footer bar ════════════════════════════════════════════════ -->
+  <footer class="dash__footer">
+    <div class="dash__footer-left">
+      <mat-icon aria-hidden="true">security</mat-icon>
+      Données sécurisées — accès réservé à l'agent de paiement
+    </div>
+    <div class="dash__footer-right">
+      @if (lastUpdate()) {
+        <span>Dernière mise à jour : {{ lastUpdate() }}</span>
+      }
+      <button type="button" class="dash__refresh-sm" (click)="load()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Actualiser
+      </button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ══ Modal détail transaction ═════════════════════════════════════ -->
+@if (modalTx(); as tx) {
+  <div class="modal-backdrop" (click)="closeModal()" role="dialog" aria-modal="true" aria-label="Détail transaction">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__head">
+        <h3 class="modal__title">Détail de la transaction</h3>
+        <button type="button" class="modal__close" (click)="closeModal()" aria-label="Fermer">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+      <dl class="modal__dl">
+        <dt>Référence</dt>      <dd>{{ formatRef(tx) }}</dd>
+        <dt>Date</dt>           <dd>{{ formatDate(tx.datePaiement) }}</dd>
+        <dt>Client</dt>         <dd>{{ tx.inscritNom }}</dd>
+        <dt>Montant</dt>        <dd>{{ tx.montant | number:'1.2-2' }} {{ tx.devise }}</dd>
+        <dt>Méthode</dt>        <dd>{{ tx.modePaiement }}</dd>
+        <dt>Réservation</dt>    <dd>#R{{ tx.reservationId }}</dd>
+      </dl>
+      <div class="modal__actions">
+        <button type="button" class="modal__btn modal__btn--secondary" (click)="closeModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+}

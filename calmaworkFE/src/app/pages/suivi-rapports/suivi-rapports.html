@@ -1,0 +1,66 @@
+<section class="rp">
+  <header class="rp__head">
+    <div>
+      <p class="rp__eyebrow">Suivi des salles</p>
+      <h1>Rapports</h1>
+      <p class="rp__lead">Réservations, présences et occupation des salles sur la période choisie.</p>
+    </div>
+    <button type="button" class="rp__export" (click)="exporter()" [disabled]="!rapport()">
+      <mat-icon aria-hidden="true">download</mat-icon> Exporter en CSV
+    </button>
+  </header>
+
+  <div class="rp__period">
+    <button type="button" (click)="periode(7)">7 jours</button>
+    <button type="button" (click)="periode(30)">30 jours</button>
+    <label>Du <input type="date" [(ngModel)]="debut" /></label>
+    <label>au <input type="date" [(ngModel)]="fin" /></label>
+    <button type="button" class="rp__apply" (click)="charger()">Afficher</button>
+  </div>
+
+  @if (error(); as msg) {
+    <p class="rp__error" role="alert">{{ msg }}</p>
+  } @else if (rapport(); as r) {
+    <div class="rp__kpis">
+      <div class="rp__kpi"><strong>{{ r.reservations }}</strong><span>Réservations</span></div>
+      <div class="rp__kpi"><strong>{{ r.arrivees }}</strong><span>Arrivées (check-in)</span></div>
+      <div class="rp__kpi rp__kpi--warn"><strong>{{ r.absents }}</strong><span>Absents</span></div>
+      <div class="rp__kpi"><strong>{{ r.tauxPresence === null ? '—' : r.tauxPresence + ' %' }}</strong><span>Taux de présence</span></div>
+      <div class="rp__kpi"><strong>{{ r.heuresReservees }} h</strong><span>Heures réservées</span></div>
+      <div class="rp__kpi"><strong>{{ r.annulees }}</strong><span>Annulées</span></div>
+    </div>
+
+    <div class="rp__grid">
+      <div class="rp__panel">
+        <h2>Par salle</h2>
+        @if (r.parSalle.length === 0) {
+          <p class="rp__empty">Aucune réservation sur cette période.</p>
+        } @else {
+          <table>
+            <thead><tr><th>Salle</th><th>Réserv.</th><th>Heures</th><th>Arrivées</th><th>Absents</th></tr></thead>
+            <tbody>
+              @for (s of r.parSalle; track s.salleId) {
+                <tr><td>{{ s.salleNom }}</td><td>{{ s.reservations }}</td><td>{{ s.heuresReservees }}</td><td>{{ s.arrivees }}</td><td>{{ s.absents }}</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="rp__panel">
+        <h2>Par jour</h2>
+        <ul class="rp__bars">
+          @for (j of r.parJour; track j.date) {
+            <li>
+              <span class="rp__day">{{ j.date.slice(5) }}</span>
+              <span class="rp__bar"><i [style.width.%]="largeur(j.reservations, maxJour(r))"></i></span>
+              <span class="rp__n">{{ j.reservations }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  } @else {
+    <p class="rp__empty">Chargement…</p>
+  }
+</section>

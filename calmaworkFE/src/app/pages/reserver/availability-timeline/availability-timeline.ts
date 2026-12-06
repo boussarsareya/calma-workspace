@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, input, output, signal, viewChild } fro
 import { MatIconModule } from '@angular/material/icon';
 
 import { PAS_SELECTION, SalleDisponibilite, Segment, Selection, hhmm, segments } from '../../../models/room-finder.models';
-import { SALLE_IMAGES } from '../../../models/salle-images';
+import { sallePhotoUrl } from '../../../models/salle-photo-url';
 
 type Mode = 'nouveau' | 'debut' | 'fin' | 'deplacer';
 
@@ -41,9 +41,9 @@ export class AvailabilityTimeline {
 
   private readonly axis = viewChild.required<ElementRef<HTMLElement>>('axis');
 
-  protected readonly images = SALLE_IMAGES;
   protected readonly libelles = LIBELLES;
   protected readonly hhmm = hhmm;
+  protected readonly imageUrl = sallePhotoUrl;
   protected readonly dragging = signal<Mode | null>(null);
 
   private origine = { minute: 0, selection: { debut: 0, fin: 0 } };
@@ -75,6 +75,11 @@ export class AvailabilityTimeline {
 
   protected segmentTitre(s: Segment): string {
     return `${LIBELLES[s.etat]} · ${hhmm(s.debut)} – ${hhmm(s.fin)}`;
+  }
+
+  protected photoPrincipale(dispo: SalleDisponibilite): string | null {
+    const photo = dispo.salle.photos.find((item) => item.principale) ?? dispo.salle.photos[0];
+    return photo ? this.imageUrl(photo.url) : null;
   }
 
   // ---------------------------------------------------------------- Souris / tactile

@@ -10,7 +10,7 @@ import { SalleEditDialog, SalleEditDialogData } from './salle-edit-dialog';
 
 const SALLE: Salle = {
   id: 10, nom: 'Salle Atlas', capacite: 12, type: 'SALLE_REUNION', typeLibelle: 'Salle de réunion',
-  equipements: [{ id: 1, nom: 'Projecteur' }], actif: true, dateCreation: '2026-01-15T10:00:00',
+  equipements: [{ id: 1, nom: 'Projecteur' }], actif: true, dateCreation: '2026-01-15T10:00:00', photos: [],
 };
 const DATA: SalleEditDialogData = { salle: SALLE, equipements: [{ id: 1, nom: 'Projecteur' }, { id: 2, nom: 'Wi-Fi' }] };
 
@@ -79,6 +79,10 @@ describe('SalleEditDialog', () => {
     });
     const updated = { ...SALLE, nom: 'Salle Orion' };
     req.flush(updated);
+    const photoReq = http.expectOne(`${API_BASE_URL}/gerant/salles/10/photos`);
+    expect(photoReq.request.method).toBe('PUT');
+    expect(photoReq.request.body).toBeInstanceOf(FormData);
+    photoReq.flush(updated);
 
     expect(close).toHaveBeenCalledWith(updated);
   });
@@ -146,8 +150,57 @@ describe('SalleEditDialog (création)', () => {
     const req = http.expectOne(`${API_BASE_URL}/gerant/salles`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ nom: 'Salle Atlas', capacite: 12, type: 'SALLE_REUNION', equipementIds: [2], nouveauxEquipements: ['Micro'] });
-    req.flush({ ...SALLE, id: 20 });
+    const created = { ...SALLE, id: 20 };
+    req.flush(created);
+    const photoReq = http.expectOne(`${API_BASE_URL}/gerant/salles/20/photos`);
+    expect(photoReq.request.method).toBe('PUT');
+    expect(photoReq.request.body).toBeInstanceOf(FormData);
+    photoReq.flush(created);
     expect(close).toHaveBeenCalled();
+    http.verify();
+  });
+
+  it('ne recrée pas une salle si l’enregistrement de la galerie échoue et permet de réessayer', async () => {
+    const close = vi.fn();
+    await TestBed.configureTestingModule({
+      imports: [SalleEditDialog],
+      providers: [provideHttpClient(), provideHttpClientTesting(),
+        { provide: MAT_DIALOG_DATA, useValue: { equipements: DATA.equipements } }, { provide: MatDialogRef, useValue: { close } }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SalleEditDialog);
+    const el: HTMLElement = fixture.nativeElement;
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+
+    const set = (id: string, value: string) => {
+      const field = el.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
+      field.value = value;
+      field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input'));
+    };
+    set('edit-nom', 'Salle Orion');
+    set('edit-capacite', '8');
+    set('edit-type', 'SALLE_REUNION');
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-submit"]')!.click();
+    fixture.detectChanges();
+
+    const createReq = http.expectOne(`${API_BASE_URL}/gerant/salles`);
+    const created = { ...SALLE, id: 20, nom: 'Salle Orion' };
+    createReq.flush(created);
+    http.expectOne(`${API_BASE_URL}/gerant/salles/20/photos`).flush(
+      { message: 'Échec de l’enregistrement de la galerie' },
+      { status: 500, statusText: 'Server Error' },
+    );
+    fixture.detectChanges();
+
+    expect(close).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Réessayez sans recréer la salle');
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-submit"]')!.click();
+    fixture.detectChanges();
+
+    http.expectNone(`${API_BASE_URL}/gerant/salles`);
+    http.expectOne(`${API_BASE_URL}/gerant/salles/20`).flush(created);
+    http.expectOne(`${API_BASE_URL}/gerant/salles/20/photos`).flush(created);
+    expect(close).toHaveBeenCalledWith(created);
     http.verify();
   });
 });

@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import { OPENING } from '../landing.data';
+import { Salle } from '../../../models/salle.models';
 
 /** Forme du cadre de la photo principale (coordonnées relatives 0-1), partagée par le masque et le contour. */
 export const HERO_FRAME_PATH =
@@ -22,6 +23,9 @@ export const HERO_FRAME_PATH =
 export class LandingHero {
   /** Destination de « Réserver une salle ». */
   readonly reserveLink = input('/login');
+  readonly featuredRoom = input<Salle | null>(null);
+  readonly roomCount = input<number | null>(null);
+  readonly totalCapacity = input<number | null>(null);
 
   protected readonly framePath = HERO_FRAME_PATH;
   protected readonly opening = OPENING;

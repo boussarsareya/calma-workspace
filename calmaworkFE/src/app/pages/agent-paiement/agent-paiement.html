@@ -1,0 +1,186 @@
+<div class="page-wrap">
+  <app-page-hero eyebrow="Encaissement" eyebrowIcon="payments" title="Paiements"
+                 description="Enregistrez les paiements et consultez l'historique des encaissements." />
+
+  <!-- Onglets -->
+  <div class="paiement__tabs" role="tablist">
+    <button role="tab" type="button"
+            [class.is-on]="onglet() === 'encaisser'"
+            [attr.aria-selected]="onglet() === 'encaisser'"
+            (click)="basculerOnglet('encaisser')">
+      <mat-icon aria-hidden="true">payments</mat-icon> À encaisser
+      @if (reservations() !== null) {
+        <span class="paiement__badge">{{ reservations()!.length }}</span>
+      }
+    </button>
+    <button role="tab" type="button"
+            [class.is-on]="onglet() === 'historique'"
+            [attr.aria-selected]="onglet() === 'historique'"
+            (click)="basculerOnglet('historique')">
+      <mat-icon aria-hidden="true">history</mat-icon> Historique
+    </button>
+  </div>
+
+  <!-- ============================================================ ONGLET : À ENCAISSER -->
+  @if (onglet() === 'encaisser') {
+    @if (loadError(); as message) {
+      <app-alert type="error" testId="load-error">{{ message }}</app-alert>
+      <button type="button" class="cw-btn cw-btn--ghost paiement__retry" (click)="charger()">
+        <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+      </button>
+    } @else if (reservations() === null) {
+      <app-loading-state label="Chargement des réservations…" />
+    } @else {
+      <div class="paiement__toolbar" role="search">
+        <label class="paiement__search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input type="search" placeholder="Rechercher par salle, inscrit, date…"
+                 [value]="recherche()" (input)="recherche.set($any($event.target).value)"
+                 aria-label="Rechercher une réservation" />
+        </label>
+        <span class="paiement__count" role="status" aria-live="polite">
+          {{ reservationsFiltrees().length }} réservation{{ reservationsFiltrees().length !== 1 ? 's' : '' }}
+        </span>
+      </div>
+
+      @if (reservationsFiltrees().length === 0) {
+        @if ((reservations()?.length ?? 0) === 0) {
+          <app-empty-state icon="check_circle" title="Aucune réservation en attente"
+                           message="Toutes les réservations ont été encaissées." />
+        } @else {
+          <app-empty-state icon="search_off" title="Aucun résultat"
+                           message="Aucune réservation ne correspond à votre recherche." />
+        }
+      } @else {
+        <div class="paiement__table-wrap">
+          <table class="paiement__table" aria-label="Réservations à encaisser">
+            <thead>
+              <tr>
+                <th scope="col">Salle</th>
+                <th scope="col">Inscrit</th>
+                <th scope="col">Date</th>
+                <th scope="col">Horaire</th>
+                <th scope="col">Montant</th>
+                <th scope="col" class="paiement__th--action"><span class="visually-hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of reservationsFiltrees(); track r.id) {
+                <tr class="paiement__row" [attr.data-testid]="'row-' + r.id">
+                  <td>
+                    <strong>{{ r.salleNom }}</strong>
+                    <span class="paiement__sub">{{ r.salleTypeLibelle }}</span>
+                  </td>
+                  <td>
+                    <span>{{ r.inscritNom }}</span>
+                    <span class="paiement__sub">{{ r.inscritEmail }}</span>
+                  </td>
+                  <td>{{ r.date }}</td>
+                  <td>{{ r.heureDebut }} – {{ r.heureFin }}</td>
+                  <td>
+                    @if (r.montantTotal != null) {
+                      <strong class="paiement__montant">{{ formatMontant(r.montantTotal, r.devise) }}</strong>
+                    } @else {
+                      <span class="paiement__sub">—</span>
+                    }
+                  </td>
+                  <td class="paiement__td--action">
+                    <button type="button" class="cw-btn cw-btn--cta paiement__btn-encaisser"
+                            (click)="ouvrirEncaissement(r)"
+                            [attr.data-testid]="'encaisser-' + r.id"
+                            matTooltip="Enregistrer le paiement">
+                      <mat-icon aria-hidden="true">payments</mat-icon>
+                      <span class="paiement__btn-label">Encaisser</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+
+  <!-- ============================================================ ONGLET : HISTORIQUE -->
+  @if (onglet() === 'historique') {
+    @if (historiqueError(); as message) {
+      <app-alert type="error" testId="historique-error">{{ message }}</app-alert>
+      <button type="button" class="cw-btn cw-btn--ghost paiement__retry" (click)="chargerHistorique()">
+        <mat-icon aria-hidden="true">refresh</mat-icon> Réessayer
+      </button>
+    } @else if (historiqueData() === null) {
+      <app-loading-state label="Chargement de l'historique…" />
+    } @else {
+      <div class="paiement__toolbar" role="search">
+        <label class="paiement__search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input type="search" placeholder="Référence, salle, inscrit…"
+                 [value]="rechercheHistorique()"
+                 (input)="rechercheHistorique.set($any($event.target).value)"
+                 aria-label="Rechercher dans l'historique" />
+        </label>
+        <span class="paiement__count" role="status" aria-live="polite">
+          {{ historiqueFiltree().length }} paiement{{ historiqueFiltree().length !== 1 ? 's' : '' }}
+        </span>
+      </div>
+
+      @if (historiqueFiltree().length === 0) {
+        @if ((historiqueData()?.length ?? 0) === 0) {
+          <app-empty-state icon="history" title="Aucun paiement enregistré"
+                           message="L'historique sera affiché ici après les premiers encaissements." />
+        } @else {
+          <app-empty-state icon="search_off" title="Aucun résultat"
+                           message="Aucun paiement ne correspond à votre recherche." />
+        }
+      } @else {
+        <div class="paiement__table-wrap">
+          <table class="paiement__table" aria-label="Historique des paiements">
+            <thead>
+              <tr>
+                <th scope="col">Référence</th>
+                <th scope="col">Salle</th>
+                <th scope="col">Inscrit</th>
+                <th scope="col">Date</th>
+                <th scope="col">Mode</th>
+                <th scope="col">Montant</th>
+                <th scope="col" class="paiement__th--action"><span class="visually-hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of historiqueFiltree(); track p.paiementId) {
+                <tr class="paiement__row" [attr.data-testid]="'hist-' + p.paiementId">
+                  <td><strong class="paiement__ref">{{ p.referenceRecu }}</strong></td>
+                  <td>
+                    <span>{{ p.salleNom }}</span>
+                  </td>
+                  <td>
+                    <span>{{ p.inscritNom }}</span>
+                    <span class="paiement__sub">{{ p.inscritEmail }}</span>
+                  </td>
+                  <td>{{ p.datePaiement }}</td>
+                  <td>
+                    <span class="chip chip--success">
+                      <mat-icon aria-hidden="true">{{ p.modePaiement === 'ESPECES' ? 'payments' : p.modePaiement === 'CARTE' ? 'credit_card' : 'language' }}</mat-icon>
+                      {{ p.modePaiement === 'ESPECES' ? 'Espèces' : p.modePaiement === 'CARTE' ? 'Carte' : 'En ligne (historique)' }}
+                    </span>
+                  </td>
+                  <td><strong class="paiement__montant">{{ formatMontant(p.montant, p.devise) }}</strong></td>
+                  <td class="paiement__td--action">
+                    <button type="button" class="cw-btn cw-btn--ghost paiement__btn-encaisser"
+                            (click)="ouvrirRecu(p.paiementId, p.referenceRecu)"
+                            [attr.data-testid]="'recu-' + p.paiementId"
+                            matTooltip="Voir le reçu">
+                      <mat-icon aria-hidden="true">receipt_long</mat-icon>
+                      <span class="paiement__btn-label">Reçu</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</div>

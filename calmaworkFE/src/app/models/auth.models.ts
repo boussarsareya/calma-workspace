@@ -1,7 +1,7 @@
 export type Profil = 'ETUDIANT' | 'ELEVE_SECONDAIRE' | 'DEVELOPPEUR' | 'ENTREPRENEUR';
 
 /** Rôle applicatif ; d'autres valeurs (GERANT, AGENT_SUIVI, AGENT_PAIEMENT) arriveront avec US03. */
-export type Role = 'INSCRIT' | 'GERANT' | 'AGENT_SUIVI' | 'AGENT_PAIEMENT';
+export type Role = 'INSCRIT' | 'GERANT' | 'AGENT_SUIVI' | 'AGENT_PAIEMENT' | 'PARENT';
 
 /** Libellés d'affichage des rôles. */
 export const ROLE_LABELS: Record<Role, string> = {
@@ -9,6 +9,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   GERANT: 'Gérant',
   AGENT_SUIVI: 'Agent de suivi',
   AGENT_PAIEMENT: 'Agent de paiement',
+  PARENT: 'Parent',
 };
 
 export interface ProfilOption {
@@ -28,7 +29,11 @@ export interface RegisterRequest {
   prenom: string;
   email: string;
   motDePasse: string;
-  profil: Profil;
+  profil?: Profil;
+  /** Obligatoire pour un élève du secondaire : le parent reçoit une invitation par e-mail. */
+  emailParent?: string;
+  /** « PARENT » pour créer un compte parent ; absent pour un inscrit. */
+  role?: 'PARENT';
 }
 
 export interface UserResponse {
@@ -69,6 +74,8 @@ export interface UserSummary {
   prenom?: string;
   profil: Profil;
   role: Role;
+  /** E-mail du parent lié (élève du secondaire) : plus de saisie à chaque réservation. */
+  emailParent?: string | null;
 }
 
 export interface LoginResponse {

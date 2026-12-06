@@ -10,9 +10,9 @@
     </div>
     <figure class="hero__visual">
       <span class="hero__outline" aria-hidden="true"></span>
-      <div class="hero__photo">
-        <img ngSrc="images/1.JPG" fill priority sizes="(min-width: 960px) 34vw, 100vw"
-             alt="Espace de coworking Calma : salon vitré, fauteuils bleu marine et mur végétal" />
+      <div class="hero__photo room-finder__hero-photo">
+        <img src="images/1.JPG"
+             alt="Espace de coworking Calma : salon vitré, fauteuils bleu marine et mur végétal" fetchpriority="high" />
       </div>
     </figure>
   </section>
@@ -179,7 +179,7 @@
               @let best = d.salle.id === meilleurId();
               <article class="room" [class.room--best]="best" [id]="'salle-' + d.salle.id" [attr.data-testid]="'room-' + d.salle.id">
                 <div class="room__photo">
-                  <img [ngSrc]="images[d.salle.type].src" [alt]="images[d.salle.type].alt" fill sizes="(min-width: 1200px) 24vw, (min-width: 600px) 45vw, 100vw" />
+                  <app-room-photo-gallery [roomName]="d.salle.nom" [photos]="d.salle.photos" [compact]="true" />
                   @if (best) {
                     <span class="room__best" data-testid="meilleur-choix"><mat-icon aria-hidden="true">auto_awesome</mat-icon> Meilleur choix</span>
                   }
@@ -220,6 +220,7 @@
                       }
                       <div><dt>Équipements</dt><dd>{{ listeEquipements(d) }}</dd></div>
                     </dl>
+                    <app-room-photo-gallery class="room__gallery-detail" [roomName]="d.salle.nom" [photos]="d.salle.photos" />
                   }
 
                   <div class="room__foot">

@@ -1,0 +1,161 @@
+<section class="checkin">
+  <header class="checkin__header">
+    <div>
+      <p class="checkin__eyebrow"><mat-icon aria-hidden="true">fact_check</mat-icon> Espace agent de suivi</p>
+      <h1>Check-in / Gestion des présences</h1>
+      <p>Vérifiez les réservations et confirmez les arrivées à partir de leur QR Code sécurisé.</p>
+    </div>
+    <button type="button" class="cw-btn cw-btn--cta" (click)="ouvrirScanner()">
+      <mat-icon aria-hidden="true">qr_code_scanner</mat-icon> Scanner un QR Code
+    </button>
+  </header>
+
+  @if (scanOuvert()) {
+    <section class="scanner" aria-label="Scanner un QR Code">
+      <div class="scanner__head">
+        <div>
+          <h2>Scanner le QR Code de l’inscrit</h2>
+          <p>Placez le code dans le cadre. La vérification est effectuée par le serveur.</p>
+        </div>
+        <button type="button" class="cw-btn cw-btn--ghost" (click)="fermerScanner()">
+          <mat-icon aria-hidden="true">close</mat-icon> Fermer
+        </button>
+      </div>
+      <div class="scanner__viewport">
+        <video #video autoplay muted playsinline aria-label="Aperçu de la caméra"></video>
+        <span class="scanner__frame" aria-hidden="true"></span>
+      </div>
+      @if (scanErreur(); as message) {
+        <app-alert type="error">{{ message }}</app-alert>
+      }
+    </section>
+  }
+
+  @if (scanEnCours()) {
+    <section class="result result--loading" aria-live="polite">
+      <mat-progress-spinner mode="indeterminate" [diameter]="32" aria-label="Vérification du QR Code" />
+      <span>Vérification de la réservation…</span>
+    </section>
+  }
+
+  @if (scanErreur(); as message) {
+    @if (!scanOuvert()) {
+      <app-alert type="error">{{ message }}</app-alert>
+    }
+  }
+
+  @if (scanResultat(); as resultat) {
+    <section class="result" [class.result--valid]="resultat.peutConfirmer" [class.result--invalid]="!resultat.peutConfirmer" aria-live="polite">
+      <div class="result__top">
+        <span class="result__avatar" aria-hidden="true">{{ initials(resultat.inscritNom) }}</span>
+        <div>
+          <p class="result__eyebrow">Réservation #{{ resultat.reservationId }}</p>
+          <h2>{{ resultat.inscritNom }}</h2>
+          <p>{{ resultat.salleNom }} · {{ formatDate(resultat.date) }}</p>
+        </div>
+        <span class="status" [class]="'status status--' + resultat.statutPresence">{{ resultat.message }}</span>
+      </div>
+      <div class="result__details">
+        <span><mat-icon aria-hidden="true">schedule</mat-icon>{{ resultat.heureDebut }} – {{ resultat.heureFin }}</span>
+        <span><mat-icon aria-hidden="true">group</mat-icon>
+          {{ resultat.typeReservation === 'GROUPE' ? 'Groupe · ' + resultat.nombreParticipants + ' participants' : 'Individuelle' }}
+        </span>
+        <span><mat-icon aria-hidden="true">event</mat-icon>{{ resultat.statutReservation }}</span>
+      </div>
+      @if (resultat.heureArrivee) {
+        <p class="result__arrival">Arrivée enregistrée à {{ resultat.heureArrivee | date:'HH:mm' }} par {{ resultat.agentNom }}.</p>
+      }
+      @if (confirmationMessage(); as message) {
+        <app-alert type="success">{{ message }}</app-alert>
+      }
+      @if (resultat.peutConfirmer) {
+        <button type="button" class="cw-btn cw-btn--cta" (click)="confirmerArrivee()" [disabled]="confirmationEnCours()">
+          @if (confirmationEnCours()) {
+            <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-label="Enregistrement en cours" />
+          } @else {
+            <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+          }
+          CONFIRMER L’ARRIVÉE
+        </button>
+      }
+    </section>
+  }
+
+  <section class="stats" aria-label="Chiffres clés des présences">
+    <article class="stat"><span>Réservations prévues</span><strong>{{ dashboard()?.reservationsPrevues ?? '—' }}</strong><mat-icon aria-hidden="true">event</mat-icon></article>
+    <article class="stat stat--success"><span>Arrivées enregistrées</span><strong>{{ dashboard()?.arrivees ?? '—' }}</strong><mat-icon aria-hidden="true">check_circle</mat-icon></article>
+    <article class="stat stat--warning"><span>En attente</span><strong>{{ dashboard()?.enAttente ?? '—' }}</strong><mat-icon aria-hidden="true">hourglass_top</mat-icon></article>
+    <article class="stat stat--danger"><span>Absents</span><strong>{{ dashboard()?.absents ?? '—' }}</strong><mat-icon aria-hidden="true">person_off</mat-icon></article>
+  </section>
+
+  <section class="history" aria-labelledby="history-title">
+    <header class="history__head">
+      <div>
+        <p class="checkin__eyebrow"><mat-icon aria-hidden="true">history</mat-icon> Suivi quotidien</p>
+        <h2 id="history-title">Historique des présences</h2>
+      </div>
+      <button type="button" class="cw-btn cw-btn--ghost" (click)="charger()" [disabled]="loading()">
+        <mat-icon aria-hidden="true">refresh</mat-icon> Actualiser
+      </button>
+    </header>
+
+    <form class="filters" (ngSubmit)="charger()">
+      <label>
+        Date
+        <input type="date" name="date" [(ngModel)]="dateFiltre" />
+      </label>
+      <label>
+        Salle
+        <select name="salle" [(ngModel)]="salleFiltre">
+          <option value="">Toutes les salles</option>
+          @for (salle of sallesDisponibles(); track salle.id) {
+            <option [value]="salle.id">{{ salle.nom }}</option>
+          }
+        </select>
+      </label>
+      <label class="filters__search">
+        Rechercher un inscrit
+        <input type="search" name="recherche" [(ngModel)]="recherche" placeholder="Nom ou prénom" />
+      </label>
+      <button type="submit" class="cw-btn cw-btn--cta"><mat-icon aria-hidden="true">search</mat-icon> Filtrer</button>
+    </form>
+
+    @if (loadError(); as message) {
+      <app-alert type="error">{{ message }}</app-alert>
+    } @else if (loading()) {
+      <div class="state"><mat-progress-spinner mode="indeterminate" [diameter]="34" aria-label="Chargement des présences" /></div>
+    } @else if (dashboard()?.reservations?.length) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Inscrit</th><th>Salle</th><th>Horaire</th><th>Type</th><th>Arrivée réelle</th><th>Statut</th></tr>
+          </thead>
+          <tbody>
+            @for (reservation of dashboard()!.reservations; track reservation.reservationId) {
+              <tr>
+                <td><strong>{{ reservation.inscritNom }}</strong><small>Réservation #{{ reservation.reservationId }}</small></td>
+                <td>{{ reservation.salleNom }}</td>
+                <td>{{ reservation.heureDebut }} – {{ reservation.heureFin }}</td>
+                <td>{{ reservation.typeReservation === 'GROUPE' ? 'Groupe · ' + reservation.nombreParticipants : 'Individuelle' }}</td>
+                <td>
+                  @if (reservation.heureArrivee) {
+                    {{ reservation.heureArrivee | date:'HH:mm' }}<small>{{ reservation.agentNom }}</small>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td><span class="status" [class]="'status status--' + reservation.statutPresence">{{ statutLabel(reservation.statutPresence) }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty">
+        <mat-icon aria-hidden="true">event_busy</mat-icon>
+        <h3>Aucune réservation pour ces critères</h3>
+        <p>Modifiez la date, la salle ou le nom recherché.</p>
+      </div>
+    }
+  </section>
+</section>

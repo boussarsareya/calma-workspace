@@ -1,0 +1,21 @@
+.al { display: grid; gap: 1rem; padding: 1.5rem; max-width: 960px; margin: 0 auto; }
+.al__head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start;
+  h1 { margin: 0; color: var(--c-brand-navy); } }
+.al__eyebrow { margin: 0; color: #b85c00; font-size: var(--fs-sm); font-weight: var(--fw-bold); letter-spacing: .06em; text-transform: uppercase; }
+.al__lead { margin: .25rem 0 0; color: var(--c-text-muted); }
+.al__upd { display: flex; align-items: center; gap: .5rem; color: var(--c-text-muted); font-size: var(--fs-sm);
+  button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--c-border); border-radius: 50%; background: #fff; color: var(--c-brand-navy); cursor: pointer; } }
+.al__filters { display: flex; flex-wrap: wrap; gap: .4rem;
+  button { padding: .35rem .9rem; border: 1px solid var(--c-border); border-radius: 999px; background: #fff; color: var(--c-text-muted); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semibold); cursor: pointer; }
+  button.is-on { background: var(--c-brand-orange); border-color: var(--c-brand-orange); color: #fff; } }
+.al__list { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.al__card { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #fff; border: 1px solid var(--c-border); border-left: 4px solid #4b83c6; border-radius: 14px; box-shadow: 0 1px 3px rgba(33,70,105,.06);
+  &[data-s='haute'] { border-left-color: #e53e3e; .al__icon { color: #e53e3e; } }
+  &[data-s='moyenne'] { border-left-color: #ff8500; .al__icon { color: #ff8500; } }
+  &[data-s='info'] .al__icon { color: #4b83c6; } }
+.al__icon { flex: none; font-size: 1.8rem; width: 1.8rem; height: 1.8rem; }
+.al__body { flex: 1; min-width: 0; h2 { margin: 0; font-size: 1rem; color: var(--c-brand-navy); } p { margin: .15rem 0 0; } }
+.al__meta { color: var(--c-text-muted); font-size: var(--fs-sm); }
+.al__link { flex: none; padding: .4rem .9rem; border-radius: 999px; background: var(--c-brand-navy); color: #fff; text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.al__empty { display: grid; justify-items: center; gap: .25rem; padding: 2rem; color: var(--c-text-muted); mat-icon { color: #16a34a; font-size: 2.2rem; width: 2.2rem; height: 2.2rem; } }
+.al__error { color: #c43a00; }

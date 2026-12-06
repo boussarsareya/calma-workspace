@@ -18,6 +18,23 @@ export interface Equipement {
   nom: string;
 }
 
+export interface SallePhoto {
+  id: number;
+  salleId: number;
+  url: string;
+  nomFichier: string;
+  typeMime: string;
+  tailleOctets: number;
+  principale: boolean;
+  ordreAffichage: number;
+  dateAjout: string;
+}
+
+export interface SallePhotoSelection {
+  files: File[];
+  photos: { photoId: number | null; uploadIndex: number | null; principale: boolean }[];
+}
+
 export interface Salle {
   id: number;
   nom: string;
@@ -28,6 +45,7 @@ export interface Salle {
   equipements: Equipement[];
   actif: boolean;
   dateCreation: string;
+  photos: SallePhoto[];
 }
 
 export interface CreateSalleRequest {

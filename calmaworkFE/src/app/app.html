@@ -3,6 +3,22 @@
   <app-admin-shell>
     <router-outlet />
   </app-admin-shell>
+} @else if (suiviLayout()) {
+  <app-suivi-shell>
+    <router-outlet />
+  </app-suivi-shell>
+} @else if (paiementLayout()) {
+  <app-paiement-shell>
+    <router-outlet />
+  </app-paiement-shell>
+} @else if (parentLayout()) {
+  <app-parent-shell>
+    <router-outlet />
+  </app-parent-shell>
+} @else if (inscritLayout()) {
+  <app-inscrit-shell>
+    <router-outlet />
+  </app-inscrit-shell>
 } @else {
   <div class="shell">
     @if (!publicLayout()) {

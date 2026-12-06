@@ -1,0 +1,51 @@
+<section class="auth">
+  <div class="auth__card">
+    <div class="auth__head">
+      <h1>Rejoindre Calma WorkSpace</h1>
+      @if (info(); as i) {
+        <p><strong>{{ i.eleveNom }}</strong> vous a indiqué comme parent. Choisissez le mot de passe de votre compte
+          pour contrôler ses activités et accepter ou refuser ses réservations.</p>
+      }
+    </div>
+
+    @if (loading()) {
+      <mat-progress-spinner mode="indeterminate" [diameter]="28" aria-label="Chargement" />
+    } @else {
+      @if (errorMessage(); as message) {
+        <app-alert type="error" testId="error-message">{{ message }}</app-alert>
+      }
+      @if (info(); as i) {
+        <form class="auth__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <mat-form-field>
+            <mat-label>E-mail</mat-label>
+            <input matInput type="email" [value]="i.emailParent" disabled />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Prénom</mat-label>
+            <input matInput formControlName="prenom" autocomplete="given-name" />
+            <mat-error>Le prénom est obligatoire.</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Nom</mat-label>
+            <input matInput formControlName="nom" autocomplete="family-name" />
+            <mat-error>Le nom est obligatoire.</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Mot de passe</mat-label>
+            <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="motDePasse" autocomplete="new-password" />
+            <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())"
+                    [attr.aria-label]="hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'">
+              <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+            <mat-error>Le mot de passe doit contenir au moins 8 caractères.</mat-error>
+          </mat-form-field>
+          <button mat-flat-button type="submit" class="auth__submit" [disabled]="submitting()">
+            Créer mon compte parent
+          </button>
+        </form>
+      } @else {
+        <p class="auth__switch"><a routerLink="/login">Se connecter</a></p>
+      }
+    }
+  </div>
+</section>

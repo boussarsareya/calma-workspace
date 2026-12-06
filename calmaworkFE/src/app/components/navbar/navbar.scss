@@ -120,6 +120,7 @@
 }
 
 .iconbtn {
+  position: relative;
   display: grid;
   text-decoration: none;
   place-items: center;
@@ -134,6 +135,24 @@
 
   &:hover {
     background: var(--c-surface-2);
+  }
+
+  .notification-count {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+    display: grid;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    place-items: center;
+    border: 2px solid var(--c-surface);
+    border-radius: 999px;
+    background: #c2410c;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
   }
 
   &:focus-visible {
@@ -196,13 +215,21 @@
 
   .notif-item {
     display: flex;
+    width: 100%;
     gap: 0.65rem;
     padding: 0.6rem 1rem;
+    height: auto;
+    min-height: 56px;
     border-bottom: 1px solid var(--c-border);
+    text-align: left;
 
     mat-icon {
       flex: none;
       color: var(--c-chart-line);
+    }
+
+    &--unread {
+      background: var(--c-primary-container);
     }
 
     span {

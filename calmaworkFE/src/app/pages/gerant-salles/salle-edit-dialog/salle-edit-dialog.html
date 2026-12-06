@@ -1,8 +1,8 @@
 <form class="drawer" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
   <header class="drawer__head">
-    <span class="drawer__icon" aria-hidden="true"><mat-icon>{{ isEdit ? 'edit_square' : 'add_business' }}</mat-icon></span>
+    <span class="drawer__icon" aria-hidden="true"><mat-icon>{{ isEditing() ? 'edit_square' : 'add_business' }}</mat-icon></span>
     <div>
-      <h2 mat-dialog-title class="drawer__title">{{ isEdit ? 'Modifier « ' + data.salle!.nom + ' »' : 'Nouvelle salle' }}</h2>
+      <h2 mat-dialog-title class="drawer__title">{{ isEditing() ? 'Modifier « ' + (persistedSalle()?.nom ?? data.salle!.nom) + ' »' : 'Nouvelle salle' }}</h2>
       <p class="drawer__sub">Capacité, type et équipements proposés à la réservation.</p>
     </div>
     <button type="button" class="cw-icon-btn drawer__close" mat-dialog-close aria-label="Fermer">
@@ -94,15 +94,20 @@
         }
       </ul>
     }
+
+    <app-room-photo-editor [photos]="data.salle?.photos ?? []" [uploadProgress]="uploadProgress()"
+                           (selectionChange)="onPhotoSelection($event)" />
   </mat-dialog-content>
 
   <footer class="drawer__foot">
     <button type="button" class="cw-btn cw-btn--ghost" mat-dialog-close [disabled]="submitting()">Annuler</button>
     <button type="submit" class="cw-btn cw-btn--cta" data-testid="edit-submit" [disabled]="submitting()" [attr.aria-busy]="submitting()">
       @if (submitting()) {
-        <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" /> Enregistrement…
+        <mat-progress-spinner mode="indeterminate" [diameter]="18" aria-hidden="true" />
+        {{ uploadProgress() === null ? 'Enregistrement…' : 'Envoi des photos…' }}
       } @else {
-        <mat-icon aria-hidden="true">{{ isEdit ? 'save' : 'add' }}</mat-icon> {{ isEdit ? 'Enregistrer' : 'Ajouter la salle' }}
+        <mat-icon aria-hidden="true">{{ isEditing() ? 'save' : 'add' }}</mat-icon>
+        {{ isEditing() ? 'Enregistrer' : 'Ajouter la salle' }}
       }
     </button>
   </footer>

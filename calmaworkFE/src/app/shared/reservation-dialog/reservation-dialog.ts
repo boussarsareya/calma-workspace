@@ -19,13 +19,12 @@ import {
   ReservationPreview,
   TYPE_RESERVATION_OPTIONS,
   TypeReservation,
-  formatDateFr,
 } from '../../models/reservation.models';
-import { Salle } from '../../models/salle.models';
 import { formatMontant } from '../../models/tarif.models';
+import { Salle } from '../../models/salle.models';
 import { ReservationService } from '../../services/reservation.service';
+import { AuthService } from '../../services/auth.service';
 import { Alert } from '../alert/alert';
-import { ReservationRecap } from '../reservation-recap/reservation-recap';
 
 /**
  * Données d'ouverture. La salle est obligatoire ; date et heures pré-sélectionnent le créneau choisi dans les
@@ -54,16 +53,7 @@ type Validation = { etat: 'aucune' } | { etat: 'encours' } | { etat: 'ok'; messa
  */
 @Component({
   selector: 'app-reservation-dialog',
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-    Alert,
-    ReservationRecap,
-  ],
+  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressSpinnerModule, Alert],
   templateUrl: './reservation-dialog.html',
   styleUrl: './reservation-dialog.scss',
 })
@@ -73,8 +63,16 @@ export class ReservationDialog {
   private readonly dialogRef = inject<MatDialogRef<ReservationDialog, Reservation>>(MatDialogRef);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly data = inject<ReservationDialogData>(MAT_DIALOG_DATA);
+  protected readonly auth = inject(AuthService);
 
   protected readonly salle = this.data.salle;
+  /** Parent déjà lié à l'inscription : l'e-mail n'est plus demandé. */
+  protected readonly parentLie = computed(() => !!this.auth.currentUser()?.emailParent);
+  protected readonly isEleveSecondaire = computed(() => this.auth.currentUser()?.profil === 'ELEVE_SECONDAIRE');
+  protected readonly nomEleve = computed(() => {
+    const u = this.auth.currentUser();
+    return [u?.prenom, u?.nom].filter(Boolean).join(' ');
+  });
   protected readonly types = TYPE_RESERVATION_OPTIONS;
   /** Une salle d'une seule place ne peut pas accueillir de groupe. */
   protected readonly groupePossible = this.salle.capacite >= 2;
@@ -84,6 +82,11 @@ export class ReservationDialog {
     date: [this.data.date && this.data.date >= this.today ? this.data.date : this.today, Validators.required],
     typeReservation: this.fb.control<TypeReservation>(this.typeParDefaut()),
     nombreParticipants: this.fb.control<number | null>(1),
+    // US2 : obligatoire pour un élève du secondaire (mineur), ignoré sinon
+    emailParent: this.fb.control(
+      '',
+      this.isEleveSecondaire() && !this.parentLie() ? [Validators.required, Validators.email, Validators.maxLength(150)] : [],
+    ),
   });
 
   // Créneaux (US13)
@@ -94,12 +97,15 @@ export class ReservationDialog {
   protected readonly heureFin = signal<string | null>(null);
   protected readonly validation = signal<Validation>({ etat: 'aucune' });
 
-  protected readonly previewLoading = signal(false);
-  protected readonly preview = signal<ReservationPreview | null>(null);
+  protected readonly apercu = signal<ReservationPreview | null>(null);
+  protected readonly apercuLoading = signal(false);
   protected readonly submitting = signal(false);
   protected readonly errorMessages = signal<string[]>([]);
   protected readonly conflictMessage = signal<string | null>(null);
   protected readonly confirmation = signal<ReservationCreated | null>(null);
+
+  protected readonly formatMontant = formatMontant;
+  protected readonly formatDureeMin = formatDuree;
 
   /** « Ouvert de 08h00 à 20h00 • Durée max : 3 h • Battement entre séances : 15 min ». */
   protected readonly reglesResume = computed(() => {
@@ -137,10 +143,7 @@ export class ReservationDialog {
     return d !== null && f !== null ? formatDuree(f - d) : null;
   });
 
-  protected readonly peutPrevisualiser = computed(
-    () => this.validation().etat === 'ok' && !this.previewLoading() && !this.submitting(),
-  );
-  protected readonly formatMontant = formatMontant;
+  protected readonly peutConfirmer = computed(() => this.validation().etat === 'ok' && !this.submitting());
 
   private validationSub?: Subscription;
 
@@ -213,48 +216,51 @@ export class ReservationDialog {
     });
   }
 
-  protected onSubmit(): void {
+  /** US15 : appel au preview avant la confirmation définitive. */
+  protected demanderApercu(): void {
     this.errorMessages.set([]);
     this.conflictMessage.set(null);
     const request = this.requete();
-    if (this.form.invalid || !request || !this.peutPrevisualiser()) {
+    if (this.form.invalid || !request || !this.peutConfirmer()) {
       this.form.markAllAsTouched();
       return;
     }
-    this.previewLoading.set(true);
+    this.apercuLoading.set(true);
     this.reservationService.preview(request).subscribe({
-      next: (recap) => {
-        this.previewLoading.set(false);
-        this.preview.set(recap);
+      next: (preview) => {
+        this.apercuLoading.set(false);
+        this.apercu.set(preview);
       },
       error: (error: HttpErrorResponse) => {
-        this.previewLoading.set(false);
-        this.onError(error);
+        this.apercuLoading.set(false);
+        this.errorMessages.set([this.messageErreur(error, 'Impossible de calculer le récapitulatif.')]);
       },
     });
   }
 
-  protected modifierRecap(): void {
-    this.preview.set(null);
-    this.errorMessages.set([]);
-    this.conflictMessage.set(null);
+  /** Retour au formulaire depuis l'écran de récapitulatif. */
+  protected retournerAuFormulaire(): void {
+    this.apercu.set(null);
   }
 
-  protected confirmerReservation(): void {
+  protected onSubmit(): void {
     this.errorMessages.set([]);
     this.conflictMessage.set(null);
     const request = this.requete();
-    if (this.form.invalid || !request || this.submitting()) {
+    if (!request || this.submitting()) {
       return;
     }
     this.submitting.set(true);
     this.reservationService.create(request).subscribe({
       next: (created) => {
         this.submitting.set(false);
-        this.preview.set(null);
+        this.apercu.set(null);
         this.confirmation.set(created);
       },
-      error: (error: HttpErrorResponse) => this.onError(error),
+      error: (error: HttpErrorResponse) => {
+        this.apercu.set(null);
+        this.onError(error);
+      },
     });
   }
 
@@ -266,7 +272,16 @@ export class ReservationDialog {
     return this.form.controls[name].hasError(error);
   }
 
-  protected readonly formatDate = formatDateFr;
+  protected formatDate(iso: string): string {
+    const [y, m, d] = iso.split('-').map(Number);
+    const label = new Date(y, m - 1, d).toLocaleDateString('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
 
   /** Date et participants à interroger, ou null tant qu'ils ne sont pas valides. */
   private criteres(): { date: string; participants: number } | null {
@@ -285,7 +300,7 @@ export class ReservationDialog {
     if (!criteres || !debut || !fin) {
       return null;
     }
-    return {
+    const req: CreateReservationRequest = {
       salleId: this.salle.id,
       date: criteres.date,
       heureDebut: debut,
@@ -293,11 +308,15 @@ export class ReservationDialog {
       typeReservation: this.form.controls.typeReservation.value,
       nombreParticipants: criteres.participants,
     };
+    const emailParent = this.form.controls.emailParent.value?.trim();
+    if (this.isEleveSecondaire() && !this.parentLie() && emailParent) {
+      req.emailParent = emailParent;
+    }
+    return req;
   }
 
   private reinitialiserCreneaux(chargement: boolean): void {
     this.validationSub?.unsubscribe();
-    this.preview.set(null);
     this.creneaux.set(null);
     this.creneauxError.set(null);
     this.creneauxLoading.set(chargement);
@@ -352,7 +371,6 @@ export class ReservationDialog {
     this.submitting.set(false);
     if (error.status === 409) {
       // Pris entre-temps : on l'annonce et on rafraîchit les créneaux
-      this.preview.set(null);
       this.conflictMessage.set(this.messageErreur(error, 'Ce créneau n\'est plus disponible.'));
       this.rechargerCreneaux();
     } else if (error.status !== 401 && error.status !== 403) {

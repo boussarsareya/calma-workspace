@@ -1,0 +1,115 @@
+.cancel-dialog__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--c-brand-navy);
+  font-weight: var(--fw-bold);
+}
+
+.cancel-dialog__icon {
+  color: var(--c-warning);
+}
+
+.cancel-dialog__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 360px;
+  max-width: 480px;
+}
+
+.cancel-dialog__warning {
+  margin: 0;
+  padding: 0.65rem 1rem;
+  background: var(--c-warning-bg);
+  border-left: 3px solid var(--c-warning);
+  border-radius: 6px;
+  font-size: var(--fs-sm);
+  color: var(--c-warning);
+}
+
+.cancel-dialog__recap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+}
+
+.cancel-dialog__recap-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: var(--fs-sm);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--c-text-muted);
+    flex: none;
+    margin-top: 2px;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+}
+
+.cancel-dialog__recap-label {
+  font-size: 0.72rem;
+  color: var(--c-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: var(--fw-semibold);
+}
+
+.cancel-dialog__recap-value {
+  color: var(--c-text);
+  font-weight: var(--fw-semibold);
+
+  small {
+    color: var(--c-text-muted);
+    font-weight: var(--fw-regular);
+    font-size: 0.72rem;
+    margin-left: 0.3rem;
+  }
+}
+
+.cancel-dialog__actions {
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.cw-btn--danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--c-error);
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  mat-progress-spinner {
+    --mdc-circular-progress-active-indicator-color: #fff;
+  }
+}
