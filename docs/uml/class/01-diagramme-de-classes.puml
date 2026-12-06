@@ -1,0 +1,141 @@
+@startuml 01-diagramme-de-classes
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+title Calmawork — Diagramme de classes (avec méthodes principales)
+
+enum Role {
+  INSCRIT
+  GERANT
+  AGENT_SUIVI
+  AGENT_PAIEMENT
+  +isAgent(): boolean
+}
+enum Profil {
+  ETUDIANT
+  ELEVE_SECONDAIRE
+  DEVELOPPEUR
+  ENTREPRENEUR
+}
+enum TypeSalle {
+  SALLE_INDIVIDUELLE
+  SALLE_REVISION
+  SALLE_REUNION
+  SALLE_FORMATION_GROUPE
+  +getLibelle(): String
+}
+enum TypeReservation {
+  INDIVIDUELLE
+  GROUPE
+}
+enum StatutReservation {
+  CONFIRMEE
+  ANNULEE
+  TERMINEE
+}
+enum StatutPaiement {
+  EN_ATTENTE
+  PAYE
+}
+
+class User {
+  -id: Long
+  -nom: String
+  -prenom: String
+  -email: String
+  -motDePasse: String
+  -profil: Profil
+  -role: Role
+  -actif: boolean
+  -dateCreation: LocalDateTime
+  --
+  +register(request): UserResponse
+  +login(email, motDePasse): LoginResponse
+  +logout(): void
+  +getMonProfil(): UserResponse
+  +updateMonProfil(request): ProfilUpdateResponse
+  +changerMotDePasse(request): void
+  +setActif(actif: boolean): void
+}
+class Salle {
+  -id: Long
+  -nom: String
+  -capacite: int
+  -type: TypeSalle
+  -actif: boolean
+  -dateCreation: LocalDateTime
+  --
+  +createSalle(request): SalleResponse
+  +updateSalle(id, request): SalleResponse
+  +setActif(id, actif): SalleResponse
+  +deleteSalle(id): void
+  +creneauxValides(date, participants): CreneauxValidesResponse
+  +disponibilitesDuJour(date): DisponibilitesJourResponse
+}
+class Equipement {
+  -id: Long
+  -nom: String
+  --
+  +listEquipements(): List<EquipementResponse>
+}
+class Reservation {
+  -id: Long
+  -dateDebut: LocalDateTime
+  -dateFin: LocalDateTime
+  -typeReservation: TypeReservation
+  -nombreParticipants: int
+  -statut: StatutReservation
+  -statutPaiement: StatutPaiement
+  -montantTotal: BigDecimal
+  -dateCreation: LocalDateTime
+  --
+  +creerReservation(email, request): ReservationCreatedResponse
+  +validerCreneau(email, request): ValidationCreneauResponse
+  +mesReservations(email): MesReservationsResponse
+}
+class RegleReservation {
+  -id: Long
+  -typeSalle: TypeSalle
+  -heureOuverture: LocalTime
+  -heureFermeture: LocalTime
+  -dureeMaxMinutes: int
+  -tempsBattementMinutes: int
+  -updatedAt: LocalDateTime
+  --
+  +listRegles(): List<RegleReservationResponse>
+  +getRegle(typeSalle): RegleReservationResponse
+  +upsertRegle(typeSalle, request): RegleReservationResponse
+  +verifierConformiteRegles(typeSalle, debut, fin): ConformiteReservation
+  +respecteTempsBattement(typeSalle, finPrec, debutSuiv): boolean
+}
+class Tarif {
+  -id: Long
+  -typeSalle: TypeSalle
+  -tarifHoraire: BigDecimal
+  -tarifJournalier: BigDecimal
+  -devise: String
+  -updatedAt: LocalDateTime
+  --
+  +listTarifs(): List<TarifResponse>
+  +getTarif(typeSalle): TarifResponse
+  +upsertTarif(typeSalle, request): TarifEnregistre
+  +calculerMeilleurTarif(typeSalle, dureeMinutes): CalculTarif
+}
+
+User "1" -- "0..*" Reservation : effectue >
+Salle "1" -- "0..*" Reservation : est réservée >
+Salle "0..*" -- "0..*" Equipement : équipée de >
+Salle "*" -- "1" RegleReservation : régie par\n(via TypeSalle) >
+Salle "*" -- "1" Tarif : facturée selon\n(via TypeSalle) >
+Reservation ..> RegleReservation : respecte
+Reservation ..> Tarif : montantTotal calculé avec
+
+User ..> Role
+User ..> Profil
+Salle ..> TypeSalle
+Reservation ..> TypeReservation
+Reservation ..> StatutReservation
+Reservation ..> StatutPaiement
+RegleReservation ..> TypeSalle
+Tarif ..> TypeSalle
+@enduml

@@ -1,0 +1,86 @@
+@startuml 00-diagramme-global
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title Calmawork — Diagramme de cas d'utilisation global
+
+actor "Visiteur" as VIS
+actor "Utilisateur authentifié" as AUTH
+actor "Inscrit" as INS
+actor "Gérant" as GER
+actor "Agent de suivi" as ASU
+actor "Agent de paiement" as APA
+
+INS --|> AUTH
+GER --|> AUTH
+ASU --|> AUTH
+APA --|> AUTH
+
+rectangle "Calmawork" {
+  package "Comptes" {
+    usecase "S'inscrire" as UC01
+    usecase "S'authentifier" as UC02
+    usecase "Se déconnecter" as UC03
+    usecase "Consulter son profil" as UC04
+    usecase "Modifier son profil" as UC05
+    usecase "Changer son mot de passe" as UC06
+  }
+  package "Catalogue des salles" {
+    usecase "Consulter les salles" as UC07
+    usecase "Consulter les disponibilités" as UC08
+    usecase "Consulter les créneaux valides" as UC09
+  }
+  package "Réservations" {
+    usecase "Valider un créneau" as UC10
+    usecase "Réserver une salle" as UC11
+    usecase "Consulter mes réservations" as UC12
+    usecase "Calculer le montant" as UC13
+  }
+  package "Administration" {
+    usecase "Gérer les salles" as UC14
+    usecase "Activer / désactiver une salle" as UC15
+    usecase "Consulter les équipements" as UC16
+    usecase "Gérer les comptes agents" as UC17
+    usecase "Consulter le tableau de bord" as UC18
+  }
+  package "Règles et tarifs" {
+    usecase "Consulter les règles de réservation" as UC19
+    usecase "Modifier les règles de réservation" as UC20
+    usecase "Consulter les tarifs" as UC21
+    usecase "Modifier les tarifs" as UC22
+  }
+  package "Zones agents" {
+    usecase "Accéder à la zone de suivi" as UC23
+    usecase "Accéder à la zone de paiement" as UC24
+  }
+
+  UC11 .> UC10 : <<include>>
+  UC11 .> UC13 : <<include>>
+  UC15 .> UC14 : <<extend>>
+}
+
+VIS --> UC01
+VIS --> UC02
+AUTH --> UC03
+AUTH --> UC04
+AUTH --> UC05
+AUTH --> UC06
+AUTH --> UC07
+AUTH --> UC19
+AUTH --> UC21
+INS --> UC08
+INS --> UC09
+INS --> UC10
+INS --> UC11
+INS --> UC12
+GER --> UC14
+GER --> UC15
+GER --> UC16
+GER --> UC17
+GER --> UC18
+GER --> UC20
+GER --> UC22
+ASU --> UC23
+APA --> UC24
+@enduml
