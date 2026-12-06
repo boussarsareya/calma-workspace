@@ -29,6 +29,9 @@ public record CreateReservationRequest(
         @NotNull(message = "Le type de réservation est obligatoire")
         TypeReservation typeReservation,
 
-        Integer nombreParticipants
+        Integer nombreParticipants,
+
+        /** Obligatoire pour un élève du secondaire (Profil.ELEVE_SECONDAIRE) ; ignoré sinon. */
+        String emailParent
 ) {
 }

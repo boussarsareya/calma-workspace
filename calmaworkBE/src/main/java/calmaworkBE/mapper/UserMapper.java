@@ -6,6 +6,7 @@ import calmaworkBE.dto.RegisterRequest;
 import calmaworkBE.dto.UserResponse;
 import calmaworkBE.dto.UserSummary;
 import calmaworkBE.entities.User;
+import calmaworkBE.entities.enums.Profil;
 import calmaworkBE.entities.enums.Role;
 import org.springframework.stereotype.Component;
 
@@ -22,9 +23,15 @@ public class UserMapper {
                 .prenom(request.prenom().trim())
                 .email(normalizeEmail(request.email()))
                 .motDePasse(hashedPassword)
-                .profil(request.profil())
-                .role(Role.INSCRIT)
+                .profil(estParent(request) ? null : request.profil())
+                .emailParent(Profil.ELEVE_SECONDAIRE.equals(request.profil()) && request.emailParent() != null
+                        ? normalizeEmail(request.emailParent()) : null)
+                .role(estParent(request) ? Role.PARENT : Role.INSCRIT)
                 .build();
+    }
+
+    public static boolean estParent(RegisterRequest request) {
+        return "PARENT".equals(request.role());
     }
 
     public UserResponse toResponse(User user) {
@@ -57,7 +64,7 @@ public class UserMapper {
     }
 
     public UserSummary toSummary(User user) {
-        return new UserSummary(user.getId(), user.getNom(), user.getPrenom(), user.getProfil(), user.getRole());
+        return new UserSummary(user.getId(), user.getNom(), user.getPrenom(), user.getProfil(), user.getRole(), user.getEmailParent());
     }
 
     public static String normalizeEmail(String email) {

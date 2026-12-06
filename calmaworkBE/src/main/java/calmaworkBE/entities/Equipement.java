@@ -13,6 +13,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Équipement du catalogue (Wi-Fi, projecteur...), partagé entre les salles. Nom unique (casse ignorée par le service). */
+
 @Entity
 @Table(name = "equipements", uniqueConstraints = @UniqueConstraint(name = "uk_equipements_nom", columnNames = "nom"))
 @Getter

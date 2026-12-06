@@ -3,6 +3,8 @@ package calmaworkBE.controller;
 import calmaworkBE.dto.CreateReservationRequest;
 import calmaworkBE.dto.MesReservationsResponse;
 import calmaworkBE.dto.ReservationCreatedResponse;
+import calmaworkBE.dto.ReservationPreviewResponse;
+import calmaworkBE.dto.ReservationResponse;
 import calmaworkBE.dto.ValidationCreneauResponse;
 import calmaworkBE.security.AuthenticatedUser;
 import calmaworkBE.service.interfaces.ReservationService;
@@ -13,6 +15,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,6 +42,13 @@ public class ReservationController {
                 .body(reservationService.creerReservation(user.email(), request));
     }
 
+    /** US15 : récapitulatif avec calcul du tarif le plus avantageux, sans créer de réservation. */
+    @PostMapping("/preview")
+    public ReservationPreviewResponse preview(@AuthenticationPrincipal AuthenticatedUser user,
+                                              @Valid @RequestBody CreateReservationRequest request) {
+        return reservationService.previewReservation(user.email(), request);
+    }
+
     /** US13 : pré-validation d'un créneau (200 si réservable ; 400 / 409 comme la création), sans réservation. */
     @PostMapping("/validate-slot")
     public ValidationCreneauResponse validateSlot(@AuthenticationPrincipal AuthenticatedUser user,
@@ -49,5 +60,28 @@ public class ReservationController {
     @GetMapping("/me")
     public MesReservationsResponse mesReservations(@AuthenticationPrincipal AuthenticatedUser user) {
         return reservationService.mesReservations(user.email());
+    }
+
+    /** US1 : annule une réservation de l'inscrit connecté. 404 si introuvable, 400 si déjà annulée ou passée. */
+    @PatchMapping("/{id}/annuler")
+    public ReservationResponse annuler(@AuthenticationPrincipal AuthenticatedUser user,
+                                       @PathVariable Long id) {
+        return reservationService.annuler(user.email(), id);
+    }
+
+    /** US1 : aperçu de la modification sans persistance. */
+    @PostMapping("/{id}/preview-modification")
+    public ReservationPreviewResponse previewModification(@AuthenticationPrincipal AuthenticatedUser user,
+                                                          @PathVariable Long id,
+                                                          @Valid @RequestBody CreateReservationRequest request) {
+        return reservationService.previewModification(user.email(), id, request);
+    }
+
+    /** US1 : modifie une réservation de l'inscrit connecté. */
+    @PatchMapping("/{id}")
+    public ReservationResponse modifier(@AuthenticationPrincipal AuthenticatedUser user,
+                                        @PathVariable Long id,
+                                        @Valid @RequestBody CreateReservationRequest request) {
+        return reservationService.modifier(user.email(), id, request);
     }
 }

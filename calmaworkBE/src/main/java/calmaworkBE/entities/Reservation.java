@@ -3,6 +3,7 @@ package calmaworkBE.entities;
 import calmaworkBE.entities.enums.StatutPaiement;
 import calmaworkBE.entities.enums.StatutReservation;
 import calmaworkBE.entities.enums.TypeReservation;
+import java.math.BigDecimal;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -80,6 +81,21 @@ public class Reservation {
     /** Calculé par la tarification (US15) ; null tant qu'elle n'existe pas. */
     @Column(name = "montant_total", precision = 10, scale = 3)
     private BigDecimal montantTotal;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subscription_id")
+    private UserSubscription subscription;
+
+    @Column(name = "montant_avant_reduction", precision = 10, scale = 3)
+    private BigDecimal montantAvantReduction;
+
+    @Column(name = "montant_reduction", nullable = false, precision = 10, scale = 3)
+    @Builder.Default
+    private BigDecimal montantReduction = BigDecimal.ZERO;
+
+    @Column(name = "heures_incluses_appliquees", nullable = false, precision = 6, scale = 2)
+    @Builder.Default
+    private BigDecimal heuresInclusesAppliquees = BigDecimal.ZERO;
 
     /** Exposé sous le nom {@code createdAt} par l'API. */
     @Column(name = "date_creation", nullable = false, updatable = false)

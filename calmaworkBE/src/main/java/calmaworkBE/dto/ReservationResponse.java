@@ -24,6 +24,11 @@ public record ReservationResponse(
         StatutReservation statut,
         StatutPaiement statutPaiement,
         BigDecimal montantTotal,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String qrCodeToken,
+        BigDecimal montantAvantReduction,
+        BigDecimal montantReduction,
+        BigDecimal heuresInclusesAppliquees,
+        Long abonnementId
 ) {
 }

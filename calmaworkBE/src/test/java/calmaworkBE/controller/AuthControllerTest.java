@@ -70,6 +70,8 @@ class AuthControllerTest {
     private UserService userService;
     @MockitoBean
     private AuthService authService;
+    @MockitoBean
+    private calmaworkBE.service.impl.ParentLiaisonService parentLiaison;
     /** Le filtre JWT recharge l'utilisateur en base : on simule ce chargement. */
     @MockitoBean
     private UserRepository userRepository;
@@ -130,9 +132,9 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.fieldErrors", hasSize(5)))
+                .andExpect(jsonPath("$.fieldErrors", hasSize(4)))
                 .andExpect(jsonPath("$.fieldErrors[*].field",
-                        containsInAnyOrder("nom", "prenom", "email", "motDePasse", "profil")));
+                        containsInAnyOrder("nom", "prenom", "email", "motDePasse")));
 
         verify(userService, never()).register(any());
     }

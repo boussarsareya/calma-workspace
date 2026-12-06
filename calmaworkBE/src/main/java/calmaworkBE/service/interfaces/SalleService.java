@@ -1,6 +1,7 @@
 package calmaworkBE.service.interfaces;
 
 import calmaworkBE.dto.EquipementResponse;
+import calmaworkBE.dto.SalleOccupationResponse;
 import calmaworkBE.dto.SalleRequest;
 import calmaworkBE.dto.SalleResponse;
 
@@ -44,6 +45,9 @@ public interface SalleService {
      * @throws calmaworkBE.exception.SalleHasReservationsException si des réservations sont liées
      */
     void deleteSalle(Long id);
+
+    /** US19 : état d'occupation actuel de toutes les salles actives. */
+    List<SalleOccupationResponse> occupationActuelle();
 
     /** Catalogue des équipements, par ordre alphabétique. */
     List<EquipementResponse> listEquipements();

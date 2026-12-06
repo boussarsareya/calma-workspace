@@ -14,6 +14,7 @@ public record SalleResponse(
         String typeLibelle,
         List<EquipementResponse> equipements,
         boolean actif,
-        LocalDateTime dateCreation
+        LocalDateTime dateCreation,
+        List<SallePhotoResponse> photos
 ) {
 }

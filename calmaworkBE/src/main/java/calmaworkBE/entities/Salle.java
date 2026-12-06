@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -24,7 +25,10 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Table(name = "salles", uniqueConstraints = @UniqueConstraint(name = "uk_salles_nom", columnNames = "nom"))
@@ -56,6 +60,11 @@ public class Salle {
             inverseJoinColumns = @JoinColumn(name = "equipement_id"))
     @Builder.Default
     private Set<Equipement> equipements = new HashSet<>();
+
+    @OneToMany(mappedBy = "salle")
+    @BatchSize(size = 32)
+    @Builder.Default
+    private List<SallePhoto> photos = new ArrayList<>();
 
     @Column(nullable = false)
     @Builder.Default

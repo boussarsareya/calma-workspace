@@ -70,6 +70,18 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request, List.of());
     }
 
+    /** 409 : décision sur une autorisation déjà traitée (US2). */
+    @ExceptionHandler(DejaTraiteeException.class)
+    public ResponseEntity<ApiError> handleDejaTraitee(DejaTraiteeException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request, List.of());
+    }
+
+    /** 410 : lien d'autorisation parentale expiré (US2). */
+    @ExceptionHandler(TokenExpireException.class)
+    public ResponseEntity<ApiError> handleTokenExpire(TokenExpireException ex, HttpServletRequest request) {
+        return build(HttpStatus.GONE, ex.getMessage(), request, List.of());
+    }
+
     /** 400 : règle métier non respectée, avec les erreurs par champ. */
     @ExceptionHandler(BusinessValidationException.class)
     public ResponseEntity<ApiError> handleBusinessValidation(BusinessValidationException ex, HttpServletRequest request) {

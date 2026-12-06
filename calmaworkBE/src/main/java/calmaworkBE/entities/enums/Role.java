@@ -13,7 +13,9 @@ public enum Role {
     /** Gérant : crée et gère les comptes des agents. Créé uniquement par le seeder. */
     GERANT,
     AGENT_SUIVI,
-    AGENT_PAIEMENT;
+    AGENT_PAIEMENT,
+    /** Parent d'un inscrit mineur : consulte et valide les demandes d'autorisation. */
+    PARENT;
 
     /** Agent créé par un gérant (par opposition à un inscrit ou au gérant). */
     public boolean isAgent() {

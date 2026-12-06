@@ -3,7 +3,6 @@ package calmaworkBE.dto;
 import calmaworkBE.entities.enums.Profil;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -33,11 +32,16 @@ public record RegisterRequest(
         @Size(min = 8, max = 72, message = "Le mot de passe doit contenir entre 8 et 72 caractères")
         String motDePasse,
 
-        @NotNull(message = "Le profil est obligatoire")
+        // Obligatoire pour un inscrit (vérifié par le service) ; absent pour un compte parent
         Profil profil,
 
-        // Absent ou "INSCRIT" : accepté. Toute autre valeur : refusée.
-        @Pattern(regexp = "INSCRIT", message = "Le rôle ne peut pas être choisi à l'inscription")
+        // Obligatoire pour un élève du secondaire (vérifié par le service) : un lien d'invitation est envoyé au parent
+        @Email(message = "L'e-mail du parent n'est pas valide")
+        @Size(max = 150, message = "L'e-mail du parent ne doit pas dépasser 150 caractères")
+        String emailParent,
+
+        // Absent, "INSCRIT" ou "PARENT" : accepté. Toute autre valeur : refusée.
+        @Pattern(regexp = "INSCRIT|PARENT", message = "Le rôle ne peut pas être choisi à l'inscription")
         String role
 ) {
 }

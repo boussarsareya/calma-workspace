@@ -60,6 +60,10 @@ public class User {
     @Builder.Default
     private Role role = Role.INSCRIT;
 
+    /** Élève du secondaire : e-mail du parent saisi à l'inscription (lien élève-parent permanent). */
+    @Column(name = "email_parent", length = 150)
+    private String emailParent;
+
     /** Un compte désactivé ne peut plus se connecter et son token est refusé. */
     @Column(nullable = false)
     @Builder.Default

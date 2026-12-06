@@ -40,11 +40,12 @@ class UserServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        userService = new UserServiceImpl(userRepository, new UserMapper(), passwordEncoder);
+        userService = new UserServiceImpl(userRepository, new UserMapper(), passwordEncoder,
+                org.mockito.Mockito.mock(calmaworkBE.service.impl.ParentLiaisonService.class));
     }
 
     private RegisterRequest request(Profil profil) {
-        return new RegisterRequest("Ben Salah", "Amine", "Amine@Example.com", "motdepasse123", profil, null);
+        return new RegisterRequest("Ben Salah", "Amine", "Amine@Example.com", "motdepasse123", profil, "parent@example.com", null);
     }
 
     /** Simule la sauvegarde JPA : renvoie l'entité avec un id. */

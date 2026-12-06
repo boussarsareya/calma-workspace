@@ -1,6 +1,10 @@
 package calmaworkBE.controller;
 
 import calmaworkBE.dto.LoginRequest;
+import calmaworkBE.dto.ParentActivationRequest;
+import calmaworkBE.dto.ParentInvitationInfo;
+import calmaworkBE.service.impl.ParentLiaisonService;
+import org.springframework.web.bind.annotation.PathVariable;
 import calmaworkBE.dto.LoginResponse;
 import calmaworkBE.dto.RegisterRequest;
 import calmaworkBE.dto.UserResponse;
@@ -26,11 +30,25 @@ public class AuthController {
 
     private final UserService userService;
     private final AuthService authService;
+    private final ParentLiaisonService parentLiaison;
 
     /** Public. */
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(request));
+    }
+
+    /** Public. Le parent consulte l'invitation reçue par e-mail. */
+    @GetMapping("/parent/invitation/{token}")
+    public ParentInvitationInfo invitation(@PathVariable String token) {
+        return parentLiaison.consulter(token);
+    }
+
+    /** Public. Le parent choisit son mot de passe : son compte est créé. */
+    @PostMapping("/parent/activation")
+    public ResponseEntity<Void> activerParent(@Valid @RequestBody ParentActivationRequest request) {
+        parentLiaison.activer(request);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     /** Public. 200 + JWT, ou 401 si les identifiants sont invalides. */
